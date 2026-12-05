@@ -348,27 +348,29 @@
       display: block;
     }
 
-    .url-result {
+    .wait-timer {
       margin-top: 10px;
-      display: flex;
-      gap: 8px;
     }
 
-    .url-result input {
-      font-size: 0.81rem;
-      color: var(--success);
+    .wait-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
     }
 
-    .btn-copy {
-      background: var(--accent);
-      color: #0f172a;
-      border: none;
-      border-radius: 10px;
-      padding: 0 14px;
-      font-weight: 700;
-      font-size: 0.82rem;
-      cursor: pointer;
-      white-space: nowrap;
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--success));
+      transition: width 0.5s linear;
     }
   </style>
 </head>
@@ -561,9 +563,11 @@
 
     <div class="status-box" id="statusBox">
       <div id="statusText"></div>
-      <div class="url-result" id="liveUrlBlock" style="display:none;">
-        <input type="text" id="liveUrlInput" readonly />
-        <button type="button" class="btn-copy" id="copyLiveUrlBtn">Copy Link</button>
+      <div class="wait-timer" id="waitTimerBox" style="display:none;">
+        <div class="wait-label" id="waitLabel">Publishing update: 60s remaining...</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
       </div>
     </div>
   </main>
@@ -580,12 +584,40 @@
       newPhotoBase64: ""
     };
 
+    let waitInterval = null;
+
     function showScreen(screenId) {
       ["loadingScreen", "registerScreen", "loginScreen", "editorScreen"].forEach(id => {
         document.getElementById(id).classList.remove("active");
       });
       document.getElementById(screenId).classList.add("active");
       document.body.classList.toggle("editor-mode", screenId === "editorScreen");
+    }
+
+    function startPublishCountdown(totalSeconds = 60) {
+      if (waitInterval) clearInterval(waitInterval);
+      const waitBox = document.getElementById("waitTimerBox");
+      const waitLabel = document.getElementById("waitLabel");
+      const progressFill = document.getElementById("progressFill");
+
+      let remaining = totalSeconds;
+      waitBox.style.display = "block";
+      progressFill.style.width = "0%";
+      waitLabel.textContent = `Please wait ${remaining}s for your NFC card to update...`;
+
+      waitInterval = setInterval(() => {
+        remaining -= 1;
+        const pct = Math.min(100, Math.round(((totalSeconds - remaining) / totalSeconds) * 100));
+        progressFill.style.width = `${pct}%`;
+
+        if (remaining > 0) {
+          waitLabel.textContent = `Please wait ${remaining}s for your NFC card to update...`;
+        } else {
+          clearInterval(waitInterval);
+          waitInterval = null;
+          waitLabel.innerHTML = `<span style="color:var(--success)">Done waiting! Your NFC card is now updated with your latest changes.</span>`;
+        }
+      }, 1000);
     }
 
     // Show/Hide Password toggles
@@ -687,7 +719,6 @@
         }
       } catch (_) {}
 
-      // Immediate fallback right after registration before GitHub Pages CDN finishes updating
       const localPending = localStorage.getItem(`nfc_pending_auth_${slug}`);
       if (localPending) {
         try { return JSON.parse(localPending); } catch (_) {}
@@ -736,7 +767,6 @@
       state.authRecord = existingAuth;
 
       if (existingAuth) {
-        // Credentials ALREADY created -> Lock out registration forever & show Login
         if (window.location.hash) {
           history.replaceState(null, "", `${window.location.pathname}?id=${encodeURIComponent(slug)}`);
         }
@@ -746,13 +776,11 @@
       }
 
       if (slug && state.invitePayload) {
-        // Valid first-time invite link & no credentials exist yet -> Show One-Time Registration
         document.getElementById("regCardBadge").textContent = `Card ID: ${slug}`;
         showScreen("registerScreen");
         return;
       }
 
-      // Direct visit without invite hash -> Show standard Login
       if (slug) {
         document.getElementById("loginCardBadge").textContent = `Card ID: ${slug}`;
       } else {
@@ -785,7 +813,6 @@
       btn.textContent = "Creating credentials...";
 
       try {
-        // Double-check that credentials weren't already created in another tab
         const recheck = await loadExistingAuth(state.slug);
         if (recheck) {
           state.authRecord = recheck;
@@ -818,12 +845,10 @@
           message: `Register credentials for card ${state.slug}`
         });
 
-        // Cache locally for instant login before GitHub Pages CDN refreshes
         localStorage.setItem(`nfc_pending_auth_${state.slug}`, JSON.stringify(authObj));
         state.authRecord = authObj;
         state.invitePayload = null;
 
-        // Strip one-time invite secret from URL so registration cannot be triggered again
         history.replaceState(null, "", `${window.location.pathname}?id=${encodeURIComponent(state.slug)}`);
 
         document.getElementById("loginCardBadge").textContent = `Card ID: ${state.slug}`;
@@ -880,7 +905,6 @@
         state.repo = authObj.repo;
         state.token = token;
 
-        // Pre-fill existing card details if they already created their card earlier
         const cardRes = await fetch(`./${slug}/index.html?t=${Date.now()}`, { cache: "no-store" });
         if (cardRes.ok) {
           const htmlText = await cardRes.text();
@@ -929,14 +953,19 @@
     }
 
     document.getElementById("logoutBtn").addEventListener("click", () => {
+      if (waitInterval) {
+        clearInterval(waitInterval);
+        waitInterval = null;
+      }
       state.token = "";
       state.newPhotoBase64 = "";
       document.getElementById("loginPass").value = "";
       document.getElementById("createdBanner").style.display = "none";
+      document.getElementById("statusBox").classList.remove("show");
+      document.getElementById("waitTimerBox").style.display = "none";
       showScreen("loginScreen");
     });
 
-    // Auto-fill full name & initials as they type
     const firstInput = document.getElementById("firstName");
     const lastInput = document.getElementById("lastName");
     const fullInput = document.getElementById("fullName");
@@ -1336,11 +1365,11 @@ self.addEventListener("fetch", (event) => {
       const btn = document.getElementById("saveBtn");
       const statusBox = document.getElementById("statusBox");
       const statusText = document.getElementById("statusText");
-      const liveUrlBlock = document.getElementById("liveUrlBlock");
+      const waitBox = document.getElementById("waitTimerBox");
 
       btn.disabled = true;
       statusBox.classList.add("show");
-      liveUrlBlock.style.display = "none";
+      waitBox.style.display = "none";
 
       try {
         const cardData = collectCardData();
@@ -1374,24 +1403,13 @@ self.addEventListener("fetch", (event) => {
           state.newPhotoBase64 = "";
         }
 
-        const liveUrl = repo.toLowerCase() === `${owner.toLowerCase()}.github.io`
-          ? `https://${owner}.github.io/${slug}/`
-          : `https://${owner}.github.io/${repo}/${slug}/`;
-
-        statusText.innerHTML = `<span style="color:var(--success)">Saved! Your digital card is live (updates take ~60 seconds). Share or write this link to your NFC card:</span>`;
-        document.getElementById("liveUrlInput").value = liveUrl;
-        liveUrlBlock.style.display = "flex";
+        statusText.innerHTML = `<span style="color:var(--success)">Saved! Your changes are being published.</span>`;
+        startPublishCountdown(60);
       } catch (err) {
         statusText.innerHTML = `<span style="color:var(--error)">Could not save: ${err.message}</span>`;
       } finally {
         btn.disabled = false;
       }
-    });
-
-    document.getElementById("copyLiveUrlBtn").addEventListener("click", async () => {
-      await navigator.clipboard.writeText(document.getElementById("liveUrlInput").value);
-      document.getElementById("copyLiveUrlBtn").textContent = "Copied!";
-      setTimeout(() => { document.getElementById("copyLiveUrlBtn").textContent = "Copy Link"; }, 2000);
     });
 
     initPortal();
