@@ -1,4 +1,4 @@
-const CACHE_NAME = "nfc-card-marygracelames-1796456221554";
+const CACHE_NAME = "nfc-card-marygracelames-1796456360357";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
