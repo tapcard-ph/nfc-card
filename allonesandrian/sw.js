@@ -1,4 +1,4 @@
-const CACHE_NAME = "nfc-card-allonesandrian-v1796477693573";
+const CACHE_NAME = "nfc-card-allonesandrian-v1796483177067";
 const OPTIONAL_ASSETS = ["./profile.jpg","./bg.jpg","./music.mp3"];
 
 self.addEventListener("install", (event) => {
