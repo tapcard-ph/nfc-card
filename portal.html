@@ -575,11 +575,14 @@
   <script>
     const state = {
       slug: "",
+      loginUsername: "",
       invitePayload: null,
       authRecord: null,
       owner: "",
       repo: "",
       token: "",
+      notifyKey: "",
+      hasExistingCard: false,
       hasExistingPhoto: false,
       newPhotoBase64: ""
     };
@@ -592,6 +595,45 @@
       });
       document.getElementById(screenId).classList.add("active");
       document.body.classList.toggle("editor-mode", screenId === "editorScreen");
+    }
+
+    function buildCardUrls(owner, repo, slug) {
+      const baseUrl = repo.toLowerCase() === `${owner.toLowerCase()}.github.io`
+        ? `https://${owner}.github.io`
+        : `https://${owner}.github.io/${repo}`;
+      return {
+        nfcUrl: `${baseUrl}/${slug}/`,
+        portalUrl: `${baseUrl}/portal.html?id=${slug}`
+      };
+    }
+
+    async function sendAdminNotification({ subject, eventTitle, details }) {
+      const accessKey = state.notifyKey || (state.authRecord && state.authRecord.notifyKey) || "";
+      if (!accessKey) return;
+
+      const { nfcUrl, portalUrl } = buildCardUrls(state.owner, state.repo, state.slug);
+      const timestamp = new Date().toLocaleString("en-PH", { timeZone: "Asia/Manila" });
+
+      try {
+        await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify({
+            access_key: accessKey,
+            subject,
+            from_name: "TapCard NFC Portal",
+            Event: eventTitle,
+            Card_ID: state.slug,
+            NFC_Card_Link_To_Embed: nfcUrl,
+            Friend_Edit_Portal: portalUrl,
+            Timestamp_PHT: timestamp,
+            ...details
+          })
+        });
+      } catch (_) {}
     }
 
     function startPublishCountdown(totalSeconds = 60) {
@@ -620,7 +662,6 @@
       }, 1000);
     }
 
-    // Show/Hide Password toggles
     document.querySelectorAll(".toggle-pw").forEach(btn => {
       btn.addEventListener("click", () => {
         const input = document.getElementById(btn.dataset.target);
@@ -731,7 +772,6 @@
     }
 
     async function fetchLatestCardHtml({ owner, repo, token, slug }) {
-      // Read directly from GitHub API first so edits saved seconds ago are never stale
       try {
         const apiRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${slug}/index.html?ref=main&t=${Date.now()}`, {
           headers: {
@@ -847,7 +887,7 @@
           return;
         }
 
-        const { owner, repo, token } = state.invitePayload;
+        const { owner, repo, token, notifyKey } = state.invitePayload;
         const usernameHash = await sha256Hex(username);
         const encryptedToken = await encryptWithPassword(token, pass);
 
@@ -855,6 +895,7 @@
           v: 1,
           owner,
           repo,
+          notifyKey: notifyKey || "",
           usernameHash,
           salt: encryptedToken.salt,
           iv: encryptedToken.iv,
@@ -868,6 +909,19 @@
           path: `${state.slug}/auth.json`,
           base64Content: utf8ToBase64(JSON.stringify(authObj, null, 2)),
           message: `Register credentials for card ${state.slug}`
+        });
+
+        state.owner = owner;
+        state.repo = repo;
+        state.notifyKey = notifyKey || "";
+        state.loginUsername = username;
+
+        await sendAdminNotification({
+          subject: `[NFC Card] New Login Created — ${state.slug}`,
+          eventTitle: "Friend Created Login Credentials",
+          details: {
+            Chosen_Username: username
+          }
         });
 
         localStorage.setItem(`nfc_pending_auth_${state.slug}`, JSON.stringify(authObj));
@@ -925,10 +979,12 @@
         }
 
         state.slug = slug;
+        state.loginUsername = username;
         state.authRecord = authObj;
         state.owner = authObj.owner;
         state.repo = authObj.repo;
         state.token = token;
+        state.notifyKey = authObj.notifyKey || "";
 
         const htmlText = await fetchLatestCardHtml({
           owner: authObj.owner,
@@ -938,6 +994,7 @@
         });
 
         if (htmlText) {
+          state.hasExistingCard = true;
           const doc = new DOMParser().parseFromString(htmlText, "text/html");
           const dataScript = doc.getElementById("card-data");
           if (dataScript) {
@@ -1455,6 +1512,22 @@ self.addEventListener("fetch", (event) => {
           state.hasExistingPhoto = true;
           state.newPhotoBase64 = "";
         }
+
+        const isEdit = state.hasExistingCard;
+        state.hasExistingCard = true;
+
+        await sendAdminNotification({
+          subject: `[NFC Card] ${isEdit ? "Card Updated" : "New Card Published"} — ${cardData.profile.fullName} (${slug})`,
+          eventTitle: isEdit ? "Friend Edited Their Digital Card" : "Friend Published Their Digital Card",
+          details: {
+            Display_Name: cardData.profile.fullName,
+            Role: cardData.profile.role || "(None)",
+            Organization: cardData.profile.organization || "(None)",
+            Phone: cardData.profile.phone || "(None)",
+            Email: cardData.profile.email || "(None)",
+            Username: state.loginUsername || "(Existing user)"
+          }
+        });
 
         statusText.innerHTML = `<span style="color:var(--success)">Saved! Your changes are being published.</span>`;
         startPublishCountdown(60);
