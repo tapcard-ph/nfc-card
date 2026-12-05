@@ -46,11 +46,12 @@
     }
 
     .avatar {
-      width: 84px;
-      height: 84px;
+      width: 92px;
+      height: 92px;
       border-radius: 50%;
       margin: 0 auto 14px;
       background: linear-gradient(135deg, var(--accent), #6366f1);
+      border: 2px solid var(--accent);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -58,6 +59,14 @@
       font-weight: 700;
       color: #0f172a;
       letter-spacing: 1px;
+      overflow: hidden;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     h1 {
@@ -171,7 +180,7 @@
 </head>
 <body>
   <main class="card">
-    <div class="avatar" id="avatarInitials">AA</div>
+    <div class="avatar" id="avatarBox"></div>
     <h1 id="displayName">Andrian Pineda Allones</h1>
     <div class="role" id="displayRole">Marketing Management • Customer Support</div>
     <p class="bio" id="displayBio">Tap below to save my contact details or connect with me on social media.</p>
@@ -197,24 +206,38 @@
       firstName: "Andrian",
       lastName: "Allones",
       fullName: "Andrian Pineda Allones",
-      initials: "AA",
+      avatarUrl: "profile.jpg",        // Filename in GitHub (e.g., "profile.jpg") or full https:// image URL
+      initials: "AA",                  // Fallback shown if avatarUrl is ""
       role: "BSBA Marketing Management • Customer Support",
       bio: "Tap below to save my contact card directly to your phone or reach out on social media.",
-      phone: "+639761236057",          // Replace with your mobile number
-      email: "andrianallones.official@gmail.com",    // Replace with your email address
+      phone: "+639170000000",          // Replace with your mobile number
+      email: "andrian@example.com",    // Replace with your email address
       organization: "Concentrix",
       links: [
-        { label: "Call / Text Me", url: "tel:+639761236057", icon: "📞" },
-        { label: "Send an Email", url: "andrianallones.official@gmail.com", icon: "✉️" },
-        { label: "Facebook", url: "https://www.facebook.com/andrian.allones", icon: "🌐" },
+        { label: "Call / Text Me", url: "tel:+639170000000", icon: "📞" },
+        { label: "Send an Email", url: "mailto:andrian@example.com", icon: "✉️" },
+        { label: "Facebook", url: "https://facebook.com/", icon: "🌐" },
         { label: "Instagram", url: "https://instagram.com/", icon: "📸" },
-        { label: "LinkedIn", url: "www.linkedin.com/in/andrian-allones-0962b4370", icon: "💼" },
-        { label: "Discord (AndyMatter)", url: "https://discord.com/users/1335681000923070476", icon: "💬" }
+        { label: "LinkedIn", url: "https://linkedin.com/in/", icon: "💼" },
+        { label: "Discord (AndyMatter)", url: "https://discord.com/users/", icon: "💬" }
       ]
     };
 
+    // Populate avatar (photo with fallback to initials)
+    const avatarBox = document.getElementById("avatarBox");
+    if (PROFILE.avatarUrl) {
+      const img = document.createElement("img");
+      img.src = PROFILE.avatarUrl;
+      img.alt = PROFILE.fullName;
+      img.onerror = () => {
+        avatarBox.textContent = PROFILE.initials;
+      };
+      avatarBox.appendChild(img);
+    } else {
+      avatarBox.textContent = PROFILE.initials;
+    }
+
     // Populate header
-    document.getElementById("avatarInitials").textContent = PROFILE.initials;
     document.getElementById("displayName").textContent = PROFILE.fullName;
     document.getElementById("displayRole").textContent = PROFILE.role;
     document.getElementById("displayBio").textContent = PROFILE.bio;
