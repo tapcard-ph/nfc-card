@@ -1779,55 +1779,88 @@
       const baseTitle = PROFILE.musicTitle || "Playing Music";
 
       audioEl.src = PROFILE.musicSrc;
+      audioEl.loop = true;
+      audioEl.preload = "auto";
       audioEl.load();
       musicLabel.textContent = baseTitle;
       musicBtn.style.display = "inline-flex";
 
-      function setPlayingUi(isPlaying, waitingTap = false) {
+      let userPaused = false;
+
+      function setPlayingUi(isPlaying, statusText = "") {
         musicIcon.textContent = isPlaying ? "⏸" : "▶";
-        musicLabel.textContent = waitingTap ? "Tap for sound • " + baseTitle : baseTitle;
+        musicLabel.textContent = statusText ? statusText + " • " + baseTitle : baseTitle;
         musicBtn.classList.toggle("playing", isPlaying);
       }
 
-      const unlockEvents = ["click", "touchend", "keydown"];
+      const unlockEvents = ["click", "touchend", "pointerup", "keydown"];
       function removeUnlockListeners() {
         unlockEvents.forEach(evt => document.removeEventListener(evt, onFirstInteraction));
       }
 
-      async function tryStartMusic() {
+      async function tryStartMusic(fromUserGesture = false) {
+        if (userPaused && !fromUserGesture) return false;
+        if (fromUserGesture) userPaused = false;
+
         if (!audioEl.paused) {
-          setPlayingUi(true, false);
+          audioEl.muted = false;
+          setPlayingUi(true, "");
           removeUnlockListeners();
           return true;
         }
+
         try {
           audioEl.muted = false;
           await audioEl.play();
-          setPlayingUi(true, false);
+          setPlayingUi(true, "");
           removeUnlockListeners();
           return true;
         } catch (_) {
-          setPlayingUi(false, true);
+          setPlayingUi(false, fromUserGesture ? "Tap pill" : "Tap for sound");
           return false;
         }
       }
 
       async function onFirstInteraction(ev) {
         if (ev.target && musicBtn.contains(ev.target)) return;
-        await tryStartMusic();
+        await tryStartMusic(true);
       }
 
       unlockEvents.forEach(evt => document.addEventListener(evt, onFirstInteraction, { passive: true }));
-      tryStartMusic();
 
-      musicBtn.addEventListener("click", async () => {
+      audioEl.addEventListener("canplay", () => {
+        if (!userPaused && audioEl.paused) {
+          tryStartMusic(false);
+        }
+      });
+
+      audioEl.addEventListener("play", () => {
+        setPlayingUi(true, "");
+        removeUnlockListeners();
+      });
+
+      audioEl.addEventListener("pause", () => {
+        if (!audioEl.ended) {
+          setPlayingUi(false, userPaused ? "" : "Tap for sound");
+        }
+      });
+
+      audioEl.addEventListener("error", () => {
+        setPlayingUi(false, "Audio unavailable");
+      });
+
+      tryStartMusic(false);
+
+      musicBtn.addEventListener("click", async (ev) => {
+        ev.stopPropagation();
         if (audioEl.paused) {
-          const ok = await tryStartMusic();
-          if (!ok) showToast("Audio still loading or blocked — tap again.");
+          const ok = await tryStartMusic(true);
+          if (!ok) showToast("Audio file is still loading or blocked by browser.");
         } else {
+          userPaused = true;
           audioEl.pause();
           removeUnlockListeners();
-          setPlayingUi(false, false);
+          setPlayingUi(false, "");
         }
       });
     }
