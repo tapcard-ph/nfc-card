@@ -6,9 +6,9 @@
   <title>Andrian P. Allones — Digital Card</title>
   <style>
     :root {
-      --bg: #090d16;
-      --card: rgba(19, 27, 46, 0.88);
-      --card-border: rgba(148, 163, 184, 0.18);
+      --page-bg: #090d16;
+      --card-bg: #090d16;
+      --card-border: rgba(255, 255, 255, 0.14);
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
@@ -22,8 +22,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     body {
-      background: linear-gradient(rgba(9, 13, 22, 0.62), rgba(9, 13, 22, 0.78)), url('bg.jpg?v=1796473094972') center / cover no-repeat fixed;
-      background-color: var(--bg);
+      background: radial-gradient(circle at 50% 0%, #1e293b 0%, var(--page-bg) 75%);
       color: var(--text);
       min-height: 100vh;
       display: flex;
@@ -35,9 +34,8 @@
       position: relative;
       width: 100%;
       max-width: 410px;
-      background: var(--card);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: linear-gradient(rgba(9, 13, 22, 0.56), rgba(9, 13, 22, 0.74)), url('bg.jpg?v=1796474346033') center / cover no-repeat;
+      background-color: var(--card-bg);
       border: 1px solid var(--card-border);
       border-radius: 28px;
       padding: 0 22px 26px;
@@ -48,8 +46,8 @@
     .cover-banner {
       height: 86px;
       margin: 0 -22px;
-      background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 42%, #1e293b), color-mix(in srgb, var(--accent) 14%, #0f172a));
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 44%, transparent), color-mix(in srgb, var(--accent) 14%, transparent));
+      border-bottom: 1px solid var(--card-border);
     }
     .music-pill {
       position: absolute;
@@ -57,7 +55,7 @@
       right: 14px;
       background: rgba(15, 23, 42, 0.78);
       backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       color: #f8fafc;
       border-radius: 999px;
       padding: 6px 12px;
@@ -74,7 +72,7 @@
     .music-pill:hover { border-color: var(--accent); }
     .music-pill.playing {
       border-color: var(--accent);
-      box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 40%, transparent);
+      box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 45%, transparent);
     }
     .music-label {
       overflow: hidden;
@@ -110,20 +108,21 @@
       font-weight: 800;
       letter-spacing: -0.01em;
       margin-bottom: 5px;
+      color: var(--text);
     }
     .role {
       font-size: 0.9rem;
       color: var(--accent);
-      font-weight: 600;
+      font-weight: 700;
       margin-bottom: 6px;
     }
     .org-pill {
       display: inline-block;
       font-size: 0.76rem;
       font-weight: 600;
-      color: #cbd5e1;
-      background: rgba(148, 163, 184, 0.14);
-      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: var(--text);
+      background: rgba(148, 163, 184, 0.16);
+      border: 1px solid var(--card-border);
       padding: 4px 12px;
       border-radius: 999px;
       margin-bottom: 10px;
@@ -248,7 +247,7 @@
     }
     .modal-backdrop.open { display: flex; }
     .modal-box {
-      width: 100%; max-width: 340px; background: #131b2e; border: 1px solid var(--card-border);
+      width: 100%; max-width: 340px; background: #131b2e; border: 1px solid rgba(148, 163, 184, 0.2);
       border-radius: 24px; padding: 24px 18px; box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6); text-align: center;
     }
     .modal-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 4px; color: #f8fafc; }
@@ -256,11 +255,11 @@
     .modal-options { display: flex; flex-direction: column; gap: 9px; margin-bottom: 12px; }
     .modal-option {
       width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px;
-      background: #1e293b; border: 1px solid var(--card-border); color: #f8fafc;
+      background: #1e293b; border: 1px solid rgba(148, 163, 184, 0.2); color: #f8fafc;
       text-decoration: none; padding: 13px 16px; border-radius: 14px; font-size: 0.94rem; font-weight: 600; cursor: pointer;
     }
     .modal-close {
-      width: 100%; background: transparent; border: none; color: var(--muted);
+      width: 100%; background: transparent; border: none; color: #94a3b8;
       padding: 8px; font-size: 0.88rem; font-weight: 600; cursor: pointer;
     }
   </style>
@@ -272,7 +271,7 @@
       <span id="musicIcon">▶</span>
       <span class="music-label" id="musicLabel">Play Music</span>
     </button>
-    <audio id="bgAudio" loop preload="none"></audio>
+    <audio id="bgAudio" autoplay loop preload="auto"></audio>
 
     <div class="avatar-wrap">
       <div class="avatar" id="avatarBox"></div>
@@ -314,12 +313,15 @@
   "firstName": "Andrian",
   "lastName": "Allones",
   "fullName": "Andrian P. Allones",
-  "avatarUrl": "profile.jpg?v=1796473094972",
-  "bgUrl": "bg.jpg?v=1796473094972",
+  "avatarUrl": "profile.jpg?v=1796474346033",
+  "bgUrl": "bg.jpg?v=1796474346033",
   "bgColor": "#090d16",
+  "cardTextColor": "#f8fafc",
+  "cardMutedColor": "#94a3b8",
+  "cardBorderColor": "rgba(255, 255, 255, 0.14)",
   "buttonColor": "#51e147",
   "buttonTextColor": "#090d16",
-  "musicSrc": "music.mp3?v=1796473094972",
+  "musicSrc": "music.mp3?v=1796474346033",
   "musicTitle": "Mc-Juvz_mp3",
   "initials": "AP",
   "role": "Customer Service Representative",
@@ -391,7 +393,7 @@
       return "website";
     }
 
-    // Music Player Setup
+    // Music Autoplay & Toggle Setup
     if (PROFILE.musicSrc) {
       const audioEl = document.getElementById("bgAudio");
       const musicBtn = document.getElementById("musicToggleBtn");
@@ -399,22 +401,51 @@
       const musicLabel = document.getElementById("musicLabel");
 
       audioEl.src = PROFILE.musicSrc;
-      musicLabel.textContent = PROFILE.musicTitle || "Play Music";
+      musicLabel.textContent = PROFILE.musicTitle || "Playing Music";
       musicBtn.style.display = "inline-flex";
+
+      function setPlayingUi(isPlaying) {
+        musicIcon.textContent = isPlaying ? "⏸" : "▶";
+        musicBtn.classList.toggle("playing", isPlaying);
+      }
+
+      async function tryStartMusic() {
+        if (!audioEl.paused) {
+          setPlayingUi(true);
+          return true;
+        }
+        try {
+          await audioEl.play();
+          setPlayingUi(true);
+          return true;
+        } catch (_) {
+          setPlayingUi(false);
+          return false;
+        }
+      }
+
+      // Attempt immediate autoplay on page open, with first-interaction fallback
+      tryStartMusic().then((started) => {
+        if (!started) {
+          const unlockEvents = ["pointerdown", "touchstart", "click", "keydown"];
+          const onFirstInteraction = async (ev) => {
+            if (ev.target && musicBtn.contains(ev.target)) return;
+            const ok = await tryStartMusic();
+            if (ok) {
+              unlockEvents.forEach(evt => document.removeEventListener(evt, onFirstInteraction));
+            }
+          };
+          unlockEvents.forEach(evt => document.addEventListener(evt, onFirstInteraction, { passive: true }));
+        }
+      });
 
       musicBtn.addEventListener("click", async () => {
         if (audioEl.paused) {
-          try {
-            await audioEl.play();
-            musicIcon.textContent = "⏸";
-            musicBtn.classList.add("playing");
-          } catch (_) {
-            showToast("Unable to play audio track.");
-          }
+          const ok = await tryStartMusic();
+          if (!ok) showToast("Unable to play audio track.");
         } else {
           audioEl.pause();
-          musicIcon.textContent = "▶";
-          musicBtn.classList.remove("playing");
+          setPlayingUi(false);
         }
       });
     }
