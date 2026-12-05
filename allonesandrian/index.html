@@ -7,13 +7,13 @@
   <style>
     :root {
       --bg: #090d16;
-      --card: #131b2e;
-      --card-border: rgba(148, 163, 184, 0.16);
+      --card: rgba(19, 27, 46, 0.88);
+      --card-border: rgba(148, 163, 184, 0.18);
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
-      --btn-bg: rgba(30, 41, 59, 0.78);
-      --btn-hover: rgba(51, 65, 85, 0.92);
+      --btn-bg: #51e147;
+      --btn-text: #090d16;
     }
     *, *::before, *::after {
       box-sizing: border-box;
@@ -22,8 +22,8 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     body {
-      background:
-        radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--accent) 22%, #0f172a) 0%, var(--bg) 68%);
+      background: linear-gradient(rgba(9, 13, 22, 0.62), rgba(9, 13, 22, 0.78)), url('bg.jpg?v=1796473094972') center / cover no-repeat fixed;
+      background-color: var(--bg);
       color: var(--text);
       min-height: 100vh;
       display: flex;
@@ -35,7 +35,9 @@
       position: relative;
       width: 100%;
       max-width: 410px;
-      background: linear-gradient(180deg, rgba(30, 41, 59, 0.92) 0%, rgba(15, 23, 42, 0.96) 100%);
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--card-border);
       border-radius: 28px;
       padding: 0 22px 26px;
@@ -48,6 +50,36 @@
       margin: 0 -22px;
       background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 42%, #1e293b), color-mix(in srgb, var(--accent) 14%, #0f172a));
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .music-pill {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f8fafc;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 210px;
+      cursor: pointer;
+      z-index: 5;
+      transition: border-color 0.15s ease, transform 0.14s ease;
+    }
+    .music-pill:hover { border-color: var(--accent); }
+    .music-pill.playing {
+      border-color: var(--accent);
+      box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 40%, transparent);
+    }
+    .music-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .avatar-wrap {
       width: 100px;
@@ -90,8 +122,8 @@
       font-size: 0.76rem;
       font-weight: 600;
       color: #cbd5e1;
-      background: rgba(148, 163, 184, 0.12);
-      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid rgba(148, 163, 184, 0.22);
       padding: 4px 12px;
       border-radius: 999px;
       margin-bottom: 10px;
@@ -129,7 +161,7 @@
     .btn-save:active, .btn-share:active, .link-btn:active, .modal-option:active { transform: scale(0.98); }
     .btn-share {
       background: var(--btn-bg);
-      color: var(--text);
+      color: var(--btn-text);
       border: 1px solid var(--card-border);
       border-radius: 15px;
       padding: 0 16px;
@@ -140,9 +172,9 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: background 0.15s ease;
+      transition: filter 0.15s ease;
     }
-    .btn-share:hover { background: var(--btn-hover); }
+    .btn-share:hover { filter: brightness(1.12); }
     .links {
       display: flex;
       flex-direction: column;
@@ -154,19 +186,19 @@
       align-items: center;
       justify-content: space-between;
       background: var(--btn-bg);
-      border: 1px solid var(--card-border);
-      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--btn-text);
       text-decoration: none;
       padding: 11px 15px 11px 12px;
       border-radius: 16px;
       font-size: 0.94rem;
       font-weight: 600;
       cursor: pointer;
-      transition: transform 0.14s ease, background 0.15s ease, border-color 0.15s ease;
+      transition: transform 0.14s ease, filter 0.15s ease, border-color 0.15s ease;
     }
     .link-btn:hover {
-      background: var(--btn-hover);
-      border-color: rgba(255, 255, 255, 0.22);
+      filter: brightness(1.12);
+      border-color: rgba(255, 255, 255, 0.28);
       transform: translateY(-1px);
     }
     .link-left {
@@ -189,16 +221,17 @@
       height: 20px;
       display: block;
     }
-    .plat-facebook { background: rgba(24, 119, 242, 0.18); color: #3b82f6; }
-    .plat-instagram { background: rgba(225, 48, 108, 0.18); color: #f43f5e; }
-    .plat-linkedin { background: rgba(10, 102, 194, 0.22); color: #38bdf8; }
-    .plat-discord { background: rgba(88, 101, 242, 0.22); color: #818cf8; }
-    .plat-tiktok { background: rgba(255, 255, 255, 0.12); color: #f8fafc; }
-    .plat-phone { background: rgba(52, 211, 153, 0.18); color: #34d399; }
-    .plat-email { background: rgba(251, 191, 36, 0.18); color: #fbbf24; }
-    .plat-default { background: rgba(56, 189, 248, 0.18); color: var(--accent); }
+    .plat-facebook { background: rgba(24, 119, 242, 0.22); color: #3b82f6; }
+    .plat-instagram { background: rgba(225, 48, 108, 0.22); color: #f43f5e; }
+    .plat-linkedin { background: rgba(10, 102, 194, 0.24); color: #38bdf8; }
+    .plat-discord { background: rgba(88, 101, 242, 0.24); color: #818cf8; }
+    .plat-tiktok { background: rgba(15, 23, 42, 0.45); color: #f8fafc; }
+    .plat-website { background: rgba(16, 185, 129, 0.22); color: #34d399; }
+    .plat-phone { background: rgba(52, 211, 153, 0.22); color: #34d399; }
+    .plat-email { background: rgba(251, 191, 36, 0.22); color: #fbbf24; }
+    .plat-default { background: rgba(56, 189, 248, 0.22); color: var(--accent); }
     .arrow {
-      color: var(--muted);
+      opacity: 0.7;
       font-size: 1.2rem;
       line-height: 1;
     }
@@ -218,12 +251,12 @@
       width: 100%; max-width: 340px; background: #131b2e; border: 1px solid var(--card-border);
       border-radius: 24px; padding: 24px 18px; box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6); text-align: center;
     }
-    .modal-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 4px; }
+    .modal-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 4px; color: #f8fafc; }
     .modal-number { font-size: 0.9rem; color: var(--accent); margin-bottom: 16px; font-weight: 600; }
     .modal-options { display: flex; flex-direction: column; gap: 9px; margin-bottom: 12px; }
     .modal-option {
       width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px;
-      background: var(--btn-bg); border: 1px solid var(--card-border); color: var(--text);
+      background: #1e293b; border: 1px solid var(--card-border); color: #f8fafc;
       text-decoration: none; padding: 13px 16px; border-radius: 14px; font-size: 0.94rem; font-weight: 600; cursor: pointer;
     }
     .modal-close {
@@ -235,6 +268,12 @@
 <body>
   <main class="card">
     <div class="cover-banner"></div>
+    <button class="music-pill" id="musicToggleBtn" type="button" style="display:none;">
+      <span id="musicIcon">▶</span>
+      <span class="music-label" id="musicLabel">Play Music</span>
+    </button>
+    <audio id="bgAudio" loop preload="none"></audio>
+
     <div class="avatar-wrap">
       <div class="avatar" id="avatarBox"></div>
     </div>
@@ -269,13 +308,19 @@
     </div>
   </div>
 
-  <script id="card-data" type="application/json">{"accentColor":"#38bdf8","firstName":"Andrian","lastName":"Allones","fullName":"Andrian P. Allones","initials":"AP","role":"Customer Service Representative","organization":"Concentrix Philippines","bio":"Customer care by shift, marketing brain by major—worth a spot in your circle.","phone":"+639672054525","email":"andrianallones.official@gmail.com","facebook":"https://www.facebook.com/andrian.allones","instagram":"https://www.instagram.com/andymonnyoco/","linkedin":"https://www.linkedin.com/in/andrian-allones/","discordLabel":"AndyMatter","discordUrl":"https://discord.com/users/1335681000923070476","tiktok":"https://www.tiktok.com/@andy_mown_nyo","hasPhoto":true}</script>
+  <script id="card-data" type="application/json">{"accentColor":"#38bdf8","buttonColor":"#51e147","bgColor":"#090d16","hasBgImage":true,"hasUploadedMusic":true,"musicTitle":"Mc-Juvz_mp3","musicUrl":"","firstName":"Andrian","lastName":"Allones","fullName":"Andrian P. Allones","initials":"AP","role":"Customer Service Representative","organization":"Concentrix Philippines","bio":"Customer care by shift, marketing brain by major—worth a spot in your circle.","phone":"+639672054525","email":"andrianallones.official@gmail.com","websiteLabel":"Website","website":"","facebook":"https://www.facebook.com/andrian.allones","instagram":"https://www.instagram.com/andymonnyoco/","linkedin":"https://www.linkedin.com/in/andrian-allones/","discordLabel":"AndyMatter","discordUrl":"https://discord.com/users/1335681000923070476","tiktok":"https://www.tiktok.com/@andy_mown_nyo","hasPhoto":true}</script>
   <script>
     const PROFILE = {
   "firstName": "Andrian",
   "lastName": "Allones",
   "fullName": "Andrian P. Allones",
-  "avatarUrl": "profile.jpg?v=1796470875184",
+  "avatarUrl": "profile.jpg?v=1796473094972",
+  "bgUrl": "bg.jpg?v=1796473094972",
+  "bgColor": "#090d16",
+  "buttonColor": "#51e147",
+  "buttonTextColor": "#090d16",
+  "musicSrc": "music.mp3?v=1796473094972",
+  "musicTitle": "Mc-Juvz_mp3",
   "initials": "AP",
   "role": "Customer Service Representative",
   "bio": "Customer care by shift, marketing brain by major—worth a spot in your circle.",
@@ -327,6 +372,7 @@
       linkedin: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>',
       discord: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>',
       tiktok: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.82s.51.5 0 0A4.278 4.278 0 0 1 15.54 3h-3.09v12.4a2.592 2.592 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z"/></svg>',
+      website: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
       phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
       email: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>',
       default: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>'
@@ -342,7 +388,35 @@
       if (u.includes("linkedin.com")) return "linkedin";
       if (u.includes("discord")) return "discord";
       if (u.includes("tiktok.com")) return "tiktok";
-      return "default";
+      return "website";
+    }
+
+    // Music Player Setup
+    if (PROFILE.musicSrc) {
+      const audioEl = document.getElementById("bgAudio");
+      const musicBtn = document.getElementById("musicToggleBtn");
+      const musicIcon = document.getElementById("musicIcon");
+      const musicLabel = document.getElementById("musicLabel");
+
+      audioEl.src = PROFILE.musicSrc;
+      musicLabel.textContent = PROFILE.musicTitle || "Play Music";
+      musicBtn.style.display = "inline-flex";
+
+      musicBtn.addEventListener("click", async () => {
+        if (audioEl.paused) {
+          try {
+            await audioEl.play();
+            musicIcon.textContent = "⏸";
+            musicBtn.classList.add("playing");
+          } catch (_) {
+            showToast("Unable to play audio track.");
+          }
+        } else {
+          audioEl.pause();
+          musicIcon.textContent = "▶";
+          musicBtn.classList.remove("playing");
+        }
+      });
     }
 
     const avatarBox = document.getElementById("avatarBox");
