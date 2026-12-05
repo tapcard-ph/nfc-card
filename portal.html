@@ -1793,9 +1793,12 @@
         musicBtn.classList.toggle("playing", isPlaying);
       }
 
-      const unlockEvents = ["click", "touchend", "pointerup", "keydown"];
+      const unlockEvents = ["touchstart", "pointerdown", "click", "scroll", "keydown"];
       function removeUnlockListeners() {
-        unlockEvents.forEach(evt => document.removeEventListener(evt, onFirstInteraction));
+        unlockEvents.forEach(evt => {
+          document.removeEventListener(evt, onFirstInteraction);
+          window.removeEventListener(evt, onFirstInteraction);
+        });
       }
 
       async function tryStartMusic(fromUserGesture = false) {
@@ -1826,12 +1829,9 @@
         await tryStartMusic(true);
       }
 
-      unlockEvents.forEach(evt => document.addEventListener(evt, onFirstInteraction, { passive: true }));
-
-      audioEl.addEventListener("canplay", () => {
-        if (!userPaused && audioEl.paused) {
-          tryStartMusic(false);
-        }
+      unlockEvents.forEach(evt => {
+        document.addEventListener(evt, onFirstInteraction, { passive: true });
+        window.addEventListener(evt, onFirstInteraction, { passive: true });
       });
 
       audioEl.addEventListener("play", () => {
