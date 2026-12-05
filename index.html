@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Andrian Pineda Allones — Digital Card</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --btn-bg: #273549;
+      --btn-hover: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px 16px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 28px 22px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+
+    .avatar {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      background: linear-gradient(135deg, var(--accent), #6366f1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      font-weight: 700;
+      color: #0f172a;
+      letter-spacing: 1px;
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .role {
+      font-size: 0.9rem;
+      color: var(--accent);
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .bio {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-bottom: 20px;
+    }
+
+    .primary-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .btn-save {
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #0f172a;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn-save:active {
+      transform: scale(0.98);
+    }
+
+    .btn-share {
+      background: var(--btn-bg);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 0 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .links {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .link-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--btn-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      text-decoration: none;
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .link-btn:hover {
+      background: var(--btn-hover);
+    }
+
+    .link-btn:active {
+      transform: scale(0.98);
+    }
+
+    .link-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .arrow {
+      color: var(--muted);
+      font-size: 1.1rem;
+    }
+
+    .toast {
+      margin-top: 14px;
+      font-size: 0.8rem;
+      color: var(--accent);
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="avatar" id="avatarInitials">AA</div>
+    <h1 id="displayName">Andrian Pineda Allones</h1>
+    <div class="role" id="displayRole">Marketing Management • Customer Support</div>
+    <p class="bio" id="displayBio">Tap below to save my contact details or connect with me on social media.</p>
+
+    <div class="primary-actions">
+      <button class="btn-save" id="saveContactBtn" type="button">
+        <span>+ Save to Contacts</span>
+      </button>
+      <button class="btn-share" id="shareBtn" type="button" aria-label="Share card">
+        Share
+      </button>
+    </div>
+
+    <div class="links" id="linksContainer"></div>
+    <div class="toast" id="toastMsg"></div>
+  </main>
+
+  <script>
+    // ==========================================
+    // EDIT YOUR DETAILS HERE (Leave "" to hide)
+    // ==========================================
+    const PROFILE = {
+      firstName: "Andrian",
+      lastName: "Allones",
+      fullName: "Andrian Pineda Allones",
+      initials: "AA",
+      role: "BSBA Marketing Management • Customer Support",
+      bio: "Tap below to save my contact card directly to your phone or reach out on social media.",
+      phone: "+639170000000",          // Replace with your mobile number
+      email: "andrian@example.com",    // Replace with your email address
+      organization: "Concentrix",
+      links: [
+        { label: "Call / Text Me", url: "tel:+639170000000", icon: "📞" },
+        { label: "Send an Email", url: "mailto:andrian@example.com", icon: "✉️" },
+        { label: "Facebook", url: "https://facebook.com/", icon: "🌐" },
+        { label: "Instagram", url: "https://instagram.com/", icon: "📸" },
+        { label: "LinkedIn", url: "https://linkedin.com/in/", icon: "💼" },
+        { label: "Discord (AndyMatter)", url: "https://discord.com/users/", icon: "💬" }
+      ]
+    };
+
+    // Populate header
+    document.getElementById("avatarInitials").textContent = PROFILE.initials;
+    document.getElementById("displayName").textContent = PROFILE.fullName;
+    document.getElementById("displayRole").textContent = PROFILE.role;
+    document.getElementById("displayBio").textContent = PROFILE.bio;
+
+    // Render active link buttons
+    const container = document.getElementById("linksContainer");
+    PROFILE.links.forEach(item => {
+      if (!item.url) return;
+      const a = document.createElement("a");
+      a.className = "link-btn";
+      a.href = item.url;
+      if (item.url.startsWith("http")) {
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+      }
+      a.innerHTML = `
+        <span class="link-left"><span>${item.icon}</span><span>${item.label}</span></span>
+        <span class="arrow">›</span>
+      `;
+      container.appendChild(a);
+    });
+
+    // Generate & download .vcf contact card
+    document.getElementById("saveContactBtn").addEventListener("click", () => {
+      const vcard = [
+        "BEGIN:VCARD",
+        "VERSION:3.0",
+        `N:${PROFILE.lastName};${PROFILE.firstName};;;`,
+        `FN:${PROFILE.fullName}`,
+        `ORG:${PROFILE.organization}`,
+        `TITLE:${PROFILE.role}`,
+        PROFILE.phone ? `TEL;TYPE=CELL,VOICE:${PROFILE.phone}` : "",
+        PROFILE.email ? `EMAIL;TYPE=PREF,INTERNET:${PROFILE.email}` : "",
+        `URL:${window.location.href}`,
+        "END:VCARD"
+      ].filter(Boolean).join("\r\n");
+
+      const blob = new Blob([vcard], { type: "text/vcard;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${PROFILE.firstName}_${PROFILE.lastName}.vcf`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast("Contact card downloaded — tap to open & save.");
+    });
+
+    // Share button
+    document.getElementById("shareBtn").addEventListener("click", async () => {
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: PROFILE.fullName,
+            text: `${PROFILE.fullName} — Digital Business Card`,
+            url: window.location.href
+          });
+        } catch (_) {}
+      } else {
+        await navigator.clipboard.writeText(window.location.href);
+        showToast("Page link copied to clipboard!");
+      }
+    });
+
+    function showToast(msg) {
+      const toast = document.getElementById("toastMsg");
+      toast.textContent = msg;
+      setTimeout(() => { toast.textContent = ""; }, 3500);
+    }
+  </script>
+</body>
+</html>
