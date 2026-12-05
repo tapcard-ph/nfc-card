@@ -34,7 +34,7 @@
       position: relative;
       width: 100%;
       max-width: 410px;
-      background: linear-gradient(rgba(9, 13, 22, 0.56), rgba(9, 13, 22, 0.74)), url('bg.jpg?v=1796477691275') center / cover no-repeat;
+      background: linear-gradient(rgba(9, 13, 22, 0.56), rgba(9, 13, 22, 0.74)), url('bg.jpg?v=1796483174424') center / cover no-repeat;
       background-color: var(--card-bg);
       border: 1px solid var(--card-border);
       border-radius: 28px;
@@ -313,15 +313,15 @@
   "firstName": "Andrian",
   "lastName": "Allones",
   "fullName": "Andrian P. Allones",
-  "avatarUrl": "profile.jpg?v=1796477691275",
-  "bgUrl": "bg.jpg?v=1796477691275",
+  "avatarUrl": "profile.jpg?v=1796483174424",
+  "bgUrl": "bg.jpg?v=1796483174424",
   "bgColor": "#29f500",
   "cardTextColor": "#f8fafc",
   "cardMutedColor": "#94a3b8",
   "cardBorderColor": "rgba(255, 255, 255, 0.14)",
   "buttonColor": "#064e3b",
   "buttonTextColor": "#f8fafc",
-  "musicSrc": "music.mp3?v=1796477691275",
+  "musicSrc": "music.mp3?v=1796483174424",
   "musicTitle": "Playing Music",
   "initials": "AP",
   "role": "Customer Service Representative",
@@ -361,7 +361,7 @@
       "platform": "discord"
     },
     {
-      "label": "TikTok / Extra Link",
+      "label": "TikTok",
       "url": "https://www.tiktok.com/@andy_mown_nyo",
       "platform": "tiktok"
     }
@@ -393,59 +393,97 @@
       return "website";
     }
 
-    // Music Autoplay & Toggle Setup
+   // Music Autoplay & Toggle Setup
     if (PROFILE.musicSrc) {
       const audioEl = document.getElementById("bgAudio");
       const musicBtn = document.getElementById("musicToggleBtn");
       const musicIcon = document.getElementById("musicIcon");
       const musicLabel = document.getElementById("musicLabel");
+      const baseTitle = PROFILE.musicTitle || "Playing Music";
 
       audioEl.src = PROFILE.musicSrc;
-      musicLabel.textContent = PROFILE.musicTitle || "Playing Music";
+      audioEl.loop = true;
+      audioEl.preload = "auto";
+      audioEl.load();
+      musicLabel.textContent = baseTitle;
       musicBtn.style.display = "inline-flex";
 
-      function setPlayingUi(isPlaying) {
+      let userPaused = false;
+
+      function setPlayingUi(isPlaying, statusText = "") {
         musicIcon.textContent = isPlaying ? "⏸" : "▶";
+        musicLabel.textContent = statusText ? statusText + " • " + baseTitle : baseTitle;
         musicBtn.classList.toggle("playing", isPlaying);
       }
 
-      async function tryStartMusic() {
+      const unlockEvents = ["click", "touchend", "pointerup", "keydown"];
+      function removeUnlockListeners() {
+        unlockEvents.forEach(evt => document.removeEventListener(evt, onFirstInteraction));
+      }
+
+      async function tryStartMusic(fromUserGesture = false) {
+        if (userPaused && !fromUserGesture) return false;
+        if (fromUserGesture) userPaused = false;
+
         if (!audioEl.paused) {
-          setPlayingUi(true);
+          audioEl.muted = false;
+          setPlayingUi(true, "");
+          removeUnlockListeners();
           return true;
         }
+
         try {
+          audioEl.muted = false;
           await audioEl.play();
-          setPlayingUi(true);
+          setPlayingUi(true, "");
+          removeUnlockListeners();
           return true;
         } catch (_) {
-          setPlayingUi(false);
+          setPlayingUi(false, fromUserGesture ? "Tap pill" : "Tap for sound");
           return false;
         }
       }
 
-      // Attempt immediate autoplay on page open, with first-interaction fallback
-      tryStartMusic().then((started) => {
-        if (!started) {
-          const unlockEvents = ["pointerdown", "touchstart", "click", "keydown"];
-          const onFirstInteraction = async (ev) => {
-            if (ev.target && musicBtn.contains(ev.target)) return;
-            const ok = await tryStartMusic();
-            if (ok) {
-              unlockEvents.forEach(evt => document.removeEventListener(evt, onFirstInteraction));
-            }
-          };
-          unlockEvents.forEach(evt => document.addEventListener(evt, onFirstInteraction, { passive: true }));
+      async function onFirstInteraction(ev) {
+        if (ev.target && musicBtn.contains(ev.target)) return;
+        await tryStartMusic(true);
+      }
+
+      unlockEvents.forEach(evt => document.addEventListener(evt, onFirstInteraction, { passive: true }));
+
+      audioEl.addEventListener("canplay", () => {
+        if (!userPaused && audioEl.paused) {
+          tryStartMusic(false);
         }
       });
 
-      musicBtn.addEventListener("click", async () => {
+      audioEl.addEventListener("play", () => {
+        setPlayingUi(true, "");
+        removeUnlockListeners();
+      });
+
+      audioEl.addEventListener("pause", () => {
+        if (!audioEl.ended) {
+          setPlayingUi(false, userPaused ? "" : "Tap for sound");
+        }
+      });
+
+      audioEl.addEventListener("error", () => {
+        setPlayingUi(false, "Audio unavailable");
+      });
+
+      tryStartMusic(false);
+
+      musicBtn.addEventListener("click", async (ev) => {
+        ev.stopPropagation();
         if (audioEl.paused) {
-          const ok = await tryStartMusic();
-          if (!ok) showToast("Unable to play audio track.");
+          const ok = await tryStartMusic(true);
+          if (!ok) showToast("Audio file is still loading or blocked by browser.");
         } else {
+          userPaused = true;
           audioEl.pause();
-          setPlayingUi(false);
+          removeUnlockListeners();
+          setPlayingUi(false, "");
         }
       });
     }
