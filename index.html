@@ -16,12 +16,14 @@
       --btn-bg: #273549;
       --btn-hover: #334155;
     }
-    * {
+
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
+
     body {
       background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 70%);
       color: var(--text);
@@ -31,6 +33,7 @@
       align-items: center;
       padding: 20px 16px;
     }
+
     .card {
       width: 100%;
       max-width: 400px;
@@ -41,6 +44,7 @@
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
       text-align: center;
     }
+
     .avatar {
       width: 92px;
       height: 92px;
@@ -57,35 +61,41 @@
       letter-spacing: 1px;
       overflow: hidden;
     }
+
     .avatar img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
+
     h1 {
       font-size: 1.35rem;
       font-weight: 700;
       margin-bottom: 4px;
     }
+
     .role {
       font-size: 0.9rem;
       color: var(--accent);
       font-weight: 500;
       margin-bottom: 8px;
     }
+
     .bio {
       font-size: 0.85rem;
       color: var(--muted);
       line-height: 1.45;
       margin-bottom: 20px;
     }
+
     .primary-actions {
       display: grid;
       grid-template-columns: 1fr auto;
       gap: 10px;
       margin-bottom: 20px;
     }
+
     .btn-save {
       background: linear-gradient(135deg, var(--accent), var(--accent-dark));
       color: #0f172a;
@@ -101,12 +111,14 @@
       gap: 8px;
       transition: transform 0.12s ease, opacity 0.15s ease;
     }
+
     .btn-save:active,
     .btn-share:active,
     .link-btn:active,
     .modal-option:active {
       transform: scale(0.98);
     }
+
     .btn-share {
       background: var(--btn-bg);
       color: var(--text);
@@ -120,11 +132,13 @@
       align-items: center;
       justify-content: center;
     }
+
     .links {
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
+
     .link-btn {
       width: 100%;
       display: flex;
@@ -141,200 +155,20 @@
       cursor: pointer;
       transition: background 0.15s ease, transform 0.12s ease;
     }
+
     .link-btn:hover {
       background: var(--btn-hover);
     }
+
     .link-left {
       display: flex;
       align-items: center;
       gap: 12px;
     }
+
     .arrow {
       color: var(--muted);
       font-size: 1.1rem;
     }
-    .toast {
-      margin-top: 14px;
-      font-size: 0.8rem;
-      color: var(--accent);
-      min-height: 18px;
-    }
-    /* Call / Text Choice Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.82);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 50;
-    }
-    .modal-backdrop.open {
-      display: flex;
-    }
-    .modal-box {
-      width: 100%;
-      max-width: 340px;
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: 22px;
-      padding: 22px 18px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55);
-      text-align: center;
-    }
-    .modal-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-    .modal-number {
-      font-size: 0.88rem;
-      color: var(--accent);
-      margin-bottom: 16px;
-      font-weight: 500;
-    }
-    .modal-options {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      margin-bottom: 12px;
-    }
-    .modal-option {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      background: var(--btn-bg);
-      border: 1px solid var(--card-border);
-      color: var(--text);
-      text-decoration: none;
-      padding: 13px 16px;
-      border-radius: 13px;
-      font-size: 0.94rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .modal-option:hover {
-      background: var(--btn-hover);
-      border-color: var(--accent);
-    }
-    .modal-close {
-      width: 100%;
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 8px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-  </style>
-</head>
-<body>
-  <main class="card">
-    <div class="avatar" id="avatarBox"></div>
-    <h1 id="displayName">Andrian Pineda Allones</h1>
-    <div class="role" id="displayRole">BSBA Marketing Management • Customer Support</div>
-    <p class="bio" id="displayBio">Tap below to save my contact card directly to your phone or reach out on social media.</p>
 
-    <div class="primary-actions">
-      <button class="btn-save" id="saveContactBtn" type="button">
-        <span>+ Save to Contacts</span>
-      </button>
-      <button class="btn-share" id="shareBtn" type="button" aria-label="Share card">
-        Share
-      </button>
-    </div>
-
-    <div class="links" id="linksContainer"></div>
-    <div class="toast" id="toastMsg"></div>
-  </main>
-
-  <!-- Call / Text Choice Popup -->
-  <div class="modal-backdrop" id="contactModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-box">
-      <div class="modal-title" id="modalTitle">Contact via Mobile</div>
-      <div class="modal-number" id="modalPhoneText"></div>
-      <div class="modal-options">
-        <a class="modal-option" id="modalCallBtn" href="#">📞 Call Now</a>
-        <a class="modal-option" id="modalSmsBtn" href="#">💬 Send Text (SMS)</a>
-        <button class="modal-option" id="modalCopyBtn" type="button">📋 Copy Number</button>
-      </div>
-      <button class="modal-close" id="closeModalBtn" type="button">Cancel</button>
-    </div>
-  </div>
-
-  <script>
-    // ==========================================
-    // EDIT YOUR DETAILS HERE (Leave "" to hide)
-    // ==========================================
-    const PROFILE = {
-      firstName: "Andrian",
-      lastName: "Allones",
-      fullName: "Andrian Pineda Allones",
-      avatarUrl: "profile.jpg",
-      initials: "AA",
-      role: "BSBA Marketing Management • Customer Support",
-      bio: "Tap below to save my contact card directly to your phone or reach out on social media.",
-      phone: "+639761236057",
-      email: "andrianallones.official@gmail.com",
-      organization: "Concentrix",
-      links: [
-        { label: "Call / Text Me", action: "phone-menu", icon: "📞" },
-        { label: "Send an Email", url: "mailto:andrianallones.official@gmail.com", icon: "✉️" },
-        { label: "Facebook", url: "https://www.facebook.com/andrian.allones", icon: "🌐" },
-        { label: "Instagram", url: "https://www.instagram.com/andymonnyoco/", icon: "📸" },
-        { label: "LinkedIn", url: "https://www.linkedin.com/in/andrian-allones-0962b4370", icon: "💼" },
-        { label: "Discord (AndyMatter)", url: "https://discord.com/users/1335681000923070476", icon: "💬" }
-      ]
-    };
-
-    // Toast notification helper
-    const toastEl = document.getElementById("toastMsg");
-    let toastTimeout;
-    function showToast(msg) {
-      toastEl.textContent = msg;
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        toastEl.textContent = "";
-      }, 3000);
-    }
-
-    // Populate avatar (photo with fallback to initials)
-    const avatarBox = document.getElementById("avatarBox");
-    if (PROFILE.avatarUrl) {
-      const img = document.createElement("img");
-      img.src = PROFILE.avatarUrl;
-      img.alt = PROFILE.fullName;
-      img.onerror = () => {
-        avatarBox.textContent = PROFILE.initials;
-      };
-      avatarBox.appendChild(img);
-    } else {
-      avatarBox.textContent = PROFILE.initials;
-    }
-
-    // Populate header
-    document.getElementById("displayName").textContent = PROFILE.fullName;
-    document.getElementById("displayRole").textContent = PROFILE.role;
-    document.getElementById("displayBio").textContent = PROFILE.bio;
-
-    // Configure Call / Text Popup Modal
-    const contactModal = document.getElementById("contactModal");
-    document.getElementById("modalPhoneText").textContent = PROFILE.phone;
-    document.getElementById("modalCallBtn").href = `tel:${PROFILE.phone}`;
-    document.getElementById("modalSmsBtn").href = `sms:${PROFILE.phone}`;
-
-    document.getElementById("modalCopyBtn").addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(PROFILE.phone);
-        contactModal.classList.remove("open");
-        showToast(`Copied ${PROFILE.phone} to clipboard!`);
-      } catch (_) {
-        showToast(`Number: ${PROFILE.phone}`);
-      }
-    });
-
-    document.getElementById("closeModalBtn").addEventListener("click", () => {
+    .
