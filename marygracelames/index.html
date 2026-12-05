@@ -11,8 +11,8 @@
       --card-border: #334155;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --accent: #a78bfa;
-      --accent-dark: #a78bfa;
+      --accent: #34d399;
+      --accent-dark: #34d399;
       --btn-bg: #273549;
       --btn-hover: #334155;
     }
@@ -157,13 +157,13 @@
     </div>
   </div>
 
-  <script id="card-data" type="application/json">{"accentColor":"#a78bfa","firstName":"Mary Grace","lastName":"Lames","fullName":"Mary Grace Lames","initials":"ML","role":"","organization":"","bio":"Tap below to save my contact card directly to your phone or reach out on social media.","phone":"","email":"","facebook":"https://www.facebook.com/mhariegrace.lames","instagram":"https://www.facebook.com/mhariegrace.lames","linkedin":"https://ef asfadsf www.facebook.com/mhariegrace.lames","discordLabel":"fasdf asfas","discordUrl":"https://www.facebook.com/mhariegrace.lames","tiktok":"fasdfasf wfewffcw erq3e","hasPhoto":true}</script>
+  <script id="card-data" type="application/json">{"accentColor":"#34d399","firstName":"Mary Grace","lastName":"Lames","fullName":"Mary Grace Lames","initials":"ML","role":"","organization":"","bio":"Tap below to save my contact card directly to your phone or reach out on social media.","phone":"","email":"","facebook":"https://www.facebook.com/mhariegrace.lames","instagram":"https://www.facebook.com/mhariegrace.lames","linkedin":"https://ef asfadsf www.facebook.com/mhariegrace.lames","discordLabel":"fasdf asfas","discordUrl":"https://www.facebook.com/mhariegrace.lames","tiktok":"fasdfasf wfewffcw erq3e","hasPhoto":true}</script>
   <script>
     const PROFILE = {
   "firstName": "Mary Grace",
   "lastName": "Lames",
   "fullName": "Mary Grace Lames",
-  "avatarUrl": "profile.jpg",
+  "avatarUrl": "profile.jpg?v=1796457103251",
   "initials": "ML",
   "role": "",
   "bio": "Tap below to save my contact card directly to your phone or reach out on social media.",
@@ -298,7 +298,7 @@
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+        navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(() => {});
       });
     }
   </script>
