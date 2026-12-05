@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NFC Card Builder — Admin Login</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-border: #334155;
+      --input-bg: #0f172a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --success: #34d399;
+      --error: #fb7185;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 75%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    body.unlocked {
+      align-items: flex-start;
+    }
+
+    /* Login Card */
+    .login-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 30px 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+
+    .lock-badge {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+    }
+
+    .login-card h1 {
+      font-size: 1.35rem;
+      margin-bottom: 6px;
+    }
+
+    .login-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 22px;
+      line-height: 1.45;
+    }
+
+    .login-form {
+      text-align: left;
+    }
+
+    .password-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-wrap input {
+      padding-right: 54px;
+    }
+
+    .toggle-pw {
+      position: absolute;
+      right: 10px;
+      background: transparent;
+      border: none;
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .remember-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 4px 0 16px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .remember-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+    }
+
+    .login-error {
+      margin-top: 12px;
+      font-size: 0.82rem;
+      color: var(--error);
+      text-align: center;
+      min-height: 18px;
+    }
+
+    .hash-helper {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--card-border);
+      text-align: left;
+    }
+
+    .hash-toggle {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.78rem;
+      cursor: pointer;
+      text-decoration: underline;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .hash-panel {
+      display: none;
+      margin-top: 12px;
+    }
+
+    .hash-panel.open {
+      display: block;
+    }
+
+    /* Builder Container (Hidden until logged in) */
+    .container {
+      display: none;
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 26px 22px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .top-bar h1 {
+      font-size: 1.35rem;
+    }
+
+    .btn-logout {
+      background: #273549;
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-logout:hover {
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    .default-warning {
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      color: #fde68a;
+      font-size: 0.8rem;
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      line-height: 1.4;
+      display: none;
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      font-weight: 700;
+      margin: 20px 0 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--card-border);
+    }
+
+    .section-title:first-of-type {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: none;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+
+    .hint {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="url"],
+    input[type="password"],
+    textarea {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 68px;
+    }
+
+    .photo-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .preview-circle {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: #273549;
+      border: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--accent);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .preview-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    input[type="file"] {
+      font-size: 0.84rem;
+      color: var(--muted);
+      width: 100%;
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    input[type="color"] {
+      width: 44px;
+      height: 38px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .swatches {
+      display: flex;
+      gap: 8px;
+    }
+
+    .swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid #fff3;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #0f172a;
+      border: none;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      background: #273549;
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .status-box {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 14px;
+      background: #0f172a;
+      border: 1px solid var(--card-border);
+      font-size: 0.85rem;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .status-box.show {
+      display: block;
+    }
+
+    .url-result {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .url-result input {
+      font-size: 0.82rem;
+      color: var(--success);
+    }
+
+    .btn-copy {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      border-radius: 10px;
+      padding: 0 14px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. LOGIN SCREEN -->
+  <section class="login-card" id="loginGate">
+    <div class="lock-badge">🔒</div>
+    <h1>Admin Access</h1>
+    <p class="login-sub">Sign in to create and manage NFC business card folders.</p>
+
+    <form class="login-form" id="loginForm">
+      <div class="field">
+        <label for="loginUser">Username</label>
+        <input type="text" id="loginUser" autocomplete="username" required />
+      </div>
+
+      <div class="field">
+        <label for="loginPass">Password</label>
+        <div class="password-wrap">
+          <input type="password" id="loginPass" autocomplete="current-password" required />
+          <button type="button" class="toggle-pw" id="togglePwBtn">Show</button>
+        </div>
+      </div>
+
+      <label class="remember-row">
+        <input type="checkbox" id="rememberMe" checked />
+        <span>Keep me signed in on this device</span>
+      </label>
+
+      <button type="submit" class="btn-primary">Unlock Builder</button>
+      <div class="login-error" id="loginError"></div>
+    </form>
+
+    <!-- Built-in Password Hash Generator -->
+    <div class="hash-helper">
+      <button type="button" class="hash-toggle" id="toggleHashPanel">Need to set your own password hash?</button>
+      <div class="hash-panel" id="hashPanel">
+        <div class="field">
+          <label for="newPwInput">Type your new password</label>
+          <input type="text" id="newPwInput" placeholder="Enter desired password" />
+        </div>
+        <div class="url-result">
+          <input type="text" id="generatedHashOutput" readonly placeholder="SHA-256 hash will appear here" />
+          <button type="button" class="btn-copy" id="copyHashBtn">Copy</button>
+        </div>
+        <div class="hint">Paste this hash into <b>PASSWORD_HASH</b> inside builder.html on GitHub.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. NFC CARD BUILDER (HIDDEN UNTIL LOGGED IN) -->
+  <main class="container" id="builderApp">
+    <div class="top-bar">
+      <h1>NFC Card Folder Builder</h1>
+      <button type="button" class="btn-logout" id="logoutBtn">Log Out</button>
+    </div>
+    <p class="subtitle">Fill in your friend's details to create their own folder with your card design, offline support, and Call/Text menu.</p>
+
+    <div class="default-warning" id="defaultWarning">
+      <b>Reminder:</b> You are still using the starter password (<code>admin1234</code>). Log out and use <i>"Need to set your own password hash?"</i> on the login screen to set your private password.
+    </div>
+
+    <div class="section-title">1. Folder &amp; Theme</div>
+    <div class="grid-2">
+      <div class="field">
+        <label for="folderSlug">Folder Name (URL slug) *</label>
+        <input type="text" id="folderSlug" placeholder="e.g. alex" required />
+        <div class="hint">Lowercase letters/numbers only (creates /alex/)</div>
+      </div>
+      <div class="field">
+        <label>Accent Color</label>
+        <div class="color-row">
+          <input type="color" id="accentColor" value="#38bdf8" />
+          <div class="swatches">
+            <button type="button" class="swatch" style="background:#38bdf8" data-color="#38bdf8"></button>
+            <button type="button" class="swatch" style="background:#f472b6" data-color="#f472b6"></button>
+            <button type="button" class="swatch" style="background:#34d399" data-color="#34d399"></button>
+            <button type="button" class="swatch" style="background:#a78bfa" data-color="#a78bfa"></button>
+            <button type="button" class="swatch" style="background:#fbbf24" data-color="#fbbf24"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">2. Friend's Identity &amp; Photo</div>
+    <div class="field">
+      <label>Profile Picture (Optional)</label>
+      <div class="photo-row">
+        <div class="preview-circle" id="photoPreview">AA</div>
+        <input type="file" id="photoInput" accept="image/*" />
+      </div>
+      <div class="hint">Auto-crops into a square profile.jpg. Leave empty to use initials.</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="firstName">First Name *</label>
+        <input type="text" id="firstName" placeholder="Alex" />
+      </div>
+      <div class="field">
+        <label for="lastName">Last Name *</label>
+        <input type="text" id="lastName" placeholder="Cruz" />
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="fullName">Full Display Name *</label>
+        <input type="text" id="fullName" placeholder="Alex M. Cruz" />
+      </div>
+      <div class="field">
+        <label for="initials">Fallback Initials</label>
+        <input type="text" id="initials" maxlength="3" placeholder="AC" />
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="role">Role / Course / Title</label>
+        <input type="text" id="role" placeholder="BSBA Marketing • Student" />
+      </div>
+      <div class="field">
+        <label for="organization">Company / School</label>
+        <input type="text" id="organization" placeholder="PUP / Company" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="bio">Short Bio</label>
+      <textarea id="bio">Tap below to save my contact card directly to your phone or reach out on social media.</textarea>
+    </div>
+
+    <div class="section-title">3. Contact &amp; Social Links (Leave blank to hide)</div>
+    <div class="grid-2">
+      <div class="field">
+        <label for="phone">Mobile Number (+63...)</label>
+        <input type="tel" id="phone" placeholder="+639171234567" />
+      </div>
+      <div class="field">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" placeholder="alex@gmail.com" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="facebook">Facebook URL</label>
+      <input type="url" id="facebook" placeholder="https://www.facebook.com/username" />
+    </div>
+    <div class="field">
+      <label for="instagram">Instagram URL</label>
+      <input type="url" id="instagram" placeholder="https://www.instagram.com/username/" />
+    </div>
+    <div class="field">
+      <label for="linkedin">LinkedIn URL</label>
+      <input type="url" id="linkedin" placeholder="https://www.linkedin.com/in/username" />
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label for="discordLabel">Discord Label</label>
+        <input type="text" id="discordLabel" placeholder="Discord (Username)" />
+      </div>
+      <div class="field">
+        <label for="discordUrl">Discord Profile URL</label>
+        <input type="url" id="discordUrl" placeholder="https://discord.com/users/..." />
+      </div>
+    </div>
+    <div class="field">
+      <label for="tiktok">TikTok / Extra Link URL</label>
+      <input type="url" id="tiktok" placeholder="https://www.tiktok.com/@username" />
+    </div>
+
+    <div class="section-title">4. GitHub Auto-Push Settings (Saved in this browser)</div>
+    <div class="grid-2">
+      <div class="field">
+        <label for="ghOwner">GitHub Username *</label>
+        <input type="text" id="ghOwner" placeholder="your-github-username" />
+      </div>
+      <div class="field">
+        <label for="ghRepo">Repository Name *</label>
+        <input type="text" id="ghRepo" placeholder="your-repo-name" />
+      </div>
+    </div>
+    <div class="field">
+      <label for="ghToken">GitHub Fine-Grained Token (Contents: Read &amp; Write) *</label>
+      <input type="password" id="ghToken" placeholder="github_pat_..." />
+      <div class="hint">Stored only in your phone/laptop browser so this page can create folders in your repo.</div>
+    </div>
+
+    <button type="button" class="btn-primary" id="publishBtn">Create Folder &amp; Push to GitHub</button>
+    <button type="button" class="btn-secondary" id="downloadBtn">Or Download index.html &amp; sw.js Manually</button>
+
+    <div class="status-box" id="statusBox">
+      <div id="statusText"></div>
+      <div class="url-result" id="urlResult" style="display:none;">
+        <input type="text" id="liveUrlInput" readonly />
+        <button type="button" class="btn-copy" id="copyUrlBtn">Copy</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // LOGIN CONFIGURATION — SET YOUR USERNAME & PASSWORD HASH HERE
+    // =========================================================================
+    const DEFAULT_HASH = "ac9689e2272427085e35b9d3e3e8be88cb3d83f15d43b0b7d01d47bfb6a4a2dc"; // SHA-256 for "admin1234"
+    const AUTH_CONFIG = {
+      USERNAME: "andy",
+      PASSWORD_HASH: "ac9689e2272427085e35b9d3e3e8be88cb3d83f15d43b0b7d01d47bfb6a4a2dc"
+    };
+
+    // SHA-256 helper (uses Web Crypto API with pure-JS fallback)
+    async function sha256Hex(message) {
+      if (window.crypto && window.crypto.subtle) {
+        const msgBuffer = new TextEncoder().encode(message);
+        const hashBuffer = await crypto.subtle.digest("SHA-256", msgBuffer);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+      // Pure JS SHA-256 fallback for non-HTTPS local testing
+      const rightRotate = (value, amount) => (value >>> amount) | (value << (32 - amount));
+      const mathPow = Math.pow, maxWord = mathPow(2, 32);
+      let result = "", words = [], asciiBitLength = message.length * 8;
+      let hash = [], k = [], primeCounter = 0, isComposite = {};
+      for (let candidate = 2; primeCounter < 64; candidate++) {
+        if (!isComposite[candidate]) {
+          for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+          hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+          k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+        }
+      }
+      message += "\x80";
+      while (message.length % 64 - 56) message += "\x00";
+      for (let i = 0; i < message.length; i++) {
+        const j = message.charCodeAt(i);
+        words[i >> 2] |= j << ((3 - i) % 4) * 8;
+      }
+      words[words.length] = (asciiBitLength / maxWord) | 0;
+      words[words.length] = asciiBitLength;
+      for (let j = 0; j < words.length;) {
+        const w = words.slice(j, j += 16), oldHash = hash;
+        hash = hash.slice(0, 8);
+        for (let i = 0; i < 64; i++) {
+          const w15 = w[i - 15], w2 = w[i - 2];
+          const a = hash[0], e = hash[4];
+          const temp1 = hash[7] + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) + ((e & hash[5]) ^ ((~e) & hash[6])) + k[i] + (w[i] = (i < 16) ? w[i] : (w[i - 16] + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) | 0);
+          const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+          hash = [(temp1 + temp2) | 0].concat(hash);
+          hash[4] = (hash[4] + temp1) | 0;
+        }
+        for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+      }
+      for (let i = 0; i < 8; i++) {
+        for (let j = 3; j + 1; j--) {
+          const b = (hash[i] >> (j * 8)) & 255;
+          result += ((b < 16) ? 0 : "") + b.toString(16);
+        }
+      }
+      return result;
+    }
+
+    const loginGate = document.getElementById("loginGate");
+    const builderApp = document.getElementById("builderApp");
+
+    function unlockUI() {
+      loginGate.style.display = "none";
+      builderApp.style.display = "block";
+      document.body.classList.add("unlocked");
+      document.title = "NFC Card Builder — Friend Folder Generator";
+      if (AUTH_CONFIG.PASSWORD_HASH === DEFAULT_HASH) {
+        document.getElementById("defaultWarning").style.display = "block";
+      }
+    }
+
+    function lockUI() {
+      localStorage.removeItem("nfc_builder_auth_hash");
+      sessionStorage.removeItem("nfc_builder_auth_hash");
+      builderApp.style.display = "none";
+      loginGate.style.display = "block";
+      document.body.classList.remove("unlocked");
+      document.title = "NFC Card Builder — Admin Login";
+      document.getElementById("loginPass").value = "";
+      document.getElementById("loginError").textContent = "";
+    }
+
+    // Check existing session on load
+    const savedSessionHash = localStorage.getItem("nfc_builder_auth_hash") || sessionStorage.getItem("nfc_builder_auth_hash");
+    if (savedSessionHash === AUTH_CONFIG.PASSWORD_HASH) {
+      unlockUI();
+    }
+
+    // Show/Hide Password toggle
+    const loginPassInput = document.getElementById("loginPass");
+    const togglePwBtn = document.getElementById("togglePwBtn");
+    togglePwBtn.addEventListener("click", () => {
+      const isHidden = loginPassInput.type === "password";
+      loginPassInput.type = isHidden ? "text" : "password";
+      togglePwBtn.textContent = isHidden ? "Hide" : "Show";
+    });
+
+    // Handle Login Submit
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const user = document.getElementById("loginUser").value.trim().toLowerCase();
+      const pass = loginPassInput.value;
+      const errEl = document.getElementById("loginError");
+
+      const enteredHash = await sha256Hex(pass);
+      if (user === AUTH_CONFIG.USERNAME.toLowerCase() && enteredHash === AUTH_CONFIG.PASSWORD_HASH) {
+        errEl.textContent = "";
+        if (document.getElementById("rememberMe").checked) {
+          localStorage.setItem("nfc_builder_auth_hash", enteredHash);
+        } else {
+          sessionStorage.setItem("nfc_builder_auth_hash", enteredHash);
+        }
+        unlockUI();
+      } else {
+        errEl.textContent = "Invalid username or password.";
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", lockUI);
+
+    // Password Hash Generator helper
+    document.getElementById("toggleHashPanel").addEventListener("click", () => {
+      document.getElementById("hashPanel").classList.toggle("open");
+    });
+
+    const newPwInput = document.getElementById("newPwInput");
+    const generatedHashOutput = document.getElementById("generatedHashOutput");
+    newPwInput.addEventListener("input", async () => {
+      const val = newPwInput.value;
+      generatedHashOutput.value = val ? await sha256Hex(val) : "";
+    });
+
+    document.getElementById("copyHashBtn").addEventListener("click", async () => {
+      if (!generatedHashOutput.value) return;
+      await navigator.clipboard.writeText(generatedHashOutput.value);
+      document.getElementById("copyHashBtn").textContent = "Copied!";
+      setTimeout(() => { document.getElementById("copyHashBtn").textContent = "Copy"; }, 2000);
+    });
+
+    // =========================================================================
+    // CARD BUILDER LOGIC
+    // =========================================================================
+    let croppedPhotoBase64 = "";
+
+    ["ghOwner", "ghRepo", "ghToken"].forEach(id => {
+      const saved = localStorage.getItem("nfc_builder_" + id);
+      if (saved) document.getElementById(id).value = saved;
+    });
+
+    const firstInput = document.getElementById("firstName");
+    const lastInput = document.getElementById("lastName");
+    const fullInput = document.getElementById("fullName");
+    const initialsInput = document.getElementById("initials");
+    const slugInput = document.getElementById("folderSlug");
+
+    function updateNameHelpers() {
+      const f = firstInput.value.trim();
+      const l = lastInput.value.trim();
+      if (!fullInput.dataset.edited) {
+        fullInput.value = [f, l].filter(Boolean).join(" ");
+      }
+      if (!initialsInput.dataset.edited) {
+        const init = ((f[0] || "") + (l[0] || "")).toUpperCase();
+        initialsInput.value = init || "AA";
+        if (!croppedPhotoBase64) {
+          document.getElementById("photoPreview").textContent = initialsInput.value;
+        }
+      }
+      if (!slugInput.dataset.edited && f) {
+        slugInput.value = f.toLowerCase().replace(/[^a-z0-9-]/g, "");
+      }
+    }
+
+    firstInput.addEventListener("input", updateNameHelpers);
+    lastInput.addEventListener("input", updateNameHelpers);
+    fullInput.addEventListener("input", () => { fullInput.dataset.edited = "1"; });
+    initialsInput.addEventListener("input", () => { initialsInput.dataset.edited = "1"; });
+    slugInput.addEventListener("input", () => {
+      slugInput.dataset.edited = "1";
+      slugInput.value = slugInput.value.toLowerCase().replace(/[^a-z0-9-_]/g, "");
+    });
+
+    document.querySelectorAll(".swatch").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("accentColor").value = btn.dataset.color;
+      });
+    });
+
+    document.getElementById("photoInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = 400;
+          canvas.height = 400;
+          const ctx = canvas.getContext("2d");
+          const size = Math.min(img.width, img.height);
+          const sx = (img.width - size) / 2;
+          const sy = (img.height - size) / 2;
+          ctx.drawImage(img, sx, sy, size, size, 0, 0, 400, 400);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+          croppedPhotoBase64 = dataUrl.split(",")[1];
+          document.getElementById("photoPreview").innerHTML = `<img src="${dataUrl}" alt="Preview" />`;
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function collectFormData() {
+      const phone = document.getElementById("phone").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const links = [];
+
+      if (phone) links.push({ label: "Call / Text Me", action: "phone-menu", icon: "📞" });
+      if (email) links.push({ label: "Send an Email", url: `mailto:${email}`, icon: "✉️" });
+
+      const fb = document.getElementById("facebook").value.trim();
+      const ig = document.getElementById("instagram").value.trim();
+      const li = document.getElementById("linkedin").value.trim();
+      const dcLabel = document.getElementById("discordLabel").value.trim() || "Discord";
+      const dcUrl = document.getElementById("discordUrl").value.trim();
+      const tt = document.getElementById("tiktok").value.trim();
+
+      if (fb) links.push({ label: "Facebook", url: fb, icon: "🌐" });
+      if (ig) links.push({ label: "Instagram", url: ig, icon: "📸" });
+      if (li) links.push({ label: "LinkedIn", url: li, icon: "💼" });
+      if (dcUrl) links.push({ label: dcLabel, url: dcUrl, icon: "💬" });
+      if (tt) links.push({ label: "TikTok / Link", url: tt, icon: "🎵" });
+
+      return {
+        slug: slugInput.value.trim(),
+        accentColor: document.getElementById("accentColor").value,
+        profile: {
+          firstName: firstInput.value.trim() || "Friend",
+          lastName: lastInput.value.trim() || "Card",
+          fullName: fullInput.value.trim() || "Digital Card",
+          avatarUrl: croppedPhotoBase64 ? "profile.jpg" : "",
+          initials: (initialsInput.value.trim() || "AA").toUpperCase(),
+          role: document.getElementById("role").value.trim(),
+          bio: document.getElementById("bio").value.trim(),
+          phone: phone,
+          email: email,
+          organization: document.getElementById("organization").value.trim(),
+          links: links
+        }
+      };
+    }
+
+    function generateCardHtml(data) {
+      const profileJson = JSON.stringify(data.profile, null, 2);
+      return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${data.profile.fullName} — Digital Card</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: ${data.accentColor};
+      --accent-dark: ${data.accentColor};
+      --btn-bg: #273549;
+      --btn-hover: #334155;
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    body {
+      background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 28px 22px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+    .avatar {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      background: linear-gradient(135deg, var(--accent), #6366f1);
+      border: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      font-weight: 700;
+      color: #0f172a;
+      letter-spacing: 1px;
+      overflow: hidden;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    h1 { font-size: 1.35rem; font-weight: 700; margin-bottom: 4px; }
+    .role { font-size: 0.9rem; color: var(--accent); font-weight: 500; margin-bottom: 8px; }
+    .bio { font-size: 0.85rem; color: var(--muted); line-height: 1.45; margin-bottom: 20px; }
+    .primary-actions { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-bottom: 20px; }
+    .btn-save {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-save:active, .btn-share:active, .link-btn:active, .modal-option:active { transform: scale(0.98); }
+    .btn-share {
+      background: var(--btn-bg);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 0 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .links { display: flex; flex-direction: column; gap: 10px; }
+    .link-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--btn-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      text-decoration: none;
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .link-btn:hover { background: var(--btn-hover); }
+    .link-left { display: flex; align-items: center; gap: 12px; }
+    .arrow { color: var(--muted); font-size: 1.1rem; }
+    .toast { margin-top: 14px; font-size: 0.8rem; color: var(--accent); min-height: 18px; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.82);
+      display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 340px; background: var(--card); border: 1px solid var(--card-border);
+      border-radius: 22px; padding: 22px 18px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55); text-align: center;
+    }
+    .modal-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 4px; }
+    .modal-number { font-size: 0.88rem; color: var(--accent); margin-bottom: 16px; font-weight: 500; }
+    .modal-options { display: flex; flex-direction: column; gap: 9px; margin-bottom: 12px; }
+    .modal-option {
+      width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px;
+      background: var(--btn-bg); border: 1px solid var(--card-border); color: var(--text);
+      text-decoration: none; padding: 13px 16px; border-radius: 13px; font-size: 0.94rem; font-weight: 600; cursor: pointer;
+    }
+    .modal-close {
+      width: 100%; background: transparent; border: none; color: var(--muted);
+      padding: 8px; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="avatar" id="avatarBox"></div>
+    <h1 id="displayName"></h1>
+    <div class="role" id="displayRole"></div>
+    <p class="bio" id="displayBio"></p>
+    <div class="primary-actions">
+      <button class="btn-save" id="saveContactBtn" type="button"><span>+ Save to Contacts</span></button>
+      <button class="btn-share" id="shareBtn" type="button">Share</button>
+    </div>
+    <div class="links" id="linksContainer"></div>
+    <div class="toast" id="toastMsg"></div>
+  </main>
+
+  <div class="modal-backdrop" id="contactModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-title">Contact via Mobile</div>
+      <div class="modal-number" id="modalPhoneText"></div>
+      <div class="modal-options">
+        <a class="modal-option" id="modalCallBtn" href="#">📞 Call Now</a>
+        <a class="modal-option" id="modalSmsBtn" href="#">💬 Send Text (SMS)</a>
+        <button class="modal-option" id="modalCopyBtn" type="button">📋 Copy Number</button>
+      </div>
+      <button class="modal-close" id="closeModalBtn" type="button">Cancel</button>
+    </div>
+  </div>
+
+  <script>
+    const PROFILE = ${profileJson};
+
+    const avatarBox = document.getElementById("avatarBox");
+    if (PROFILE.avatarUrl) {
+      const img = document.createElement("img");
+      img.src = PROFILE.avatarUrl;
+      img.alt = PROFILE.fullName;
+      img.onerror = () => { avatarBox.textContent = PROFILE.initials; };
+      avatarBox.appendChild(img);
+    } else {
+      avatarBox.textContent = PROFILE.initials;
+    }
+
+    document.getElementById("displayName").textContent = PROFILE.fullName;
+    document.getElementById("displayRole").textContent = PROFILE.role;
+    document.getElementById("displayBio").textContent = PROFILE.bio;
+
+    const contactModal = document.getElementById("contactModal");
+    document.getElementById("modalPhoneText").textContent = PROFILE.phone;
+    document.getElementById("modalCallBtn").href = "tel:" + PROFILE.phone;
+    document.getElementById("modalSmsBtn").href = "sms:" + PROFILE.phone;
+
+    document.getElementById("modalCopyBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(PROFILE.phone);
+        contactModal.classList.remove("open");
+        showToast("Copied " + PROFILE.phone + " to clipboard!");
+      } catch (_) {
+        showToast("Number: " + PROFILE.phone);
+      }
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => contactModal.classList.remove("open"));
+    contactModal.addEventListener("click", (e) => { if (e.target === contactModal) contactModal.classList.remove("open"); });
+
+    const container = document.getElementById("linksContainer");
+    PROFILE.links.forEach(item => {
+      if (item.action === "phone-menu") {
+        if (!PROFILE.phone) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "link-btn";
+        btn.innerHTML = '<span class="link-left"><span>' + item.icon + '</span><span>' + item.label + '</span></span><span class="arrow">›</span>';
+        btn.addEventListener("click", () => contactModal.classList.add("open"));
+        container.appendChild(btn);
+        return;
+      }
+      if (!item.url) return;
+      const a = document.createElement("a");
+      a.className = "link-btn";
+      a.href = item.url;
+      if (item.url.startsWith("http")) { a.target = "_blank"; a.rel = "noopener noreferrer"; }
+      a.innerHTML = '<span class="link-left"><span>' + item.icon + '</span><span>' + item.label + '</span></span><span class="arrow">›</span>';
+      container.appendChild(a);
+    });
+
+    document.getElementById("saveContactBtn").addEventListener("click", () => {
+      const vcard = [
+        "BEGIN:VCARD",
+        "VERSION:3.0",
+        "N:" + PROFILE.lastName + ";" + PROFILE.firstName + ";;;",
+        "FN:" + PROFILE.fullName,
+        PROFILE.organization ? "ORG:" + PROFILE.organization : "",
+        PROFILE.role ? "TITLE:" + PROFILE.role : "",
+        PROFILE.phone ? "TEL;TYPE=CELL,VOICE:" + PROFILE.phone : "",
+        PROFILE.email ? "EMAIL;TYPE=PREF,INTERNET:" + PROFILE.email : "",
+        "URL:" + window.location.href,
+        "END:VCARD"
+      ].filter(Boolean).join("\\r\\n");
+
+      const blob = new Blob([vcard], { type: "text/vcard;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = PROFILE.firstName + "_" + PROFILE.lastName + ".vcf";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast("Contact card downloaded — tap to open & save.");
+    });
+
+    document.getElementById("shareBtn").addEventListener("click", async () => {
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: PROFILE.fullName, text: PROFILE.fullName + " — Digital Business Card", url: window.location.href });
+        } catch (_) {}
+      } else {
+        await navigator.clipboard.writeText(window.location.href);
+        showToast("Page link copied to clipboard!");
+      }
+    });
+
+    function showToast(msg) {
+      const toast = document.getElementById("toastMsg");
+      toast.textContent = msg;
+      setTimeout(() => { toast.textContent = ""; }, 3500);
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  <\/script>
+</body>
+</html>`;
+    }
+
+    function generateSwJs(slug) {
+      return `const CACHE_NAME = "nfc-card-${slug}-${Date.now()}";
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await cache.addAll(["./", "./index.html"]);
+      await cache.add("./profile.jpg").catch(() => {});
+    })
+  );
+});
+
+self.addEventListener("fetch", (event) => {
+  event.respondWith(
+    caches.match(event.request).then((cached) => cached || fetch(event.request))
+  );
+});`;
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binary = "";
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary);
+    }
+
+    async function pushFileToGitHub({ owner, repo, token, path, base64Content, message }) {
+      const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
+      const headers = {
+        "Authorization": `Bearer ${token}`,
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json"
+      };
+
+      let sha = undefined;
+      const getRes = await fetch(apiUrl, { headers });
+      if (getRes.ok) {
+        const existing = await getRes.json();
+        sha = existing.sha;
+      }
+
+      const body = { message, content: base64Content };
+      if (sha) body.sha = sha;
+
+      const putRes = await fetch(apiUrl, {
+        method: "PUT",
+        headers,
+        body: JSON.stringify(body)
+      });
+
+      if (!putRes.ok) {
+        const err = await putRes.json().catch(() => ({}));
+        throw new Error(err.message || `GitHub API error (${putRes.status})`);
+      }
+    }
+
+    const statusBox = document.getElementById("statusBox");
+    const statusText = document.getElementById("statusText");
+    const urlResult = document.getElementById("urlResult");
+    const liveUrlInput = document.getElementById("liveUrlInput");
+
+    document.getElementById("publishBtn").addEventListener("click", async () => {
+      const data = collectFormData();
+      const owner = document.getElementById("ghOwner").value.trim();
+      const repo = document.getElementById("ghRepo").value.trim();
+      const token = document.getElementById("ghToken").value.trim();
+
+      statusBox.classList.add("show");
+      urlResult.style.display = "none";
+
+      if (!data.slug) {
+        statusText.innerHTML = `<span style="color:var(--error)">Please enter a Folder Name (e.g. alex).</span>`;
+        return;
+      }
+      if (!owner || !repo || !token) {
+        statusText.innerHTML = `<span style="color:var(--error)">Please fill in your GitHub Username, Repository Name, and Token in Section 4.</span>`;
+        return;
+      }
+
+      localStorage.setItem("nfc_builder_ghOwner", owner);
+      localStorage.setItem("nfc_builder_ghRepo", repo);
+      localStorage.setItem("nfc_builder_ghToken", token);
+
+      const btn = document.getElementById("publishBtn");
+      btn.disabled = true;
+
+      try {
+        statusText.textContent = `Creating ${data.slug}/index.html...`;
+        await pushFileToGitHub({
+          owner, repo, token,
+          path: `${data.slug}/index.html`,
+          base64Content: utf8ToBase64(generateCardHtml(data)),
+          message: `Add/update NFC card for ${data.profile.fullName}`
+        });
+
+        statusText.textContent = `Creating ${data.slug}/sw.js...`;
+        await pushFileToGitHub({
+          owner, repo, token,
+          path: `${data.slug}/sw.js`,
+          base64Content: utf8ToBase64(generateSwJs(data.slug)),
+          message: `Add offline cache for ${data.profile.fullName}`
+        });
+
+        if (croppedPhotoBase64) {
+          statusText.textContent = `Uploading ${data.slug}/profile.jpg...`;
+          await pushFileToGitHub({
+            owner, repo, token,
+            path: `${data.slug}/profile.jpg`,
+            base64Content: croppedPhotoBase64,
+            message: `Add profile photo for ${data.profile.fullName}`
+          });
+        }
+
+        const liveUrl = repo.toLowerCase() === `${owner.toLowerCase()}.github.io`
+          ? `https://${owner}.github.io/${data.slug}/`
+          : `https://${owner}.github.io/${repo}/${data.slug}/`;
+
+        statusText.innerHTML = `<span style="color:var(--success)">Done! Folder <b>/${data.slug}/</b> created on GitHub. Wait ~60 seconds for GitHub Pages to publish, then write this link to their NFC tag:</span>`;
+        liveUrlInput.value = liveUrl;
+        urlResult.style.display = "flex";
+      } catch (err) {
+        statusText.innerHTML = `<span style="color:var(--error)">Failed: ${err.message}</span>`;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("copyUrlBtn").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(liveUrlInput.value);
+      document.getElementById("copyUrlBtn").textContent = "Copied!";
+      setTimeout(() => { document.getElementById("copyUrlBtn").textContent = "Copy"; }, 2000);
+    });
+
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+      const data = collectFormData();
+      const slug = data.slug || "friend";
+      downloadTextFile("index.html", generateCardHtml(data));
+      downloadTextFile("sw.js", generateSwJs(slug));
+      statusBox.classList.add("show");
+      urlResult.style.display = "none";
+      statusText.innerHTML = `<span style="color:var(--success)">Downloaded <b>index.html</b> and <b>sw.js</b>. Upload them into a <b>/${slug}/</b> folder on GitHub.</span>`;
+    });
+
+    function downloadTextFile(filename, content) {
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
