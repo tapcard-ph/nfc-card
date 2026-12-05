@@ -648,6 +648,10 @@
       return bytesToB64(new TextEncoder().encode(str));
     }
 
+    function base64ToUtf8(b64) {
+      return new TextDecoder().decode(b64ToBytes(b64.replace(/\s/g, "")));
+    }
+
     async function sha256Hex(text) {
       const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
@@ -726,6 +730,27 @@
       return null;
     }
 
+    async function fetchLatestCardHtml({ owner, repo, token, slug }) {
+      // Read directly from GitHub API first so edits saved seconds ago are never stale
+      try {
+        const apiRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${slug}/index.html?ref=main&t=${Date.now()}`, {
+          headers: {
+            "Authorization": `Bearer ${token}`,
+            "Accept": "application/vnd.github+json"
+          },
+          cache: "no-store"
+        });
+        if (apiRes.ok) {
+          const fileObj = await apiRes.json();
+          if (fileObj.content) return base64ToUtf8(fileObj.content);
+        }
+      } catch (_) {}
+
+      const cdnRes = await fetch(`./${slug}/index.html?t=${Date.now()}`, { cache: "no-store" });
+      if (cdnRes.ok) return await cdnRes.text();
+      return null;
+    }
+
     async function pushFileToGitHub({ owner, repo, token, path, base64Content, message }) {
       const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
       const headers = {
@@ -735,7 +760,7 @@
       };
 
       let sha = undefined;
-      const getRes = await fetch(apiUrl, { headers });
+      const getRes = await fetch(apiUrl, { headers, cache: "no-store" });
       if (getRes.ok) {
         const existing = await getRes.json();
         sha = existing.sha;
@@ -905,9 +930,14 @@
         state.repo = authObj.repo;
         state.token = token;
 
-        const cardRes = await fetch(`./${slug}/index.html?t=${Date.now()}`, { cache: "no-store" });
-        if (cardRes.ok) {
-          const htmlText = await cardRes.text();
+        const htmlText = await fetchLatestCardHtml({
+          owner: authObj.owner,
+          repo: authObj.repo,
+          token,
+          slug
+        });
+
+        if (htmlText) {
           const doc = new DOMParser().parseFromString(htmlText, "text/html");
           const dataScript = doc.getElementById("card-data");
           if (dataScript) {
@@ -942,6 +972,9 @@
       document.getElementById("discordLabel").value = saved.discordLabel || "";
       document.getElementById("discordUrl").value = saved.discordUrl || "";
       document.getElementById("tiktok").value = saved.tiktok || "";
+
+      if (saved.fullName) document.getElementById("fullName").dataset.edited = "1";
+      if (saved.initials) document.getElementById("initials").dataset.edited = "1";
 
       state.hasExistingPhoto = Boolean(saved.hasPhoto);
       const preview = document.getElementById("photoPreview");
@@ -1056,7 +1089,7 @@
         firstName: rawForm.firstName,
         lastName: rawForm.lastName,
         fullName: rawForm.fullName,
-        avatarUrl: hasPhoto ? "profile.jpg" : "",
+        avatarUrl: hasPhoto ? `profile.jpg?v=${Date.now()}` : "",
         initials: rawForm.initials,
         role: rawForm.role,
         bio: rawForm.bio,
@@ -1334,7 +1367,7 @@
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+        navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(() => {});
       });
     }
   <\/script>
@@ -1343,9 +1376,10 @@
     }
 
     function generateSwJs(slug) {
-      return `const CACHE_NAME = "nfc-card-${slug}-${Date.now()}";
+      return `const CACHE_NAME = "nfc-card-${slug}-v${Date.now()}";
 
 self.addEventListener("install", (event) => {
+  self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
       await cache.addAll(["./", "./index.html"]);
@@ -1354,9 +1388,28 @@ self.addEventListener("install", (event) => {
   );
 });
 
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys
+          .filter((key) => key.startsWith("nfc-card-${slug}-") && key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
+      )
+    ).then(() => self.clients.claim())
+  );
+});
+
 self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET") return;
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    fetch(event.request)
+      .then((response) => {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+        return response;
+      })
+      .catch(() => caches.match(event.request))
   );
 });`;
     }
@@ -1383,7 +1436,7 @@ self.addEventListener("fetch", (event) => {
           message: `Publish digital card for ${cardData.profile.fullName}`
         });
 
-        statusText.textContent = "Setting up offline support...";
+        statusText.textContent = "Updating offline cache...";
         await pushFileToGitHub({
           owner, repo, token,
           path: `${slug}/sw.js`,
