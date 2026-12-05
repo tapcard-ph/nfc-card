@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Edit My Digital Card</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-border: #334155;
+      --input-bg: #0f172a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --success: #34d399;
+      --error: #fb7185;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 75%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    body.unlocked {
+      align-items: flex-start;
+    }
+
+    /* Friend Login Box */
+    .login-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 30px 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+
+    .badge-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+    }
+
+    .login-card h1 {
+      font-size: 1.35rem;
+      margin-bottom: 6px;
+    }
+
+    .login-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 22px;
+      line-height: 1.45;
+    }
+
+    .login-form {
+      text-align: left;
+    }
+
+    .field {
+      margin-bottom: 13px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+
+    .hint {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="url"],
+    input[type="password"],
+    textarea {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      color: var(--text);
+      font-size: 0.93rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 68px;
+    }
+
+    .password-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-wrap input {
+      padding-right: 54px;
+    }
+
+    .toggle-pw {
+      position: absolute;
+      right: 10px;
+      background: transparent;
+      border: none;
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #0f172a;
+      border: none;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .login-error {
+      margin-top: 12px;
+      font-size: 0.83rem;
+      color: var(--error);
+      text-align: center;
+      min-height: 18px;
+      line-height: 1.4;
+    }
+
+    /* Friend Editor Screen */
+    .editor-card {
+      display: none;
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 26px 22px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .top-bar h1 {
+      font-size: 1.3rem;
+    }
+
+    .btn-logout {
+      background: #273549;
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .subtitle {
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      font-weight: 700;
+      margin: 18px 0 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--card-border);
+    }
+
+    .section-title:first-of-type {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: none;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .photo-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .preview-circle {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: #273549;
+      border: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: var(--accent);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .preview-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    input[type="file"] {
+      font-size: 0.84rem;
+      color: var(--muted);
+      width: 100%;
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    input[type="color"] {
+      width: 44px;
+      height: 38px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .swatches {
+      display: flex;
+      gap: 8px;
+    }
+
+    .swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid #fff3;
+      cursor: pointer;
+    }
+
+    .status-box {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 14px;
+      background: #0f172a;
+      border: 1px solid var(--card-border);
+      font-size: 0.85rem;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .status-box.show {
+      display: block;
+    }
+
+    .view-card-link {
+      display: inline-block;
+      margin-top: 10px;
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. FRIEND LOGIN SCREEN -->
+  <section class="login-card" id="loginGate">
+    <div class="badge-icon">🪪</div>
+    <h1>Edit My Digital Card</h1>
+    <p class="login-sub">Sign in with the Card ID and PIN given to you to update your contact details or photo.</p>
+
+    <form class="login-form" id="loginForm">
+      <div class="field">
+        <label for="cardIdInput">Card ID</label>
+        <input type="text" id="cardIdInput" placeholder="e.g. alex" autocomplete="username" required />
+      </div>
+
+      <div class="field">
+        <label for="pinInput">PIN / Password</label>
+        <div class="password-wrap">
+          <input type="password" id="pinInput" placeholder="Enter your PIN or password" autocomplete="current-password" required />
+          <button type="button" class="toggle-pw" id="togglePwBtn">Show</button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary" id="signInBtn">Sign In to Edit</button>
+      <div class="login-error" id="loginError"></div>
+    </form>
+  </section>
+
+  <!-- 2. FRIEND CARD EDITOR -->
+  <main class="editor-card" id="editorApp">
+    <div class="top-bar">
+      <h1>Update Your Card</h1>
+      <button type="button" class="btn-logout" id="logoutBtn">Sign Out</button>
+    </div>
+    <p class="subtitle">Change any detail below and tap <b>Save &amp; Publish Changes</b>. Your physical NFC card will update automatically.</p>
+
+    <div class="section-title">Profile Photo &amp; Theme</div>
+    <div class="field">
+      <label>Profile Picture</label>
+      <div class="photo-row">
+        <div class="preview-circle" id="photoPreview">AA</div>
+        <input type="file" id="photoInput" accept="image/*" />
+      </div>
+      <div class="hint">Pick a new photo to replace your current picture, or leave as-is to keep it.</div>
+    </div>
+
+    <div class="field">
+      <label>Card Accent Color</label>
+      <div class="color-row">
+        <input type="color" id="accentColor" value="#38bdf8" />
+        <div class="swatches">
+          <button type="button" class="swatch" style="background:#38bdf8" data-color="#38bdf8"></button>
+          <button type="button" class="swatch" style="background:#f472b6" data-color="#f472b6"></button>
+          <button type="button" class="swatch" style="background:#34d399" data-color="#34d399"></button>
+          <button type="button" class="swatch" style="background:#a78bfa" data-color="#a78bfa"></button>
+          <button type="button" class="swatch" style="background:#fbbf24" data-color="#fbbf24"></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">Your Name &amp; Bio</div>
+    <div class="grid-2">
+      <div class="field">
+        <label for="firstName">First Name</label>
+        <input type="text" id="firstName" />
+      </div>
+      <div class="field">
+        <label for="lastName">Last Name</label>
+        <input type="text" id="lastName" />
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="fullName">Display Name</label>
+        <input type="text" id="fullName" />
+      </div>
+      <div class="field">
+        <label for="initials">Initials (if no photo)</label>
+        <input type="text" id="initials" maxlength="3" />
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="role">Role / Course / Title</label>
+        <input type="text" id="role" />
+      </div>
+      <div class="field">
+        <label for="organization">Company / School</label>
+        <input type="text" id="organization" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="bio">Short Bio</label>
+      <textarea id="bio"></textarea>
+    </div>
+
+    <div class="section-title">Contact &amp; Social Links (Leave blank to hide)</div>
+    <div class="grid-2">
+      <div class="field">
+        <label for="phone">Mobile Number</label>
+        <input type="tel" id="phone" placeholder="+639171234567" />
+      </div>
+      <div class="field">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="facebook">Facebook Link</label>
+      <input type="url" id="facebook" placeholder="https://www.facebook.com/..." />
+    </div>
+    <div class="field">
+      <label for="instagram">Instagram Link</label>
+      <input type="url" id="instagram" placeholder="https://www.instagram.com/..." />
+    </div>
+    <div class="field">
+      <label for="linkedin">LinkedIn Link</label>
+      <input type="url" id="linkedin" placeholder="https://www.linkedin.com/in/..." />
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label for="discordLabel">Discord Label</label>
+        <input type="text" id="discordLabel" placeholder="Discord (Username)" />
+      </div>
+      <div class="field">
+        <label for="discordUrl">Discord Profile Link</label>
+        <input type="url" id="discordUrl" placeholder="https://discord.com/users/..." />
+      </div>
+    </div>
+    <div class="field">
+      <label for="tiktok">TikTok / Extra Link</label>
+      <input type="url" id="tiktok" placeholder="https://www.tiktok.com/@..." />
+    </div>
+
+    <button type="button" class="btn-primary" id="saveBtn">Save &amp; Publish Changes</button>
+
+    <div class="status-box" id="statusBox">
+      <div id="statusText"></div>
+      <a class="view-card-link" id="viewCardLink" href="#" target="_blank" style="display:none;">Open My Live Card ↗</a>
+    </div>
+  </main>
+
+  <script>
+    let sessionState = {
+      slug: "",
+      owner: "",
+      repo: "",
+      token: "",
+      hasExistingPhoto: false,
+      newPhotoBase64: ""
+    };
+
+    // Pre-fill Card ID if opened via ?card=alex
+    const params = new URLSearchParams(window.location.search);
+    const presetCard = params.get("card");
+    if (presetCard) {
+      document.getElementById("cardIdInput").value = presetCard.toLowerCase().trim();
+    }
+
+    // Show/Hide PIN
+    const pinInput = document.getElementById("pinInput");
+    const togglePwBtn = document.getElementById("togglePwBtn");
+    togglePwBtn.addEventListener("click", () => {
+      const hidden = pinInput.type === "password";
+      pinInput.type = hidden ? "text" : "password";
+      togglePwBtn.textContent = hidden ? "Hide" : "Show";
+    });
+
+    function b64ToBytes(b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
+    async function decryptToken(authObj, password) {
+      const enc = new TextEncoder();
+      const keyMaterial = await crypto.subtle.importKey(
+        "raw",
+        enc.encode(password),
+        "PBKDF2",
+        false,
+        ["deriveKey"]
+      );
+      const key = await crypto.subtle.deriveKey(
+        {
+          name: "PBKDF2",
+          salt: b64ToBytes(authObj.salt),
+          iterations: 100000,
+          hash: "SHA-256"
+        },
+        keyMaterial,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["decrypt"]
+      );
+      const decrypted = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: b64ToBytes(authObj.iv) },
+        key,
+        b64ToBytes(authObj.ct)
+      );
+      return new TextDecoder().decode(decrypted);
+    }
+
+    function detectRepoFromUrl() {
+      const host = window.location.hostname;
+      const parts = window.location.pathname.split("/").filter(Boolean);
+      const owner = host.endsWith(".github.io") ? host.split(".")[0] : "";
+      const repo = parts.length > 1 ? parts[0] : (owner ? `${owner}.github.io` : "");
+      return { owner, repo };
+    }
+
+    // Sign In & Load Existing Card Data
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const slug = document.getElementById("cardIdInput").value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, "");
+      const pin = pinInput.value;
+      const errEl = document.getElementById("loginError");
+      const btn = document.getElementById("signInBtn");
+
+      if (!slug || !pin) return;
+      btn.disabled = true;
+      btn.textContent = "Signing in...";
+      errEl.textContent = "";
+
+      try {
+        const authRes = await fetch(`./${slug}/auth.json?t=${Date.now()}`);
+        if (!authRes.ok) {
+          throw new Error("Card ID not found or self-editing is not enabled for this card.");
+        }
+        const authObj = await authRes.json();
+
+        let token = "";
+        try {
+          token = await decryptToken(authObj, pin);
+        } catch (_) {
+          throw new Error("Incorrect PIN or password. Please try again.");
+        }
+
+        const detected = detectRepoFromUrl();
+        sessionState.slug = slug;
+        sessionState.owner = authObj.owner || detected.owner;
+        sessionState.repo = authObj.repo || detected.repo;
+        sessionState.token = token;
+
+        // Fetch existing card HTML to pre-fill form fields
+        const cardRes = await fetch(`./${slug}/index.html?t=${Date.now()}`);
+        if (cardRes.ok) {
+          const htmlText = await cardRes.text();
+          const doc = new DOMParser().parseFromString(htmlText, "text/html");
+          const dataScript = doc.getElementById("card-data");
+          if (dataScript) {
+            const saved = JSON.parse(dataScript.textContent);
+            populateEditorForm(saved, slug);
+          }
+        }
+
+        document.getElementById("loginGate").style.display = "none";
+        document.getElementById("editorApp").style.display = "block";
+        document.body.classList.add("unlocked");
+      } catch (err) {
+        errEl.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Sign In to Edit";
+      }
+    });
+
+    function populateEditorForm(saved, slug) {
+      document.getElementById("accentColor").value = saved.accentColor || "#38bdf8";
+      document.getElementById("firstName").value = saved.firstName || "";
+      document.getElementById("lastName").value = saved.lastName || "";
+      document.getElementById("fullName").value = saved.fullName || "";
+      document.getElementById("initials").value = saved.initials || "AA";
+      document.getElementById("role").value = saved.role || "";
+      document.getElementById("organization").value = saved.organization || "";
+      document.getElementById("bio").value = saved.bio || "";
+      document.getElementById("phone").value = saved.phone || "";
+      document.getElementById("email").value = saved.email || "";
+      document.getElementById("facebook").value = saved.facebook || "";
+      document.getElementById("instagram").value = saved.instagram || "";
+      document.getElementById("linkedin").value = saved.linkedin || "";
+      document.getElementById("discordLabel").value = saved.discordLabel || "";
+      document.getElementById("discordUrl").value = saved.discordUrl || "";
+      document.getElementById("tiktok").value = saved.tiktok || "";
+
+      sessionState.hasExistingPhoto = Boolean(saved.hasPhoto);
+      const preview = document.getElementById("photoPreview");
+      if (saved.hasPhoto) {
+        preview.innerHTML = `<img src="./${slug}/profile.jpg?t=${Date.now()}" alt="Current Photo" onerror="this.parentElement.textContent='${saved.initials || "AA"}'" />`;
+      } else {
+        preview.textContent = saved.initials || "AA";
+      }
+    }
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      sessionState = { slug: "", owner: "", repo: "", token: "", hasExistingPhoto: false, newPhotoBase64: "" };
+      pinInput.value = "";
+      document.getElementById("editorApp").style.display = "none";
+      document.getElementById("loginGate").style.display = "block";
+      document.body.classList.remove("unlocked");
+    });
+
+    document.querySelectorAll(".swatch").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("accentColor").value = btn.dataset.color;
+      });
+    });
+
+    document.getElementById("photoInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = 400;
+          canvas.height = 400;
+          const ctx = canvas.getContext("2d");
+          const size = Math.min(img.width, img.height);
+          const sx = (img.width - size) / 2;
+          const sy = (img.height - size) / 2;
+          ctx.drawImage(img, sx, sy, size, size, 0, 0, 400, 400);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+          sessionState.newPhotoBase64 = dataUrl.split(",")[1];
+          document.getElementById("photoPreview").innerHTML = `<img src="${dataUrl}" alt="New Photo" />`;
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function collectUpdatedData() {
+      const phone = document.getElementById("phone").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const fb = document.getElementById("facebook").value.trim();
+      const ig = document.getElementById("instagram").value.trim();
+      const li = document.getElementById("linkedin").value.trim();
+      const dcLabel = document.getElementById("discordLabel").value.trim() || "Discord";
+      const dcUrl = document.getElementById("discordUrl").value.trim();
+      const tt = document.getElementById("tiktok").value.trim();
+      const hasPhoto = Boolean(sessionState.newPhotoBase64 || sessionState.hasExistingPhoto);
+
+      const links = [];
+      if (phone) links.push({ label: "Call / Text Me", action: "phone-menu", icon: "📞" });
+      if (email) links.push({ label: "Send an Email", url: `mailto:${email}`, icon: "✉️" });
+      if (fb) links.push({ label: "Facebook", url: fb, icon: "🌐" });
+      if (ig) links.push({ label: "Instagram", url: ig, icon: "📸" });
+      if (li) links.push({ label: "LinkedIn", url: li, icon: "💼" });
+      if (dcUrl) links.push({ label: dcLabel, url: dcUrl, icon: "💬" });
+      if (tt) links.push({ label: "TikTok / Link", url: tt, icon: "🎵" });
+
+      const rawForm = {
+        accentColor: document.getElementById("accentColor").value,
+        firstName: document.getElementById("firstName").value.trim() || "Friend",
+        lastName: document.getElementById("lastName").value.trim() || "Card",
+        fullName: document.getElementById("fullName").value.trim() || "Digital Card",
+        initials: (document.getElementById("initials").value.trim() || "AA").toUpperCase(),
+        role: document.getElementById("role").value.trim(),
+        organization: document.getElementById("organization").value.trim(),
+        bio: document.getElementById("bio").value.trim(),
+        phone, email, facebook: fb, instagram: ig, linkedin: li,
+        discordLabel: dcLabel, discordUrl: dcUrl, tiktok: tt,
+        hasPhoto
+      };
+
+      const profile = {
+        firstName: rawForm.firstName,
+        lastName: rawForm.lastName,
+        fullName: rawForm.fullName,
+        avatarUrl: hasPhoto ? "profile.jpg" : "",
+        initials: rawForm.initials,
+        role: rawForm.role,
+        bio: rawForm.bio,
+        phone: rawForm.phone,
+        email: rawForm.email,
+        organization: rawForm.organization,
+        links
+      };
+
+      return { rawForm, profile };
+    }
+
+    function generateCardHtml({ rawForm, profile }) {
+      const safeRawJson = JSON.stringify(rawForm).replace(/</g, "\\u003c");
+      const profileJson = JSON.stringify(profile, null, 2).replace(/</g, "\\u003c");
+      return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${profile.fullName} — Digital Card</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: ${rawForm.accentColor};
+      --accent-dark: ${rawForm.accentColor};
+      --btn-bg: #273549;
+      --btn-hover: #334155;
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    body {
+      background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 28px 22px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+    .avatar {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      background: linear-gradient(135deg, var(--accent), #6366f1);
+      border: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      font-weight: 700;
+      color: #0f172a;
+      letter-spacing: 1px;
+      overflow: hidden;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    h1 { font-size: 1.35rem; font-weight: 700; margin-bottom: 4px; }
+    .role { font-size: 0.9rem; color: var(--accent); font-weight: 500; margin-bottom: 8px; }
+    .bio { font-size: 0.85rem; color: var(--muted); line-height: 1.45; margin-bottom: 20px; }
+    .primary-actions { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-bottom: 20px; }
+    .btn-save {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-save:active, .btn-share:active, .link-btn:active, .modal-option:active { transform: scale(0.98); }
+    .btn-share {
+      background: var(--btn-bg);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 0 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .links { display: flex; flex-direction: column; gap: 10px; }
+    .link-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--btn-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      text-decoration: none;
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .link-btn:hover { background: var(--btn-hover); }
+    .link-left { display: flex; align-items: center; gap: 12px; }
+    .arrow { color: var(--muted); font-size: 1.1rem; }
+    .toast { margin-top: 14px; font-size: 0.8rem; color: var(--accent); min-height: 18px; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.82);
+      display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 340px; background: var(--card); border: 1px solid var(--card-border);
+      border-radius: 22px; padding: 22px 18px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55); text-align: center;
+    }
+    .modal-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 4px; }
+    .modal-number { font-size: 0.88rem; color: var(--accent); margin-bottom: 16px; font-weight: 500; }
+    .modal-options { display: flex; flex-direction: column; gap: 9px; margin-bottom: 12px; }
+    .modal-option {
+      width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px;
+      background: var(--btn-bg); border: 1px solid var(--card-border); color: var(--text);
+      text-decoration: none; padding: 13px 16px; border-radius: 13px; font-size: 0.94rem; font-weight: 600; cursor: pointer;
+    }
+    .modal-close {
+      width: 100%; background: transparent; border: none; color: var(--muted);
+      padding: 8px; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="avatar" id="avatarBox"></div>
+    <h1 id="displayName"></h1>
+    <div class="role" id="displayRole"></div>
+    <p class="bio" id="displayBio"></p>
+    <div class="primary-actions">
+      <button class="btn-save" id="saveContactBtn" type="button"><span>+ Save to Contacts</span></button>
+      <button class="btn-share" id="shareBtn" type="button">Share</button>
+    </div>
+    <div class="links" id="linksContainer"></div>
+    <div class="toast" id="toastMsg"></div>
+  </main>
+
+  <div class="modal-backdrop" id="contactModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-title">Contact via Mobile</div>
+      <div class="modal-number" id="modalPhoneText"></div>
+      <div class="modal-options">
+        <a class="modal-option" id="modalCallBtn" href="#">📞 Call Now</a>
+        <a class="modal-option" id="modalSmsBtn" href="#">💬 Send Text (SMS)</a>
+        <button class="modal-option" id="modalCopyBtn" type="button">📋 Copy Number</button>
+      </div>
+      <button class="modal-close" id="closeModalBtn" type="button">Cancel</button>
+    </div>
+  </div>
+
+  <script id="card-data" type="application/json">${safeRawJson}<\/script>
+  <script>
+    const PROFILE = ${profileJson};
+
+    const avatarBox = document.getElementById("avatarBox");
+    if (PROFILE.avatarUrl) {
+      const img = document.createElement("img");
+      img.src = PROFILE.avatarUrl;
+      img.alt = PROFILE.fullName;
+      img.onerror = () => { avatarBox.textContent = PROFILE.initials; };
+      avatarBox.appendChild(img);
+    } else {
+      avatarBox.textContent = PROFILE.initials;
+    }
+
+    document.getElementById("displayName").textContent = PROFILE.fullName;
+    document.getElementById("displayRole").textContent = PROFILE.role;
+    document.getElementById("displayBio").textContent = PROFILE.bio;
+
+    const contactModal = document.getElementById("contactModal");
+    document.getElementById("modalPhoneText").textContent = PROFILE.phone;
+    document.getElementById("modalCallBtn").href = "tel:" + PROFILE.phone;
+    document.getElementById("modalSmsBtn").href = "sms:" + PROFILE.phone;
+
+    document.getElementById("modalCopyBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(PROFILE.phone);
+        contactModal.classList.remove("open");
+        showToast("Copied " + PROFILE.phone + " to clipboard!");
+      } catch (_) {
+        showToast("Number: " + PROFILE.phone);
+      }
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => contactModal.classList.remove("open"));
+    contactModal.addEventListener("click", (e) => { if (e.target === contactModal) contactModal.classList.remove("open"); });
+
+    const container = document.getElementById("linksContainer");
+    PROFILE.links.forEach(item => {
+      if (item.action === "phone-menu") {
+        if (!PROFILE.phone) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "link-btn";
+        btn.innerHTML = '<span class="link-left"><span>' + item.icon + '</span><span>' + item.label + '</span></span><span class="arrow">›</span>';
+        btn.addEventListener("click", () => contactModal.classList.add("open"));
+        container.appendChild(btn);
+        return;
+      }
+      if (!item.url) return;
+      const a = document.createElement("a");
+      a.className = "link-btn";
+      a.href = item.url;
+      if (item.url.startsWith("http")) { a.target = "_blank"; a.rel = "noopener noreferrer"; }
+      a.innerHTML = '<span class="link-left"><span>' + item.icon + '</span><span>' + item.label + '</span></span><span class="arrow">›</span>';
+      container.appendChild(a);
+    });
+
+    document.getElementById("saveContactBtn").addEventListener("click", () => {
+      const vcard = [
+        "BEGIN:VCARD",
+        "VERSION:3.0",
+        "N:" + PROFILE.lastName + ";" + PROFILE.firstName + ";;;",
+        "FN:" + PROFILE.fullName,
+        PROFILE.organization ? "ORG:" + PROFILE.organization : "",
+        PROFILE.role ? "TITLE:" + PROFILE.role : "",
+        PROFILE.phone ? "TEL;TYPE=CELL,VOICE:" + PROFILE.phone : "",
+        PROFILE.email ? "EMAIL;TYPE=PREF,INTERNET:" + PROFILE.email : "",
+        "URL:" + window.location.href,
+        "END:VCARD"
+      ].filter(Boolean).join("\\r\\n");
+
+      const blob = new Blob([vcard], { type: "text/vcard;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = PROFILE.firstName + "_" + PROFILE.lastName + ".vcf";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast("Contact card downloaded — tap to open & save.");
+    });
+
+    document.getElementById("shareBtn").addEventListener("click", async () => {
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: PROFILE.fullName, text: PROFILE.fullName + " — Digital Business Card", url: window.location.href });
+        } catch (_) {}
+      } else {
+        await navigator.clipboard.writeText(window.location.href);
+        showToast("Page link copied to clipboard!");
+      }
+    });
+
+    function showToast(msg) {
+      const toast = document.getElementById("toastMsg");
+      toast.textContent = msg;
+      setTimeout(() => { toast.textContent = ""; }, 3500);
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  <\/script>
+</body>
+</html>`;
+    }
+
+    function generateSwJs(slug) {
+      return `const CACHE_NAME = "nfc-card-${slug}-${Date.now()}";
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await cache.addAll(["./", "./index.html"]);
+      await cache.add("./profile.jpg").catch(() => {});
+    })
+  );
+});
+
+self.addEventListener("fetch", (event) => {
+  event.respondWith(
+    caches.match(event.request).then((cached) => cached || fetch(event.request))
+  );
+});`;
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binary = "";
+      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+      return btoa(binary);
+    }
+
+    async function pushFileToGitHub({ owner, repo, token, path, base64Content, message }) {
+      const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
+      const headers = {
+        "Authorization": `Bearer ${token}`,
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json"
+      };
+
+      let sha = undefined;
+      const getRes = await fetch(apiUrl, { headers });
+      if (getRes.ok) {
+        const existing = await getRes.json();
+        sha = existing.sha;
+      }
+
+      const body = { message, content: base64Content };
+      if (sha) body.sha = sha;
+
+      const putRes = await fetch(apiUrl, {
+        method: "PUT",
+        headers,
+        body: JSON.stringify(body)
+      });
+
+      if (!putRes.ok) {
+        const err = await putRes.json().catch(() => ({}));
+        throw new Error(err.message || `Update failed (${putRes.status})`);
+      }
+    }
+
+    document.getElementById("saveBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("saveBtn");
+      const statusBox = document.getElementById("statusBox");
+      const statusText = document.getElementById("statusText");
+      const viewCardLink = document.getElementById("viewCardLink");
+
+      btn.disabled = true;
+      statusBox.classList.add("show");
+      viewCardLink.style.display = "none";
+
+      try {
+        const updated = collectUpdatedData();
+        const { owner, repo, token, slug } = sessionState;
+
+        statusText.textContent = "Saving your updated details...";
+        await pushFileToGitHub({
+          owner, repo, token,
+          path: `${slug}/index.html`,
+          base64Content: utf8ToBase64(generateCardHtml(updated)),
+          message: `Self-update NFC card for ${updated.profile.fullName}`
+        });
+
+        statusText.textContent = "Refreshing offline cache...";
+        await pushFileToGitHub({
+          owner, repo, token,
+          path: `${slug}/sw.js`,
+          base64Content: utf8ToBase64(generateSwJs(slug)),
+          message: `Refresh offline cache for ${updated.profile.fullName}`
+        });
+
+        if (sessionState.newPhotoBase64) {
+          statusText.textContent = "Uploading your new profile photo...";
+          await pushFileToGitHub({
+            owner, repo, token,
+            path: `${slug}/profile.jpg`,
+            base64Content: sessionState.newPhotoBase64,
+            message: `Update profile photo for ${updated.profile.fullName}`
+          });
+          sessionState.hasExistingPhoto = true;
+          sessionState.newPhotoBase64 = "";
+        }
+
+        const liveUrl = repo.toLowerCase() === `${owner.toLowerCase()}.github.io`
+          ? `https://${owner}.github.io/${slug}/`
+          : `https://${owner}.github.io/${repo}/${slug}/`;
+
+        statusText.innerHTML = `<span style="color:var(--success)">Saved! Your digital card will update automatically in about 60 seconds.</span>`;
+        viewCardLink.href = liveUrl;
+        viewCardLink.style.display = "inline-block";
+      } catch (err) {
+        statusText.innerHTML = `<span style="color:var(--error)">Could not save changes: ${err.message}</span>`;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
