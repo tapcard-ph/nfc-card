@@ -315,7 +315,7 @@
       width: 68px;
       height: 52px;
       border-radius: 12px;
-      background: #090d16;
+      background: #131b2e;
       border: 1px solid var(--card-border);
       display: flex;
       align-items: center;
@@ -523,7 +523,7 @@
           <input type="color" id="buttonColor" value="#1e293b" />
           <div class="swatches">
             <button type="button" class="swatch" style="background:#1e293b" data-target="buttonColor" data-color="#1e293b"></button>
-            <button type="button" class="swatch" style="background:#0f172a" data-target="buttonColor" data-color="#0f172a"></button>
+            <button type="button" class="swatch" style="background:#1d4ed8" data-target="buttonColor" data-color="#1d4ed8"></button>
             <button type="button" class="swatch" style="background:#312e81" data-target="buttonColor" data-color="#312e81"></button>
             <button type="button" class="swatch" style="background:#831843" data-target="buttonColor" data-color="#831843"></button>
             <button type="button" class="swatch" style="background:#064e3b" data-target="buttonColor" data-color="#064e3b"></button>
@@ -532,29 +532,30 @@
       </div>
     </div>
 
-    <div class="section-title">2. Background &amp; Music</div>
+    <div class="section-title">2. Card Background &amp; Autoplay Music</div>
     <div class="field">
-      <label>Page Background Color</label>
+      <label>Card Background Color</label>
       <div class="color-row">
-        <input type="color" id="bgColor" value="#090d16" />
+        <input type="color" id="bgColor" value="#131b2e" />
         <div class="swatches">
-          <button type="button" class="swatch" style="background:#090d16" data-target="bgColor" data-color="#090d16"></button>
-          <button type="button" class="swatch" style="background:#18181b" data-target="bgColor" data-color="#18181b"></button>
-          <button type="button" class="swatch" style="background:#1e1b4b" data-target="bgColor" data-color="#1e1b4b"></button>
+          <button type="button" class="swatch" style="background:#131b2e" data-target="bgColor" data-color="#131b2e"></button>
+          <button type="button" class="swatch" style="background:#1e3a8a" data-target="bgColor" data-color="#1e3a8a"></button>
+          <button type="button" class="swatch" style="background:#0c4a6e" data-target="bgColor" data-color="#0c4a6e"></button>
           <button type="button" class="swatch" style="background:#3b0764" data-target="bgColor" data-color="#3b0764"></button>
-          <button type="button" class="swatch" style="background:#042f2e" data-target="bgColor" data-color="#042f2e"></button>
+          <button type="button" class="swatch" style="background:#064e3b" data-target="bgColor" data-color="#064e3b"></button>
+          <button type="button" class="swatch" style="background:#f8fafc" data-target="bgColor" data-color="#f8fafc"></button>
         </div>
       </div>
-      <div class="hint">Used as the page background when no background image is set.</div>
+      <div class="hint">Colors the main card itself (for example, deep blue or crisp white).</div>
     </div>
 
     <div class="field">
-      <label>Background Image (Optional)</label>
+      <label>Card Background Image (Optional)</label>
       <div class="photo-row">
         <div class="bg-preview-box" id="bgPreview">Color</div>
         <div style="flex:1;">
           <input type="file" id="bgInput" accept="image/*" />
-          <button type="button" class="btn-mini" id="clearBgBtn" style="display:none;">Remove Background Image</button>
+          <button type="button" class="btn-mini" id="clearBgBtn" style="display:none;">Remove Card Background Image</button>
         </div>
       </div>
     </div>
@@ -574,7 +575,7 @@
     <div class="field">
       <label for="musicUrl">Or Direct Audio File Link (.mp3)</label>
       <input type="url" id="musicUrl" placeholder="https://example.com/song.mp3" />
-      <div class="hint" id="musicStatusHint">Visitors can tap the floating music button on your card to play or pause your song.</div>
+      <div class="hint" id="musicStatusHint">Plays automatically when your card opens (or on the visitor's first tap if their browser blocks instant sound).</div>
     </div>
 
     <div class="section-title">3. Your Name &amp; Bio</div>
@@ -708,14 +709,17 @@
       document.body.classList.toggle("editor-mode", screenId === "editorScreen");
     }
 
-    function getContrastTextColor(hexColor) {
+    function isLightColor(hexColor) {
       const clean = (hexColor || "#1e293b").replace("#", "");
-      if (clean.length !== 6) return "#f8fafc";
+      if (clean.length !== 6) return false;
       const r = parseInt(clean.slice(0, 2), 16);
       const g = parseInt(clean.slice(2, 4), 16);
       const b = parseInt(clean.slice(4, 6), 16);
-      const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-      return luminance > 0.62 ? "#090d16" : "#f8fafc";
+      return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.62;
+    }
+
+    function getContrastTextColor(hexColor) {
+      return isLightColor(hexColor) ? "#090d16" : "#f8fafc";
     }
 
     function buildCardUrls(owner, repo, slug) {
@@ -1157,7 +1161,7 @@
     function populateEditorForm(saved, slug) {
       document.getElementById("accentColor").value = saved.accentColor || "#38bdf8";
       document.getElementById("buttonColor").value = saved.buttonColor || "#1e293b";
-      document.getElementById("bgColor").value = saved.bgColor || "#090d16";
+      document.getElementById("bgColor").value = saved.bgColor || "#131b2e";
       document.getElementById("musicTitle").value = saved.musicTitle || "";
       document.getElementById("musicUrl").value = saved.musicUrl || "";
       document.getElementById("firstName").value = saved.firstName || "";
@@ -1286,7 +1290,7 @@
       reader.onload = (ev) => {
         const img = new Image();
         img.onload = () => {
-          const maxW = 1280;
+          const maxW = 900;
           const scale = img.width > maxW ? maxW / img.width : 1;
           const canvas = document.createElement("canvas");
           canvas.width = Math.round(img.width * scale);
@@ -1357,7 +1361,7 @@
       const hasUploadedMusic = Boolean(state.newMusicBase64 || state.hasUploadedMusic);
       const musicUrlInput = document.getElementById("musicUrl").value.trim();
       const musicSrc = hasUploadedMusic ? `music.mp3?v=${Date.now()}` : musicUrlInput;
-      const musicTitle = document.getElementById("musicTitle").value.trim() || "Play Music";
+      const musicTitle = document.getElementById("musicTitle").value.trim() || "Playing Music";
 
       const links = [];
       if (phone) links.push({ label: "Call / Text Me", action: "phone-menu", platform: "phone" });
@@ -1372,6 +1376,7 @@
       const accentColor = document.getElementById("accentColor").value;
       const buttonColor = document.getElementById("buttonColor").value;
       const bgColor = document.getElementById("bgColor").value;
+      const cardLight = !hasBgImage && isLightColor(bgColor);
 
       const rawForm = {
         accentColor,
@@ -1401,6 +1406,9 @@
         avatarUrl: hasPhoto ? `profile.jpg?v=${Date.now()}` : "",
         bgUrl: hasBgImage ? `bg.jpg?v=${Date.now()}` : "",
         bgColor,
+        cardTextColor: cardLight ? "#0f172a" : "#f8fafc",
+        cardMutedColor: cardLight ? "#475569" : "#94a3b8",
+        cardBorderColor: cardLight ? "rgba(15, 23, 42, 0.14)" : "rgba(255, 255, 255, 0.14)",
         buttonColor,
         buttonTextColor: getContrastTextColor(buttonColor),
         musicSrc,
@@ -1420,9 +1428,9 @@
     function generateCardHtml({ rawForm, profile }) {
       const safeRawJson = JSON.stringify(rawForm).replace(/</g, "\\u003c");
       const profileJson = JSON.stringify(profile, null, 2).replace(/</g, "\\u003c");
-      const bgLayerCss = profile.bgUrl
-        ? `linear-gradient(rgba(9, 13, 22, 0.62), rgba(9, 13, 22, 0.78)), url('${profile.bgUrl}') center / cover no-repeat fixed`
-        : `radial-gradient(circle at 50% 0%, color-mix(in srgb, ${rawForm.accentColor} 22%, ${profile.bgColor}) 0%, ${profile.bgColor} 72%)`;
+      const cardSurfaceCss = profile.bgUrl
+        ? `linear-gradient(rgba(9, 13, 22, 0.56), rgba(9, 13, 22, 0.74)), url('${profile.bgUrl}') center / cover no-repeat`
+        : `linear-gradient(180deg, ${profile.bgColor} 0%, color-mix(in srgb, ${profile.bgColor} 84%, #000000) 100%)`;
 
       return `<!DOCTYPE html>
 <html lang="en">
@@ -1432,11 +1440,11 @@
   <title>${profile.fullName} — Digital Card</title>
   <style>
     :root {
-      --bg: ${profile.bgColor};
-      --card: rgba(19, 27, 46, 0.88);
-      --card-border: rgba(148, 163, 184, 0.18);
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --page-bg: #090d16;
+      --card-bg: ${profile.bgColor};
+      --card-border: ${profile.cardBorderColor};
+      --text: ${profile.cardTextColor};
+      --muted: ${profile.cardMutedColor};
       --accent: ${rawForm.accentColor};
       --btn-bg: ${profile.buttonColor};
       --btn-text: ${profile.buttonTextColor};
@@ -1448,8 +1456,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     body {
-      background: ${bgLayerCss};
-      background-color: var(--bg);
+      background: radial-gradient(circle at 50% 0%, #1e293b 0%, var(--page-bg) 75%);
       color: var(--text);
       min-height: 100vh;
       display: flex;
@@ -1461,9 +1468,8 @@
       position: relative;
       width: 100%;
       max-width: 410px;
-      background: var(--card);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: ${cardSurfaceCss};
+      background-color: var(--card-bg);
       border: 1px solid var(--card-border);
       border-radius: 28px;
       padding: 0 22px 26px;
@@ -1474,8 +1480,8 @@
     .cover-banner {
       height: 86px;
       margin: 0 -22px;
-      background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 42%, #1e293b), color-mix(in srgb, var(--accent) 14%, #0f172a));
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 44%, transparent), color-mix(in srgb, var(--accent) 14%, transparent));
+      border-bottom: 1px solid var(--card-border);
     }
     .music-pill {
       position: absolute;
@@ -1483,7 +1489,7 @@
       right: 14px;
       background: rgba(15, 23, 42, 0.78);
       backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       color: #f8fafc;
       border-radius: 999px;
       padding: 6px 12px;
@@ -1500,7 +1506,7 @@
     .music-pill:hover { border-color: var(--accent); }
     .music-pill.playing {
       border-color: var(--accent);
-      box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 40%, transparent);
+      box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 45%, transparent);
     }
     .music-label {
       overflow: hidden;
@@ -1536,20 +1542,21 @@
       font-weight: 800;
       letter-spacing: -0.01em;
       margin-bottom: 5px;
+      color: var(--text);
     }
     .role {
       font-size: 0.9rem;
       color: var(--accent);
-      font-weight: 600;
+      font-weight: 700;
       margin-bottom: 6px;
     }
     .org-pill {
       display: inline-block;
       font-size: 0.76rem;
       font-weight: 600;
-      color: #cbd5e1;
-      background: rgba(148, 163, 184, 0.14);
-      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: var(--text);
+      background: rgba(148, 163, 184, 0.16);
+      border: 1px solid var(--card-border);
       padding: 4px 12px;
       border-radius: 999px;
       margin-bottom: 10px;
@@ -1674,7 +1681,7 @@
     }
     .modal-backdrop.open { display: flex; }
     .modal-box {
-      width: 100%; max-width: 340px; background: #131b2e; border: 1px solid var(--card-border);
+      width: 100%; max-width: 340px; background: #131b2e; border: 1px solid rgba(148, 163, 184, 0.2);
       border-radius: 24px; padding: 24px 18px; box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6); text-align: center;
     }
     .modal-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 4px; color: #f8fafc; }
@@ -1682,11 +1689,11 @@
     .modal-options { display: flex; flex-direction: column; gap: 9px; margin-bottom: 12px; }
     .modal-option {
       width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px;
-      background: #1e293b; border: 1px solid var(--card-border); color: #f8fafc;
+      background: #1e293b; border: 1px solid rgba(148, 163, 184, 0.2); color: #f8fafc;
       text-decoration: none; padding: 13px 16px; border-radius: 14px; font-size: 0.94rem; font-weight: 600; cursor: pointer;
     }
     .modal-close {
-      width: 100%; background: transparent; border: none; color: var(--muted);
+      width: 100%; background: transparent; border: none; color: #94a3b8;
       padding: 8px; font-size: 0.88rem; font-weight: 600; cursor: pointer;
     }
   </style>
@@ -1698,7 +1705,7 @@
       <span id="musicIcon">▶</span>
       <span class="music-label" id="musicLabel">Play Music</span>
     </button>
-    <audio id="bgAudio" loop preload="none"></audio>
+    <audio id="bgAudio" autoplay loop preload="auto"></audio>
 
     <div class="avatar-wrap">
       <div class="avatar" id="avatarBox"></div>
@@ -1763,7 +1770,7 @@
       return "website";
     }
 
-    // Music Player Setup
+    // Music Autoplay & Toggle Setup
     if (PROFILE.musicSrc) {
       const audioEl = document.getElementById("bgAudio");
       const musicBtn = document.getElementById("musicToggleBtn");
@@ -1771,22 +1778,51 @@
       const musicLabel = document.getElementById("musicLabel");
 
       audioEl.src = PROFILE.musicSrc;
-      musicLabel.textContent = PROFILE.musicTitle || "Play Music";
+      musicLabel.textContent = PROFILE.musicTitle || "Playing Music";
       musicBtn.style.display = "inline-flex";
+
+      function setPlayingUi(isPlaying) {
+        musicIcon.textContent = isPlaying ? "⏸" : "▶";
+        musicBtn.classList.toggle("playing", isPlaying);
+      }
+
+      async function tryStartMusic() {
+        if (!audioEl.paused) {
+          setPlayingUi(true);
+          return true;
+        }
+        try {
+          await audioEl.play();
+          setPlayingUi(true);
+          return true;
+        } catch (_) {
+          setPlayingUi(false);
+          return false;
+        }
+      }
+
+      // Attempt immediate autoplay on page open, with first-interaction fallback
+      tryStartMusic().then((started) => {
+        if (!started) {
+          const unlockEvents = ["pointerdown", "touchstart", "click", "keydown"];
+          const onFirstInteraction = async (ev) => {
+            if (ev.target && musicBtn.contains(ev.target)) return;
+            const ok = await tryStartMusic();
+            if (ok) {
+              unlockEvents.forEach(evt => document.removeEventListener(evt, onFirstInteraction));
+            }
+          };
+          unlockEvents.forEach(evt => document.addEventListener(evt, onFirstInteraction, { passive: true }));
+        }
+      });
 
       musicBtn.addEventListener("click", async () => {
         if (audioEl.paused) {
-          try {
-            await audioEl.play();
-            musicIcon.textContent = "⏸";
-            musicBtn.classList.add("playing");
-          } catch (_) {
-            showToast("Unable to play audio track.");
-          }
+          const ok = await tryStartMusic();
+          if (!ok) showToast("Unable to play audio track.");
         } else {
           audioEl.pause();
-          musicIcon.textContent = "▶";
-          musicBtn.classList.remove("playing");
+          setPlayingUi(false);
         }
       });
     }
@@ -2009,12 +2045,12 @@ self.addEventListener("fetch", (event) => {
         }
 
         if (state.newBgBase64) {
-          statusText.textContent = "Uploading your background image...";
+          statusText.textContent = "Uploading your card background image...";
           await pushFileToGitHub({
             owner, repo, token,
             path: `${slug}/bg.jpg`,
             base64Content: state.newBgBase64,
-            message: `Upload background image for ${cardData.profile.fullName}`
+            message: `Upload card background image for ${cardData.profile.fullName}`
           });
           state.hasExistingBg = true;
           state.newBgBase64 = "";
