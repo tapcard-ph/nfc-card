@@ -16,14 +16,12 @@
       --btn-bg: #273549;
       --btn-hover: #334155;
     }
-
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-
     body {
       background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 70%);
       color: var(--text);
@@ -33,7 +31,6 @@
       align-items: center;
       padding: 20px 16px;
     }
-
     .card {
       width: 100%;
       max-width: 400px;
@@ -44,7 +41,6 @@
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
       text-align: center;
     }
-
     .avatar {
       width: 92px;
       height: 92px;
@@ -61,41 +57,35 @@
       letter-spacing: 1px;
       overflow: hidden;
     }
-
     .avatar img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
-
     h1 {
       font-size: 1.35rem;
       font-weight: 700;
       margin-bottom: 4px;
     }
-
     .role {
       font-size: 0.9rem;
       color: var(--accent);
       font-weight: 500;
       margin-bottom: 8px;
     }
-
     .bio {
       font-size: 0.85rem;
       color: var(--muted);
       line-height: 1.45;
       margin-bottom: 20px;
     }
-
     .primary-actions {
       display: grid;
       grid-template-columns: 1fr auto;
       gap: 10px;
       margin-bottom: 20px;
     }
-
     .btn-save {
       background: linear-gradient(135deg, var(--accent), var(--accent-dark));
       color: #0f172a;
@@ -111,14 +101,12 @@
       gap: 8px;
       transition: transform 0.12s ease, opacity 0.15s ease;
     }
-
     .btn-save:active,
     .btn-share:active,
     .link-btn:active,
     .modal-option:active {
       transform: scale(0.98);
     }
-
     .btn-share {
       background: var(--btn-bg);
       color: var(--text);
@@ -132,13 +120,11 @@
       align-items: center;
       justify-content: center;
     }
-
     .links {
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
-
     .link-btn {
       width: 100%;
       display: flex;
@@ -155,29 +141,24 @@
       cursor: pointer;
       transition: background 0.15s ease, transform 0.12s ease;
     }
-
     .link-btn:hover {
       background: var(--btn-hover);
     }
-
     .link-left {
       display: flex;
       align-items: center;
       gap: 12px;
     }
-
     .arrow {
       color: var(--muted);
       font-size: 1.1rem;
     }
-
     .toast {
       margin-top: 14px;
       font-size: 0.8rem;
       color: var(--accent);
       min-height: 18px;
     }
-
     /* Call / Text Choice Modal */
     .modal-backdrop {
       position: fixed;
@@ -189,11 +170,9 @@
       padding: 20px;
       z-index: 50;
     }
-
     .modal-backdrop.open {
       display: flex;
     }
-
     .modal-box {
       width: 100%;
       max-width: 340px;
@@ -204,27 +183,23 @@
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55);
       text-align: center;
     }
-
     .modal-title {
       font-size: 1.05rem;
       font-weight: 700;
       margin-bottom: 4px;
     }
-
     .modal-number {
       font-size: 0.88rem;
       color: var(--accent);
       margin-bottom: 16px;
       font-weight: 500;
     }
-
     .modal-options {
       display: flex;
       flex-direction: column;
       gap: 9px;
       margin-bottom: 12px;
     }
-
     .modal-option {
       width: 100%;
       display: flex;
@@ -241,12 +216,10 @@
       font-weight: 600;
       cursor: pointer;
     }
-
     .modal-option:hover {
       background: var(--btn-hover);
       border-color: var(--accent);
     }
-
     .modal-close {
       width: 100%;
       background: transparent;
@@ -301,8 +274,8 @@
       firstName: "Andrian",
       lastName: "Allones",
       fullName: "Andrian Pineda Allones",
-      avatarUrl: "profile.jpg",        // Filename in GitHub (e.g., "profile.jpg") or full https:// image URL
-      initials: "AA",                  // Fallback shown if avatarUrl is ""
+      avatarUrl: "profile.jpg",
+      initials: "AA",
       role: "BSBA Marketing Management • Customer Support",
       bio: "Tap below to save my contact card directly to your phone or reach out on social media.",
       phone: "+639761236057",
@@ -317,6 +290,17 @@
         { label: "Discord (AndyMatter)", url: "https://discord.com/users/1335681000923070476", icon: "💬" }
       ]
     };
+
+    // Toast notification helper
+    const toastEl = document.getElementById("toastMsg");
+    let toastTimeout;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toastEl.textContent = "";
+      }, 3000);
+    }
 
     // Populate avatar (photo with fallback to initials)
     const avatarBox = document.getElementById("avatarBox");
@@ -354,33 +338,3 @@
     });
 
     document.getElementById("closeModalBtn").addEventListener("click", () => {
-      contactModal.classList.remove("open");
-    });
-
-    contactModal.addEventListener("click", (e) => {
-      if (e.target === contactModal) contactModal.classList.remove("open");
-    });
-
-    // Render active link buttons
-    const container = document.getElementById("linksContainer");
-    PROFILE.links.forEach(item => {
-      if (item.action === "phone-menu") {
-        if (!PROFILE.phone) return;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "link-btn";
-        btn.innerHTML = `
-          <span class="link-left"><span>${item.icon}</span><span>${item.label}</span></span>
-          <span class="arrow">›</span>
-        `;
-        btn.addEventListener("click", () => {
-          contactModal.classList.add("open");
-        });
-        container.appendChild(btn);
-        return;
-      }
-
-      if (!item.url) return;
-      const a = document.createElement("a");
-      a.className = "link-btn";
-      a.href = item.url;
