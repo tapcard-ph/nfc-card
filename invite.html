@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Friend Card Invite Link</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-border: #334155;
+      --input-bg: #0f172a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --success: #34d399;
+      --error: #fb7185;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 75%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 28px 22px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      margin-bottom: 6px;
+    }
+
+    .sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-bottom: 20px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+
+    .hint {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    input {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #0f172a;
+      border: none;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .result-box {
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 14px;
+      background: #0f172a;
+      border: 1px solid var(--card-border);
+      display: none;
+    }
+
+    .result-box.show {
+      display: block;
+    }
+
+    .result-box p {
+      font-size: 0.82rem;
+      color: var(--success);
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+
+    .url-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .url-row input {
+      font-size: 0.8rem;
+      color: var(--success);
+    }
+
+    .btn-copy {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      border-radius: 10px;
+      padding: 0 14px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .err {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--error);
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Create Friend Invite Link</h1>
+    <p class="sub">Generate a one-time setup link for a friend. When they open it, they'll create their own username &amp; password once, then log in to build and edit their card.</p>
+
+    <div class="field">
+      <label for="friendSlug">Friend's Folder Name (Card ID) *</label>
+      <input type="text" id="friendSlug" placeholder="e.g. alex" />
+      <div class="hint">Lowercase letters/numbers only. Their NFC link will be <b>/nfc-card/alex/</b></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="ghOwner">GitHub Username *</label>
+        <input type="text" id="ghOwner" value="andrianallonesofficial-tech" />
+      </div>
+      <div class="field">
+        <label for="ghRepo">Repository Name *</label>
+        <input type="text" id="ghRepo" value="nfc-card" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="ghToken">GitHub Fine-Grained Token (Saved in this browser) *</label>
+      <input type="password" id="ghToken" placeholder="github_pat_..." />
+      <div class="hint">Encrypted inside the invite link so your raw token is never stored in your public repo.</div>
+    </div>
+
+    <button type="button" class="btn-primary" id="generateBtn">Generate One-Time Invite Link</button>
+    <div class="err" id="errText"></div>
+
+    <div class="result-box" id="resultBox">
+      <p>Send this link to your friend. Credential creation works <b>once only</b>—after they create their login, this link automatically turns into their Login &amp; Edit portal:</p>
+      <div class="url-row">
+        <input type="text" id="inviteUrlOutput" readonly />
+        <button type="button" class="btn-copy" id="copyBtn">Copy</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    ["ghOwner", "ghRepo", "ghToken"].forEach(id => {
+      const saved = localStorage.getItem("nfc_builder_" + id);
+      if (saved) document.getElementById(id).value = saved;
+    });
+
+    const slugInput = document.getElementById("friendSlug");
+    slugInput.addEventListener("input", () => {
+      slugInput.value = slugInput.value.toLowerCase().replace(/[^a-z0-9-_]/g, "");
+    });
+
+    function bytesToB64(bytes) {
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    document.getElementById("generateBtn").addEventListener("click", async () => {
+      const slug = slugInput.value.trim();
+      const owner = document.getElementById("ghOwner").value.trim();
+      const repo = document.getElementById("ghRepo").value.trim();
+      const token = document.getElementById("ghToken").value.trim();
+      const errText = document.getElementById("errText");
+
+      errText.textContent = "";
+      if (!slug || !owner || !repo || !token) {
+        errText.textContent = "Please fill in the Friend's Folder Name and your GitHub details.";
+        return;
+      }
+
+      localStorage.setItem("nfc_builder_ghOwner", owner);
+      localStorage.setItem("nfc_builder_ghRepo", repo);
+      localStorage.setItem("nfc_builder_ghToken", token);
+
+      // Encrypt token with a random 256-bit key embedded only in the URL #fragment
+      const rawKeyBytes = crypto.getRandomValues(new Uint8Array(32));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const aesKey = await crypto.subtle.importKey("raw", rawKeyBytes, "AES-GCM", false, ["encrypt"]);
+      const payloadBytes = new TextEncoder().encode(JSON.stringify({ owner, repo, token }));
+      const ctBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, aesKey, payloadBytes);
+
+      const bundle = JSON.stringify({
+        k: bytesToB64(rawKeyBytes),
+        iv: bytesToB64(iv),
+        ct: bytesToB64(new Uint8Array(ctBuf))
+      });
+      const encodedFragment = encodeURIComponent(bytesToB64(new TextEncoder().encode(bundle)));
+
+      const baseUrl = repo.toLowerCase() === `${owner.toLowerCase()}.github.io`
+        ? `https://${owner}.github.io`
+        : `https://${owner}.github.io/${repo}`;
+
+      document.getElementById("inviteUrlOutput").value = `${baseUrl}/portal.html?id=${slug}#setup=${encodedFragment}`;
+      document.getElementById("resultBox").classList.add("show");
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(document.getElementById("inviteUrlOutput").value);
+      document.getElementById("copyBtn").textContent = "Copied!";
+      setTimeout(() => { document.getElementById("copyBtn").textContent = "Copy"; }, 2000);
+    });
+  </script>
+</body>
+</html>
