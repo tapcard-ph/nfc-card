@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TapCard — My Captured Contacts</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --card: #131b2e;
+      --card-2: #19243d;
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --success: #34d399;
+      --error: #f87171;
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    body {
+      background: radial-gradient(circle at 50% 0%, #1e293b 0%, var(--bg) 75%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px 16px;
+    }
+    body.list-mode { align-items: flex-start; }
+    .panel {
+      display: none;
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 26px 22px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
+    }
+    .panel.active { display: block; }
+    .login-box { max-width: 410px; text-align: center; }
+    .leads-box { max-width: 620px; }
+    .badge-icon {
+      width: 52px; height: 52px; border-radius: 16px;
+      background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent); font-size: 1.4rem;
+      display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;
+    }
+    .card-tag {
+      display: inline-block; font-size: 0.76rem; font-weight: 700; color: var(--accent);
+      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
+    }
+    h1 { font-size: 1.32rem; margin-bottom: 6px; }
+    .sub { font-size: 0.85rem; color: var(--muted); margin-bottom: 18px; line-height: 1.45; }
+    .auth-form { text-align: left; }
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 0.82rem; color: #cbd5e1; margin-bottom: 5px; font-weight: 500; }
+    input[type="text"], input[type="password"] {
+      width: 100%; background: #0f172a; border: 1px solid #334155;
+      border-radius: 12px; padding: 10px 12px; color: var(--text); font-size: 0.92rem; outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+    .password-wrap { position: relative; display: flex; align-items: center; }
+    .password-wrap input { padding-right: 64px; }
+    .toggle-pw {
+      position: absolute; right: 8px; background: #1e293b; color: #cbd5e1;
+      border: 1px solid #334155; border-radius: 8px; padding: 4px 8px; font-size: 0.75rem; cursor: pointer;
+    }
+    .btn-primary {
+      width: 100%; margin-top: 8px; background: var(--accent); color: #090d16;
+      border: none; border-radius: 14px; padding: 13px; font-size: 0.95rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .msg-error { color: var(--error); font-size: 0.82rem; margin-top: 10px; min-height: 18px; }
+    .top-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 8px;
+    }
+    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-mini {
+      background: #1e293b; color: #e2e8f0; border: 1px solid var(--border);
+      border-radius: 10px; padding: 7px 12px; font-size: 0.8rem; font-weight: 600;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn-mini:hover { border-color: var(--accent); }
+    .stats-pill {
+      display: inline-block; font-size: 0.78rem; font-weight: 700; color: var(--success);
+      background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.3);
+      padding: 4px 11px; border-radius: 999px; margin-bottom: 14px;
+    }
+    .lead-list { display: flex; flex-direction: column; gap: 10px; }
+    .lead-card {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px 15px;
+    }
+    .lead-header {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 8px; margin-bottom: 6px;
+    }
+    .lead-name { font-size: 1rem; font-weight: 700; color: #f8fafc; }
+    .lead-time { font-size: 0.74rem; color: var(--muted); white-space: nowrap; }
+    .lead-contact {
+      font-size: 0.88rem; font-weight: 600; color: var(--accent);
+      margin-bottom: 6px; word-break: break-word;
+    }
+    .lead-note {
+      font-size: 0.82rem; color: #cbd5e1; line-height: 1.4;
+      background: rgba(15, 23, 42, 0.55); border-radius: 10px; padding: 8px 10px; margin-bottom: 10px;
+    }
+    .lead-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .empty-box {
+      text-align: center; padding: 28px 16px; border: 1px dashed var(--border);
+      border-radius: 16px; color: var(--muted); font-size: 0.88rem; line-height: 1.5;
+    }
+    .toast { margin-top: 12px; font-size: 0.8rem; color: var(--success); min-height: 18px; text-align: center; }
+  </style>
+</head>
+<body>
+  <!-- LOGIN SCREEN -->
+  <section class="panel login-box active" id="loginPanel">
+    <div class="badge-icon">🤝</div>
+    <div class="card-tag" id="cardBadge">Card ID: —</div>
+    <h1>View People Who Left Info</h1>
+    <p class="sub">Log in with the same username and password you use to edit your digital card.</p>
+
+    <form class="auth-form" id="loginForm">
+      <div class="field" id="cardIdWrap" style="display:none;">
+        <label for="cardIdInput">Card ID</label>
+        <input type="text" id="cardIdInput" placeholder="e.g. azlesjoicemorales" />
+      </div>
+      <div class="field">
+        <label for="userInput">Username</label>
+        <input type="text" id="userInput" autocomplete="username" required />
+      </div>
+      <div class="field">
+        <label for="passInput">Password</label>
+        <div class="password-wrap">
+          <input type="password" id="passInput" autocomplete="current-password" required />
+          <button type="button" class="toggle-pw" id="togglePwBtn">Show</button>
+        </div>
+      </div>
+      <button type="submit" class="btn-primary" id="loginBtn">View Captured Contacts</button>
+      <div class="msg-error" id="errorMsg"></div>
+    </form>
+  </section>
+
+  <!-- CAPTURED CONTACTS DASHBOARD -->
+  <main class="panel leads-box" id="leadsPanel">
+    <div class="top-bar">
+      <h1>Captured Contacts</h1>
+      <div class="top-actions">
+        <button type="button" class="btn-mini" id="refreshBtn">↻ Refresh</button>
+        <button type="button" class="btn-mini" id="exportCsvBtn">⬇ Export CSV</button>
+        <a class="btn-mini" id="editCardLink" href="./portal.html">✏️ Edit Card</a>
+        <button type="button" class="btn-mini" id="logoutBtn">Log Out</button>
+      </div>
+    </div>
+    <p class="sub" style="margin-bottom:10px;">Everyone who tapped your card and submitted <b>Leave Your Info</b> appears here.</p>
+    <div class="stats-pill" id="countPill">0 contacts collected</div>
+
+    <div class="lead-list" id="leadList"></div>
+    <div class="toast" id="toastMsg"></div>
+  </main>
+
+  <script>
+    const LEADS_SCRIPT_URL = "PASTE_YOUR_APPS_SCRIPT_URL_HERE";
+
+    let currentSlug = "";
+    let loadedLeads = [];
+
+    const params = new URLSearchParams(window.location.search);
+    const initialSlug = (params.get("id") || "").trim().toLowerCase().replace(/[^a-z0-9-_]/g, "");
+    if (initialSlug) {
+      currentSlug = initialSlug;
+      document.getElementById("cardBadge").textContent = `Card ID: ${initialSlug}`;
+    } else {
+      document.getElementById("cardBadge").style.display = "none";
+      document.getElementById("cardIdWrap").style.display = "block";
+    }
+
+    document.getElementById("togglePwBtn").addEventListener("click", () => {
+      const inp = document.getElementById("passInput");
+      const hidden = inp.type === "password";
+      inp.type = hidden ? "text" : "password";
+      document.getElementById("togglePwBtn").textContent = hidden ? "Hide" : "Show";
+    });
+
+    function b64ToBytes(b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
+    async function sha256Hex(text) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function verifyPassword(cipherObj, password) {
+      const enc = new TextEncoder();
+      const keyMaterial = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveKey"]);
+      const key = await crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt: b64ToBytes(cipherObj.salt), iterations: 100000, hash: "SHA-256" },
+        keyMaterial,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["decrypt"]
+      );
+      await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: b64ToBytes(cipherObj.iv) },
+        key,
+        b64ToBytes(cipherObj.ct)
+      );
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toastMsg");
+      t.textContent = msg;
+      setTimeout(() => { t.textContent = ""; }, 3000);
+    }
+
+    async function fetchAndRenderLeads() {
+      const listEl = document.getElementById("leadList");
+      listEl.innerHTML = '<div class="empty-box">Loading your contacts...</div>';
+
+      if (!LEADS_SCRIPT_URL || LEADS_SCRIPT_URL.includes("PASTE_YOUR_APPS_SCRIPT")) {
+        listEl.innerHTML = '<div class="empty-box">Lead storage URL is not configured yet.</div>';
+        return;
+      }
+
+      try {
+        const res = await fetch(`${LEADS_SCRIPT_URL}?cardId=${encodeURIComponent(currentSlug)}&t=${Date.now()}`, {
+          cache: "no-store"
+        });
+        const data = await res.json();
+        loadedLeads = data.leads || [];
+        document.getElementById("countPill").textContent =
+          `${loadedLeads.length} ${loadedLeads.length === 1 ? "contact" : "contacts"} collected`;
+
+        if (!loadedLeads.length) {
+          listEl.innerHTML = '<div class="empty-box">No one has submitted their contact info yet.<br>When someone taps your NFC card and fills out <b>Leave Your Info</b>, they will show up here.</div>';
+          return;
+        }
+
+        listEl.innerHTML = "";
+        loadedLeads.forEach(item => {
+          const card = document.createElement("div");
+          card.className = "lead-card";
+
+          const header = document.createElement("div");
+          header.className = "lead-header";
+          const nameEl = document.createElement("div");
+          nameEl.className = "lead-name";
+          nameEl.textContent = item.visitorName || "Unknown Visitor";
+          const timeEl = document.createElement("div");
+          timeEl.className = "lead-time";
+          timeEl.textContent = item.time || "";
+          header.appendChild(nameEl);
+          header.appendChild(timeEl);
+          card.appendChild(header);
+
+          const contactEl = document.createElement("div");
+          contactEl.className = "lead-contact";
+          contactEl.textContent = item.visitorContact || "";
+          card.appendChild(contactEl);
+
+          if (item.visitorNote && item.visitorNote !== "(No note)") {
+            const noteEl = document.createElement("div");
+            noteEl.className = "lead-note";
+            noteEl.textContent = item.visitorNote;
+            card.appendChild(noteEl);
+          }
+
+          const actions = document.createElement("div");
+          actions.className = "lead-actions";
+
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "btn-mini";
+          copyBtn.textContent = "📋 Copy Info";
+          copyBtn.addEventListener("click", async () => {
+            await navigator.clipboard.writeText(`${item.visitorName} — ${item.visitorContact}`);
+            showToast(`Copied ${item.visitorName}'s info!`);
+          });
+          actions.appendChild(copyBtn);
+
+          const digits = (item.visitorContact || "").replace(/[^0-9+]/g, "");
+          if (digits.length >= 7 && !item.visitorContact.includes("@")) {
+            const callA = document.createElement("a");
+            callA.className = "btn-mini";
+            callA.href = `tel:${digits}`;
+            callA.textContent = "📞 Call";
+            actions.appendChild(callA);
+
+            const smsA = document.createElement("a");
+            smsA.className = "btn-mini";
+            smsA.href = `sms:${digits}`;
+            smsA.textContent = "💬 Text";
+            actions.appendChild(smsA);
+          } else if ((item.visitorContact || "").includes("@") && !item.visitorContact.startsWith("@")) {
+            const mailA = document.createElement("a");
+            mailA.className = "btn-mini";
+            mailA.href = `mailto:${item.visitorContact.trim()}`;
+            mailA.textContent = "✉️ Email";
+            actions.appendChild(mailA);
+          }
+
+          card.appendChild(actions);
+          listEl.appendChild(card);
+        });
+      } catch (err) {
+        listEl.innerHTML = `<div class="empty-box">Could not load contacts: ${err.message}</div>`;
+      }
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const slug = currentSlug || document.getElementById("cardIdInput").value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, "");
+      const username = document.getElementById("userInput").value.trim().toLowerCase();
+      const pass = document.getElementById("passInput").value;
+      const errEl = document.getElementById("errorMsg");
+      const btn = document.getElementById("loginBtn");
+
+      errEl.textContent = "";
+      if (!slug) {
+        errEl.textContent = "Please enter your Card ID.";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Checking...";
+
+      try {
+        const res = await fetch(`./${slug}/auth.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error("Card account not found.");
+        const authObj = await res.json();
+
+        const enteredHash = await sha256Hex(username);
+        if (enteredHash !== authObj.usernameHash) {
+          throw new Error("Incorrect username or password.");
+        }
+
+        try {
+          await verifyPassword(authObj, pass);
+        } catch (_) {
+          throw new Error("Incorrect username or password.");
+        }
+
+        currentSlug = slug;
+        document.getElementById("editCardLink").href = `./portal.html?id=${encodeURIComponent(slug)}`;
+        document.getElementById("loginPanel").classList.remove("active");
+        document.getElementById("leadsPanel").classList.add("active");
+        document.body.classList.add("list-mode");
+
+        await fetchAndRenderLeads();
+      } catch (err) {
+        errEl.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "View Captured Contacts";
+      }
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", fetchAndRenderLeads);
+
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      if (!loadedLeads.length) {
+        showToast("No contacts to export yet.");
+        return;
+      }
+      const csvRows = [
+        ["Timestamp", "Name", "Contact", "Note"],
+        ...loadedLeads.map(l => [l.time, l.visitorName, l.visitorContact, l.visitorNote])
+      ].map(r => r.map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(",")).join("\n");
+
+      const blob = new Blob([csvRows], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${currentSlug}_captured_contacts.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      document.getElementById("passInput").value = "";
+      document.getElementById("leadsPanel").classList.remove("active");
+      document.getElementById("loginPanel").classList.add("active");
+      document.body.classList.remove("list-mode");
+    });
+  </script>
+</body>
+</html>
