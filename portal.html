@@ -102,6 +102,20 @@
     .auth-form {
       text-align: left;
     }
+    .auth-footer-link {
+      margin-top: 14px;
+      text-align: center;
+    }
+    .auth-footer-link a {
+      color: var(--accent);
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .auth-footer-link a:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
     .top-bar {
       display: flex;
       align-items: center;
@@ -330,6 +344,10 @@
       <button type="submit" class="btn-primary" id="loginBtn">Log In &amp; Edit Card</button>
       <div class="msg-error" id="loginError"></div>
     </form>
+
+    <div class="auth-footer-link">
+      <a id="changePwLink" href="./change-password.html">🔑 Change Password</a>
+    </div>
   </section>
 
   <!-- 3. CARD EDITOR SCREEN (UNLOCKED AFTER LOGIN MATCH) -->
@@ -639,6 +657,14 @@
 
     let waitInterval = null;
 
+    function syncChangePasswordLink(slug) {
+      const link = document.getElementById("changePwLink");
+      if (!link) return;
+      link.href = slug
+        ? `./change-password.html?id=${encodeURIComponent(slug)}`
+        : "./change-password.html";
+    }
+
     function showScreen(screenId) {
       ["loadingScreen", "registerScreen", "loginScreen", "editorScreen"].forEach(id => {
         document.getElementById(id).classList.remove("active");
@@ -899,12 +925,18 @@
       }
     }
 
+    document.getElementById("loginCardId").addEventListener("input", (e) => {
+      const typed = e.target.value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, "");
+      syncChangePasswordLink(typed);
+    });
+
     // Initialize Portal Flow on Page Load
     async function initPortal() {
       const params = new URLSearchParams(window.location.search);
       const slug = (params.get("id") || "").trim().toLowerCase().replace(/[^a-z0-9-_]/g, "");
       state.slug = slug;
       state.invitePayload = await decryptInviteFragment(window.location.hash);
+      syncChangePasswordLink(slug);
 
       const existingAuth = await loadExistingAuth(slug);
       state.authRecord = existingAuth;
@@ -961,6 +993,7 @@
           state.authRecord = recheck;
           history.replaceState(null, "", `${window.location.pathname}?id=${encodeURIComponent(state.slug)}`);
           document.getElementById("loginCardBadge").textContent = `Card ID: ${state.slug}`;
+          syncChangePasswordLink(state.slug);
           showScreen("loginScreen");
           return;
         }
@@ -1012,6 +1045,7 @@
         document.getElementById("loginCardBadge").textContent = `Card ID: ${state.slug}`;
         document.getElementById("loginUser").value = username;
         document.getElementById("createdBanner").style.display = "block";
+        syncChangePasswordLink(state.slug);
         showScreen("loginScreen");
       } catch (err) {
         errEl.textContent = `Could not create credentials: ${err.message}`;
@@ -1065,6 +1099,7 @@
         state.token = token;
         state.notifyKey = authObj.notifyKey || DEFAULT_WEB3FORMS_KEY;
 
+        syncChangePasswordLink(slug);
         document.getElementById("viewLeadsLink").href = `./leads.html?id=${encodeURIComponent(slug)}`;
 
         const htmlText = await fetchLatestCardHtml({
@@ -1639,7 +1674,6 @@
       box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 30%, transparent);
       transition: transform 0.14s ease, filter 0.14s ease;
     }
-    .btn-save:hover { filter: brightness(1.06); }
     .btn-secondary {
       flex: 1 1 auto;
       background: var(--btn-bg);
