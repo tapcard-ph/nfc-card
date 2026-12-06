@@ -603,6 +603,7 @@
 
   <script>
     const DEFAULT_WEB3FORMS_KEY = "970751d8-e8d6-4c73-ba1d-310383c43ae6";
+    const CLOSE_SCRIPT = "</scr" + "ipt>";
 
     const state = {
       slug: "",
@@ -1942,7 +1943,7 @@
     </div>
   </div>
 
-  <script id="card-data" type="application/json">${safeRawJson}<\/script>
+  <script id="card-data" type="application/json">${safeRawJson}${CLOSE_SCRIPT}
   <script>
     const PROFILE = ${profileJson};
 
@@ -2195,7 +2196,7 @@
             headers: { "Content-Type": "application/json", "Accept": "application/json" },
             body: JSON.stringify({
               access_key: PROFILE.leadNotifyKey,
-              subject: `[NFC Lead Exchange] ${visitorName} shared info on ${PROFILE.fullName}'s card`,
+              subject: "[NFC Lead Exchange] " + visitorName + " shared info on " + PROFILE.fullName + " card",
               from_name: "TapCard Contact Exchange",
               Card_Owner: PROFILE.fullName,
               Visitor_Name: visitorName,
@@ -2329,7 +2330,7 @@
       toast.textContent = msg;
       setTimeout(() => { toast.textContent = ""; }, 3500);
     }
-  <\/script>
+  ${CLOSE_SCRIPT}
 </body>
 </html>`;
     }
