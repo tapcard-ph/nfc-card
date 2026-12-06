@@ -34,7 +34,7 @@
       position: relative;
       width: 100%;
       max-width: 420px;
-      background: linear-gradient(rgba(9, 13, 22, 0.56), rgba(9, 13, 22, 0.74)), url('bg.jpg?v=1796561099219') center / cover no-repeat;
+      background: linear-gradient(rgba(9, 13, 22, 0.56), rgba(9, 13, 22, 0.74)), url('bg.jpg?v=1796564342929') center / cover no-repeat;
       background-color: var(--card-bg);
       border: 1px solid var(--card-border);
       border-radius: 28px;
@@ -526,11 +526,12 @@
     const PROFILE = {
   "slug": "allonesandrian",
   "leadNotifyKey": "970751d8-e8d6-4c73-ba1d-310383c43ae6",
+  "leadsScriptUrl": "PASTE_YOUR_APPS_SCRIPT_URL_HERE",
   "firstName": "Andrian",
   "lastName": "Allones",
   "fullName": "Andrian P. Allones",
-  "avatarUrl": "profile.jpg?v=1796561099219",
-  "bgUrl": "bg.jpg?v=1796561099219",
+  "avatarUrl": "profile.jpg?v=1796564342929",
+  "bgUrl": "bg.jpg?v=1796564342929",
   "bgColor": "#064e3b",
   "cardTextColor": "#f8fafc",
   "cardMutedColor": "#94a3b8",
@@ -828,6 +829,21 @@
       } catch (_) {}
 
       try {
+        if (PROFILE.leadsScriptUrl && !PROFILE.leadsScriptUrl.includes("PASTE_YOUR_APPS_SCRIPT")) {
+          await fetch(PROFILE.leadsScriptUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              cardId: PROFILE.slug,
+              visitorName,
+              visitorContact,
+              visitorNote,
+              time: leadRecord.time
+            })
+          });
+        }
+
         if (PROFILE.leadNotifyKey) {
           await fetch("https://api.web3forms.com/submit", {
             method: "POST",
@@ -849,7 +865,7 @@
         showToast("Thank you! Your contact info was sent to " + PROFILE.firstName + ".");
       } catch (_) {
         exchangeModal.classList.remove("open");
-        showToast("Saved locally! Check your connection to send email alert.");
+        showToast("Saved locally! Check your connection to send alert.");
       } finally {
         btn.disabled = false;
         btn.textContent = "Send My Contact";
