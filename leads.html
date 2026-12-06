@@ -77,6 +77,20 @@
     }
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
     .msg-error { color: var(--error); font-size: 0.82rem; margin-top: 10px; min-height: 18px; }
+    .auth-footer-link {
+      margin-top: 14px;
+      text-align: center;
+    }
+    .auth-footer-link a {
+      color: var(--accent);
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .auth-footer-link a:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
     .top-bar {
       display: flex; align-items: center; justify-content: space-between;
       gap: 10px; flex-wrap: wrap; margin-bottom: 8px;
@@ -147,6 +161,10 @@
       <button type="submit" class="btn-primary" id="loginBtn">View Captured Contacts</button>
       <div class="msg-error" id="errorMsg"></div>
     </form>
+
+    <div class="auth-footer-link">
+      <a id="changePwLink" href="./change-password.html">🔑 Change Password</a>
+    </div>
   </section>
 
   <!-- CAPTURED CONTACTS DASHBOARD -->
@@ -173,15 +191,29 @@
     let currentSlug = "";
     let loadedLeads = [];
 
+    function syncChangePasswordLink(slug) {
+      const link = document.getElementById("changePwLink");
+      if (!link) return;
+      link.href = slug
+        ? `./change-password.html?id=${encodeURIComponent(slug)}`
+        : "./change-password.html";
+    }
+
     const params = new URLSearchParams(window.location.search);
     const initialSlug = (params.get("id") || "").trim().toLowerCase().replace(/[^a-z0-9-_]/g, "");
     if (initialSlug) {
       currentSlug = initialSlug;
       document.getElementById("cardBadge").textContent = `Card ID: ${initialSlug}`;
+      syncChangePasswordLink(initialSlug);
     } else {
       document.getElementById("cardBadge").style.display = "none";
       document.getElementById("cardIdWrap").style.display = "block";
     }
+
+    document.getElementById("cardIdInput").addEventListener("input", (e) => {
+      const typed = e.target.value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, "");
+      syncChangePasswordLink(typed);
+    });
 
     document.getElementById("togglePwBtn").addEventListener("click", () => {
       const inp = document.getElementById("passInput");
@@ -353,6 +385,7 @@
         }
 
         currentSlug = slug;
+        syncChangePasswordLink(slug);
         document.getElementById("editCardLink").href = `./portal.html?id=${encodeURIComponent(slug)}`;
         document.getElementById("loginPanel").classList.remove("active");
         document.getElementById("leadsPanel").classList.add("active");
