@@ -107,7 +107,13 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      flex-wrap: wrap;
       margin-bottom: 4px;
+    }
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
     }
     .btn-logout {
       background: #1e293b;
@@ -118,8 +124,12 @@
       font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
-    .btn-logout:hover { color: var(--text); }
+    .btn-logout:hover { color: var(--text); border-color: var(--accent); }
     .section-title {
       font-size: 0.78rem;
       text-transform: uppercase;
@@ -326,7 +336,10 @@
   <main class="editor-card" id="editorScreen">
     <div class="top-bar">
       <h1>My Digital Card</h1>
-      <button type="button" class="btn-logout" id="logoutBtn">Log Out</button>
+      <div class="top-actions">
+        <a class="btn-logout" id="viewLeadsLink" href="./leads.html">🤝 My Leads</a>
+        <button type="button" class="btn-logout" id="logoutBtn">Log Out</button>
+      </div>
     </div>
     <p class="subtitle">Fill in or update your details below and tap <b>Save &amp; Publish My Card</b>.</p>
 
@@ -603,6 +616,7 @@
 
   <script>
     const DEFAULT_WEB3FORMS_KEY = "970751d8-e8d6-4c73-ba1d-310383c43ae6";
+    const LEADS_SCRIPT_URL = "PASTE_YOUR_APPS_SCRIPT_URL_HERE";
     const CLOSE_SCRIPT = "</scr" + "ipt>";
 
     const state = {
@@ -1051,6 +1065,8 @@
         state.token = token;
         state.notifyKey = authObj.notifyKey || DEFAULT_WEB3FORMS_KEY;
 
+        document.getElementById("viewLeadsLink").href = `./leads.html?id=${encodeURIComponent(slug)}`;
+
         const htmlText = await fetchLatestCardHtml({
           owner: authObj.owner,
           repo: authObj.repo,
@@ -1382,6 +1398,7 @@
       const profile = {
         slug: state.slug,
         leadNotifyKey: state.notifyKey || DEFAULT_WEB3FORMS_KEY,
+        leadsScriptUrl: LEADS_SCRIPT_URL,
         firstName: rawForm.firstName,
         lastName: rawForm.lastName,
         fullName: rawForm.fullName,
@@ -2190,6 +2207,21 @@
       } catch (_) {}
 
       try {
+        if (PROFILE.leadsScriptUrl && !PROFILE.leadsScriptUrl.includes("PASTE_YOUR_APPS_SCRIPT")) {
+          await fetch(PROFILE.leadsScriptUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              cardId: PROFILE.slug,
+              visitorName,
+              visitorContact,
+              visitorNote,
+              time: leadRecord.time
+            })
+          });
+        }
+
         if (PROFILE.leadNotifyKey) {
           await fetch("https://api.web3forms.com/submit", {
             method: "POST",
@@ -2211,7 +2243,7 @@
         showToast("Thank you! Your contact info was sent to " + PROFILE.firstName + ".");
       } catch (_) {
         exchangeModal.classList.remove("open");
-        showToast("Saved locally! Check your connection to send email alert.");
+        showToast("Saved locally! Check your connection to send alert.");
       } finally {
         btn.disabled = false;
         btn.textContent = "Send My Contact";
