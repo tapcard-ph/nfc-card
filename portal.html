@@ -2569,6 +2569,32 @@
 })();
 </script>
 
+
+<!-- Auto-sync recovery email on card save -->
+<script>
+window.addEventListener("DOMContentLoaded", () => {
+  const saveBtn = document.getElementById("saveBtn");
+  if (!saveBtn) return;
+  saveBtn.addEventListener("click", () => {
+    setTimeout(() => {
+      const slug = (new URLSearchParams(location.search).get("id") || document.querySelector('input[type="text"]')?.value || "").trim().toLowerCase();
+      const explicitRecovery = document.getElementById("tapcardRecoveryEmail")?.value.trim().toLowerCase() || "";
+      const profileEmailInput = [...document.querySelectorAll('input[type="email"]')].find(el => el.id !== "tapcardRecoveryEmail" && el.id !== "resetEmailInput");
+      const email = explicitRecovery || (profileEmailInput ? profileEmailInput.value.trim().toLowerCase() : "");
+      if (slug && email && email.includes("@")) {
+        fetch("https://script.google.com/macros/s/AKfycbw1UB2GuWR7wBRZBwnXmJJUY8tcj-q2dAB-yNBMv4t4GPPLaWd62SOxlkhTlCyPGsAm/exec", {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({ action: "registerEmail", slug, email })
+        });
+      }
+    }, 300);
+  });
+});
+// autoSyncCardholderEmail
+</script>
+
 </body>
 </html>`;
     }
