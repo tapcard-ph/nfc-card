@@ -2397,204 +2397,6 @@
       setTimeout(() => { toast.textContent = ""; }, 3500);
     }
   ${CLOSE_SCRIPT}
-
-<!-- TapCard Self-Service Email Recovery & OTP Password Reset -->
-<script>
-(function() {
-  const GAS_URL = "https://script.google.com/macros/s/AKfycbw1UB2GuWR7wBRZBwnXmJJUY8tcj-q2dAB-yNBMv4t4GPPLaWd62SOxlkhTlCyPGsAm/exec";
-  const OWNER = "tapcard-ph";
-  const REPO = "nfc-card";
-
-  function b64ToBytes(b64) {
-    return Uint8Array.from(atob(b64), c => c.charCodeAt(0));
-  }
-  function bytesToB64(bytes) {
-    return btoa(String.fromCharCode(...new Uint8Array(bytes)));
-  }
-  async function sha256Hex(str) {
-    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
-    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-  }
-  async function encrypt100k(plainText, password) {
-    const enc = new TextEncoder();
-    const salt = crypto.getRandomValues(new Uint8Array(16));
-    const iv = crypto.getRandomValues(new Uint8Array(12));
-    const keyMaterial = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveKey"]);
-    const key = await crypto.subtle.deriveKey(
-      { name: "PBKDF2", salt, iterations: 100000, hash: "SHA-256" },
-      keyMaterial,
-      { name: "AES-GCM", length: 256 },
-      false,
-      ["encrypt"]
-    );
-    const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, enc.encode(plainText));
-    return { salt: bytesToB64(salt), iv: bytesToB64(iv), ct: bytesToB64(new Uint8Array(ct)) };
-  }
-  async function decryptBundle(bundleStr, slug, newPass) {
-    const raw = JSON.parse(new TextDecoder().decode(b64ToBytes(bundleStr)));
-    const rawKey = await crypto.subtle.importKey("raw", b64ToBytes(raw.k), "AES-GCM", false, ["decrypt"]);
-    const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64ToBytes(raw.iv) }, rawKey, b64ToBytes(raw.ct));
-    const payload = JSON.parse(new TextDecoder().decode(plainBuf));
-    const encryptedToken = await encrypt100k(payload.token, newPass);
-    const authObj = {
-      v: 1,
-      owner: payload.owner || OWNER,
-      repo: payload.repo || REPO,
-      notifyKey: payload.notifyKey || "",
-      usernameHash: await sha256Hex(slug.toLowerCase()),
-      salt: encryptedToken.salt,
-      iv: encryptedToken.iv,
-      ct: encryptedToken.ct
-    };
-    const apiUrl = `https://api.github.com/repos/${authObj.owner}/${authObj.repo}/contents/${slug}/auth.json`;
-    const existing = await fetch(apiUrl, { headers: { Authorization: `Bearer ${payload.token}` } });
-    const sha = existing.ok ? (await existing.json()).sha : undefined;
-    const putRes = await fetch(apiUrl, {
-      method: "PUT",
-      headers: { Authorization: `Bearer ${payload.token}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        message: `Reset password via email OTP for ${slug}`,
-        content: bytesToB64(new TextEncoder().encode(JSON.stringify(authObj, null, 2))),
-        ...(sha ? { sha } : {})
-      })
-    });
-    if (!putRes.ok) throw new Error("Failed to update password on GitHub.");
-  }
-
-  window.addEventListener("DOMContentLoaded", () => {
-    const passInput = document.querySelector('input[type="password"]');
-    if (!passInput) return;
-    const loginCard = passInput.closest("form, .card, .login-box, div[id*='login' i]") || passInput.parentElement.parentElement;
-    const submitBtn = loginCard.querySelector("button[type='submit'], button#loginBtn, button");
-    const slugFromUrl = new URLSearchParams(location.search).get("id") || "";
-
-    // 1. Add Recovery Email field right below password input
-    const emailWrap = document.createElement("div");
-    emailWrap.style.marginTop = "12px";
-    emailWrap.innerHTML = `
-      <label style="display:block;font-size:0.85rem;margin-bottom:6px;opacity:0.9;">Recovery Email <span style="opacity:0.65;font-size:0.78rem;">(for password resets)</span></label>
-      <input id="tapcardRecoveryEmail" type="email" placeholder="you@example.com" style="width:100%;padding:11px 13px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:rgba(15,23,42,0.75);color:inherit;box-sizing:border-box;" />
-    `;
-    passInput.parentElement.insertAdjacentElement("afterend", emailWrap);
-
-    // Save recovery email automatically when login button is clicked
-    if (submitBtn) {
-      submitBtn.addEventListener("click", () => {
-        const emailVal = document.getElementById("tapcardRecoveryEmail").value.trim().toLowerCase();
-        const userInput = loginCard.querySelector('input[type="text"]');
-        const slug = (slugFromUrl || (userInput ? userInput.value : "")).trim().toLowerCase();
-        if (slug && emailVal && emailVal.includes("@")) {
-          fetch(GAS_URL, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "text/plain" },
-            body: JSON.stringify({ action: "registerEmail", slug, email: emailVal })
-          });
-        }
-      });
-    }
-
-    // 2. Add Forgot Password? Reset via Email link & modal panel
-    const forgotWrap = document.createElement("div");
-    forgotWrap.style.cssText = "margin-top:12px;text-align:center;";
-    forgotWrap.innerHTML = `
-      <button type="button" id="openEmailResetBtn" style="background:none;border:none;color:#38bdf8;font-size:0.88rem;cursor:pointer;text-decoration:underline;">Forgot Password? Reset via Email</button>
-      <div id="emailResetBox" style="display:none;margin-top:14px;padding:14px;border-radius:12px;background:rgba(15,23,42,0.92);border:1px solid rgba(56,189,248,0.35);text-align:left;">
-        <div style="font-weight:600;margin-bottom:8px;font-size:0.95rem;">Reset Password via Email</div>
-        <input id="resetSlugInput" type="text" placeholder="Card ID / Username" value="${slugFromUrl}" style="width:100%;padding:9px 11px;margin-bottom:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.16);background:rgba(2,6,23,0.7);color:inherit;box-sizing:border-box;" />
-        <input id="resetEmailInput" type="email" placeholder="Registered recovery email" style="width:100%;padding:9px 11px;margin-bottom:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.16);background:rgba(2,6,23,0.7);color:inherit;box-sizing:border-box;" />
-        <button type="button" id="sendOtpBtn" style="width:100%;padding:9px;border-radius:8px;border:none;background:#0284c7;color:#fff;font-weight:600;cursor:pointer;">Send 6-Digit Reset Code</button>
-        <div id="otpVerifySection" style="display:none;margin-top:10px;">
-          <input id="resetOtpInput" type="text" maxlength="6" placeholder="6-digit code from email" style="width:100%;padding:9px 11px;margin-bottom:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.16);background:rgba(2,6,23,0.7);color:inherit;box-sizing:border-box;" />
-          <input id="resetNewPassInput" type="password" placeholder="New password (min 8 chars)" style="width:100%;padding:9px 11px;margin-bottom:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.16);background:rgba(2,6,23,0.7);color:inherit;box-sizing:border-box;" />
-          <button type="button" id="confirmOtpResetBtn" style="width:100%;padding:9px;border-radius:8px;border:none;background:#16a34a;color:#fff;font-weight:600;cursor:pointer;">Verify Code & Set New Password</button>
-        </div>
-        <div id="resetStatusMsg" style="margin-top:8px;font-size:0.83rem;color:#fbbf24;"></div>
-      </div>
-    `;
-    loginCard.appendChild(forgotWrap);
-
-    document.getElementById("openEmailResetBtn").onclick = () => {
-      const box = document.getElementById("emailResetBox");
-      box.style.display = box.style.display === "none" ? "block" : "none";
-    };
-
-    document.getElementById("sendOtpBtn").onclick = async () => {
-      const slug = document.getElementById("resetSlugInput").value.trim().toLowerCase();
-      const email = document.getElementById("resetEmailInput").value.trim().toLowerCase();
-      const msg = document.getElementById("resetStatusMsg");
-      if (!slug || !email) { msg.textContent = "Enter both Card ID and recovery email."; return; }
-      msg.textContent = "Sending verification code...";
-      try {
-        const res = await fetch(GAS_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain" },
-          body: JSON.stringify({ action: "requestReset", slug, email })
-        });
-        const data = await res.json();
-        if (!data.ok) { msg.textContent = data.error || "Could not send code."; return; }
-        msg.textContent = "Code sent! Check your email inbox/spam.";
-        document.getElementById("otpVerifySection").style.display = "block";
-      } catch (e) {
-        msg.textContent = "Network error sending code.";
-      }
-    };
-
-    document.getElementById("confirmOtpResetBtn").onclick = async () => {
-      const slug = document.getElementById("resetSlugInput").value.trim().toLowerCase();
-      const otp = document.getElementById("resetOtpInput").value.trim();
-      const newPass = document.getElementById("resetNewPassInput").value;
-      const msg = document.getElementById("resetStatusMsg");
-      if (otp.length !== 6 || newPass.length < 8) {
-        msg.textContent = "Enter the 6-digit code and a password of at least 8 characters.";
-        return;
-      }
-      msg.textContent = "Verifying code and updating password...";
-      try {
-        const res = await fetch(GAS_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain" },
-          body: JSON.stringify({ action: "verifyReset", slug, otp })
-        });
-        const data = await res.json();
-        if (!data.ok || !data.setupBundle) { msg.textContent = data.error || "Invalid or expired code."; return; }
-        await decryptBundle(data.setupBundle, slug, newPass);
-        msg.style.color = "#4ade80";
-        msg.textContent = "Password updated! Wait ~45s and log in with your new password.";
-      } catch (e) {
-        msg.textContent = e.message || "Reset failed.";
-      }
-    };
-  });
-})();
-</script>
-
-
-<!-- Auto-sync recovery email on card save -->
-<script>
-window.addEventListener("DOMContentLoaded", () => {
-  const saveBtn = document.getElementById("saveBtn");
-  if (!saveBtn) return;
-  saveBtn.addEventListener("click", () => {
-    setTimeout(() => {
-      const slug = (new URLSearchParams(location.search).get("id") || document.querySelector('input[type="text"]')?.value || "").trim().toLowerCase();
-      const explicitRecovery = document.getElementById("tapcardRecoveryEmail")?.value.trim().toLowerCase() || "";
-      const profileEmailInput = [...document.querySelectorAll('input[type="email"]')].find(el => el.id !== "tapcardRecoveryEmail" && el.id !== "resetEmailInput");
-      const email = explicitRecovery || (profileEmailInput ? profileEmailInput.value.trim().toLowerCase() : "");
-      if (slug && email && email.includes("@")) {
-        fetch("https://script.google.com/macros/s/AKfycbw1UB2GuWR7wBRZBwnXmJJUY8tcj-q2dAB-yNBMv4t4GPPLaWd62SOxlkhTlCyPGsAm/exec", {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain" },
-          body: JSON.stringify({ action: "registerEmail", slug, email })
-        });
-      }
-    }, 300);
-  });
-});
-// autoSyncCardholderEmail
-</script>
-
 </body>
 </html>`;
     }
@@ -2687,5 +2489,101 @@ window.addEventListener("DOMContentLoaded", () => {
 
     initPortal();
   </script>
+<!-- TapCard Self-Service Email Recovery & OTP Reset -->
+<script>
+(function() {
+  const GAS_URL = "https://script.google.com/macros/s/AKfycbw1UB2GuWR7wBRZBwnXmJJUY8tcj-q2dAB-yNBMv4t4GPPLaWd62SOxlkhTlCyPGsAm/exec";
+  const OWNER = "tapcard-ph";
+  const REPO = "nfc-card";
+  function b64ToBytes(b64) { return Uint8Array.from(atob(b64), c => c.charCodeAt(0)); }
+  function bytesToB64(bytes) { return btoa(String.fromCharCode(...new Uint8Array(bytes))); }
+  async function sha256Hex(str) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+  async function encrypt100k(plainText, password) {
+    const enc = new TextEncoder();
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const keyMaterial = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 100000, hash: "SHA-256" }, keyMaterial, { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
+    const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, enc.encode(plainText));
+    return { salt: bytesToB64(salt), iv: bytesToB64(iv), ct: bytesToB64(new Uint8Array(ct)) };
+  }
+  async function decryptBundle(bundleStr, slug, newPass) {
+    const raw = JSON.parse(new TextDecoder().decode(b64ToBytes(bundleStr)));
+    const rawKey = await crypto.subtle.importKey("raw", b64ToBytes(raw.k), "AES-GCM", false, ["decrypt"]);
+    const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64ToBytes(raw.iv) }, rawKey, b64ToBytes(raw.ct));
+    const payload = JSON.parse(new TextDecoder().decode(plainBuf));
+    const encryptedToken = await encrypt100k(payload.token, newPass);
+    const authObj = { v: 1, owner: payload.owner || OWNER, repo: payload.repo || REPO, notifyKey: payload.notifyKey || "", usernameHash: await sha256Hex(slug.toLowerCase()), salt: encryptedToken.salt, iv: encryptedToken.iv, ct: encryptedToken.ct };
+    const apiUrl = `https://api.github.com/repos/${authObj.owner}/${authObj.repo}/contents/${slug}/auth.json`;
+    const existing = await fetch(apiUrl, { headers: { Authorization: `Bearer ${payload.token}` } });
+    const sha = existing.ok ? (await existing.json()).sha : undefined;
+    const putRes = await fetch(apiUrl, {
+      method: "PUT",
+      headers: { Authorization: `Bearer ${payload.token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ message: `Reset password via email OTP for ${slug}`, content: bytesToB64(new TextEncoder().encode(JSON.stringify(authObj, null, 2))), ...(sha ? { sha } : {}) })
+    });
+    if (!putRes.ok) throw new Error("Failed to update password on GitHub.");
+  }
+  window.addEventListener("DOMContentLoaded", () => {
+    const passInput = document.querySelector('input[type="password"]');
+    if (!passInput) return;
+    const loginCard = passInput.closest("form, .card, .login-box, div[id*='login' i]") || passInput.parentElement.parentElement;
+    const submitBtn = loginCard.querySelector("button[type='submit'], button#loginBtn, button");
+    const slugFromUrl = new URLSearchParams(location.search).get("id") || "";
+    const emailWrap = document.createElement("div");
+    emailWrap.style.marginTop = "12px";
+    emailWrap.innerHTML = `<label style="display:block;font-size:0.85rem;margin-bottom:6px;opacity:0.9;">Recovery Email <span style="opacity:0.65;font-size:0.78rem;">(for password resets)</span></label><input id="tapcardRecoveryEmail" type="email" placeholder="you@example.com" style="width:100%;padding:11px 13px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:rgba(15,23,42,0.75);color:inherit;box-sizing:border-box;" />`;
+    passInput.parentElement.insertAdjacentElement("afterend", emailWrap);
+    if (submitBtn) {
+      submitBtn.addEventListener("click", () => {
+        const emailVal = document.getElementById("tapcardRecoveryEmail").value.trim().toLowerCase();
+        const userInput = loginCard.querySelector('input[type="text"]');
+        const slug = (slugFromUrl || (userInput ? userInput.value : "")).trim().toLowerCase();
+        if (slug && emailVal && emailVal.includes("@")) {
+          fetch(GAS_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "registerEmail", slug, email: emailVal }) });
+        }
+      });
+    }
+    const forgotWrap = document.createElement("div");
+    forgotWrap.style.cssText = "margin-top:12px;text-align:center;";
+    forgotWrap.innerHTML = `<button type="button" id="openEmailResetBtn" style="background:none;border:none;color:#38bdf8;font-size:0.88rem;cursor:pointer;text-decoration:underline;">Forgot Password? Reset via Email</button><div id="emailResetBox" style="display:none;margin-top:14px;padding:14px;border-radius:12px;background:rgba(15,23,42,0.92);border:1px solid rgba(56,189,248,0.35);text-align:left;"><div style="font-weight:600;margin-bottom:8px;font-size:0.95rem;">Reset Password via Email</div><input id="resetSlugInput" type="text" placeholder="Card ID / Username" value="${slugFromUrl}" style="width:100%;padding:9px 11px;margin-bottom:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.16);background:rgba(2,6,23,0.7);color:inherit;box-sizing:border-box;" /><input id="resetEmailInput" type="email" placeholder="Registered recovery email" style="width:100%;padding:9px 11px;margin-bottom:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.16);background:rgba(2,6,23,0.7);color:inherit;box-sizing:border-box;" /><button type="button" id="sendOtpBtn" style="width:100%;padding:9px;border-radius:8px;border:none;background:#0284c7;color:#fff;font-weight:600;cursor:pointer;">Send 6-Digit Reset Code</button><div id="otpVerifySection" style="display:none;margin-top:10px;"><input id="resetOtpInput" type="text" maxlength="6" placeholder="6-digit code from email" style="width:100%;padding:9px 11px;margin-bottom:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.16);background:rgba(2,6,23,0.7);color:inherit;box-sizing:border-box;" /><input id="resetNewPassInput" type="password" placeholder="New password (min 8 chars)" style="width:100%;padding:9px 11px;margin-bottom:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.16);background:rgba(2,6,23,0.7);color:inherit;box-sizing:border-box;" /><button type="button" id="confirmOtpResetBtn" style="width:100%;padding:9px;border-radius:8px;border:none;background:#16a34a;color:#fff;font-weight:600;cursor:pointer;">Verify Code & Set New Password</button></div><div id="resetStatusMsg" style="margin-top:8px;font-size:0.83rem;color:#fbbf24;"></div></div>`;
+    loginCard.appendChild(forgotWrap);
+    document.getElementById("openEmailResetBtn").onclick = () => { const box = document.getElementById("emailResetBox"); box.style.display = box.style.display === "none" ? "block" : "none"; };
+    document.getElementById("sendOtpBtn").onclick = async () => {
+      const slug = document.getElementById("resetSlugInput").value.trim().toLowerCase();
+      const email = document.getElementById("resetEmailInput").value.trim().toLowerCase();
+      const msg = document.getElementById("resetStatusMsg");
+      if (!slug || !email) { msg.textContent = "Enter both Card ID and recovery email."; return; }
+      msg.textContent = "Sending verification code...";
+      try {
+        const res = await fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "requestReset", slug, email }) });
+        const data = await res.json();
+        if (!data.ok) { msg.textContent = data.error || "Could not send code."; return; }
+        msg.textContent = "Code sent! Check your email inbox/spam.";
+        document.getElementById("otpVerifySection").style.display = "block";
+      } catch (e) { msg.textContent = "Network error sending code."; }
+    };
+    document.getElementById("confirmOtpResetBtn").onclick = async () => {
+      const slug = document.getElementById("resetSlugInput").value.trim().toLowerCase();
+      const otp = document.getElementById("resetOtpInput").value.trim();
+      const newPass = document.getElementById("resetNewPassInput").value;
+      const msg = document.getElementById("resetStatusMsg");
+      if (otp.length !== 6 || newPass.length < 8) { msg.textContent = "Enter the 6-digit code and a password of at least 8 characters."; return; }
+      msg.textContent = "Verifying code and updating password...";
+      try {
+        const res = await fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "verifyReset", slug, otp }) });
+        const data = await res.json();
+        if (!data.ok || !data.setupBundle) { msg.textContent = data.error || "Invalid or expired code."; return; }
+        await decryptBundle(data.setupBundle, slug, newPass);
+        msg.style.color = "#4ade80";
+        msg.textContent = "Password updated! Wait ~45s and log in with your new password.";
+      } catch (e) { msg.textContent = e.message || "Reset failed."; }
+    };
+  });
+})();
+</script>
 </body>
 </html>
