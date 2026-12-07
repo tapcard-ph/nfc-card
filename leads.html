@@ -512,7 +512,7 @@
         const emailVal = (document.getElementById("tapcardRecoveryEmail")?.value || "").trim().toLowerCase();
         const slugVal = (slugFromUrl || userInput?.value || "").trim().toLowerCase();
         if (slugVal && emailVal && emailVal.includes("@")) {
-          fetch(GAS_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "registerEmail", slug: slugVal, email: emailVal }) });
+          fetch(`${GAS_URL}?action=registerEmail&slug=${encodeURIComponent(slugVal)}&email=${encodeURIComponent(emailVal)}`);
         }
       });
     }
@@ -537,7 +537,7 @@
       if (!slug || !email) { msg.textContent = "Please enter both Card ID and recovery email."; return; }
       msg.textContent = "Sending 6-digit code...";
       try {
-        const r = await fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "requestReset", slug, email }) });
+        const r = await fetch(`${GAS_URL}?action=requestReset&slug=${encodeURIComponent(slug)}&email=${encodeURIComponent(email)}`);
         const d = await r.json();
         if (!d.ok) { msg.textContent = d.error || "Could not send code."; return; }
         msg.style.color = "#38bdf8";
@@ -555,7 +555,7 @@
       if (otp.length !== 6 || newPass.length < 8) { msg.textContent = "Enter the 6-digit code and a new password (8+ chars)."; return; }
       msg.textContent = "Verifying code and updating password...";
       try {
-        const r = await fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "verifyReset", slug, otp }) });
+        const r = await fetch(`${GAS_URL}?action=verifyReset&slug=${encodeURIComponent(slug)}&otp=${encodeURIComponent(otp)}`);
         const d = await r.json();
         if (!d.ok || !d.setupBundle) { msg.textContent = d.error || "Invalid or expired code."; return; }
         await decryptBundleAndUpdate(d.setupBundle, slug, newPass);
