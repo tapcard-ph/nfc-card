@@ -526,6 +526,42 @@
       .btn-save::after { animation: none; display: none; }
     }
   
+  
+    /* ===== 2. 3D Pointer & Gyroscope Card Tilt + Specular Sheen ===== */
+    body {
+      perspective: 1100px;
+    }
+    .card {
+      --tilt-x: 0deg;
+      --tilt-y: 0deg;
+      --sheen-x: 50%;
+      --sheen-y: 12%;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+    .card.revealed {
+      transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) translateY(0) scale(1);
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        circle at var(--sheen-x) var(--sheen-y),
+        rgba(255, 255, 255, 0.14) 0%,
+        rgba(56, 189, 248, 0.05) 28%,
+        transparent 60%
+      );
+      pointer-events: none;
+      z-index: 2;
+      transition: opacity 0.25s ease;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      body { perspective: none; }
+      .card::before { display: none; }
+    }
+  
   </style>
 </head>
 <body>
@@ -1135,6 +1171,59 @@
       toast.textContent = msg;
       setTimeout(() => { toast.textContent = ""; }, 3500);
     }
+  
+    (function initCardTiltSheen() {
+      const card = document.getElementById("mainCard");
+      if (!card) return;
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      let rafId = null;
+      let targetX = 0;
+      let targetY = 0;
+      let sheenX = 50;
+      let sheenY = 12;
+
+      function applyTilt() {
+        rafId = null;
+        card.style.setProperty("--tilt-x", targetX.toFixed(2) + "deg");
+        card.style.setProperty("--tilt-y", targetY.toFixed(2) + "deg");
+        card.style.setProperty("--sheen-x", sheenX.toFixed(1) + "%");
+        card.style.setProperty("--sheen-y", sheenY.toFixed(1) + "%");
+      }
+
+      function scheduleTilt(rx, ry, sx, sy) {
+        targetX = rx;
+        targetY = ry;
+        sheenX = sx;
+        sheenY = sy;
+        if (!rafId) rafId = requestAnimationFrame(applyTilt);
+      }
+
+      window.addEventListener("pointermove", (e) => {
+        if (e.pointerType !== "mouse") return;
+        const rect = card.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const nx = Math.max(-1, Math.min(1, (e.clientX - cx) / (window.innerWidth / 2 || 1)));
+        const ny = Math.max(-1, Math.min(1, (e.clientY - cy) / (window.innerHeight / 2 || 1)));
+        const localX = Math.max(0, Math.min(100, ((e.clientX - rect.left) / (rect.width || 1)) * 100));
+        const localY = Math.max(0, Math.min(100, ((e.clientY - rect.top) / (rect.height || 1)) * 100));
+        scheduleTilt((-ny * 3.5), (nx * 3.5), localX, localY);
+      }, { passive: true });
+
+      window.addEventListener("pointerleave", () => {
+        scheduleTilt(0, 0, 50, 12);
+      });
+
+      window.addEventListener("deviceorientation", (e) => {
+        if (typeof e.gamma !== "number" || typeof e.beta !== "number") return;
+        const g = Math.max(-25, Math.min(25, e.gamma)) / 25;
+        const b = Math.max(-25, Math.min(25, e.beta - 45)) / 25;
+        const sx = 50 + g * 35;
+        const sy = 25 + b * 25;
+        scheduleTilt((-b * 2.5), (g * 3.0), sx, sy);
+      }, { passive: true });
+    })();
   </script>
 </body>
 </html>
