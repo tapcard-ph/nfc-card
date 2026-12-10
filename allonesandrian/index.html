@@ -639,11 +639,19 @@
     
   
   
-    /* ===== Independent Bottom-Sheet Slide-Up Modals ===== */
+    
+  
+  
+    /* ===== Smooth Bottom-Sheet Slide-Up Modals ===== */
+    html.sheet-locked,
+    body.sheet-locked {
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(7, 11, 20, 0.86);
+      background: rgba(7, 11, 20, 0.84);
       backdrop-filter: blur(6px);
       display: flex;
       align-items: center;
@@ -653,8 +661,6 @@
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      overscroll-behavior: none;
-      touch-action: none;
       transition: opacity 0.22s ease, visibility 0.22s ease;
     }
     .modal-backdrop.open {
@@ -675,16 +681,18 @@
       max-height: 88dvh;
       overflow-y: auto;
       overscroll-behavior: contain;
-      touch-action: pan-y;
       -webkit-overflow-scrolling: touch;
-      transform: scale(0.96) translateY(8px);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateY(24px) scale(0.97);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .modal-backdrop.open .modal-box {
-      transform: scale(1) translateY(0);
+      transform: translateY(0) scale(1);
     }
     .modal-box.dragging {
       transition: none !important;
+    }
+    .sheet-handle {
+      display: none;
     }
     @media (max-width: 640px) {
       .modal-backdrop {
@@ -696,22 +704,29 @@
         width: 100%;
         border-radius: 26px 26px 0 0;
         border-bottom: none;
-        padding: 14px 20px 26px;
+        padding: 8px 20px 26px;
         max-height: 86dvh;
         transform: translateY(100%);
-        transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-      }
-      .modal-box::before {
-        content: "";
-        display: block;
-        width: 40px;
-        height: 4px;
-        border-radius: 999px;
-        background: rgba(148, 163, 184, 0.45);
-        margin: 0 auto 14px;
+        transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
       }
       .modal-backdrop.open .modal-box {
         transform: translateY(0);
+      }
+      .sheet-handle {
+        width: 100%;
+        padding: 8px 0 12px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        cursor: grab;
+        touch-action: none;
+      }
+      .sheet-handle::after {
+        content: "";
+        width: 42px;
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.48);
       }
     }
     @media (prefers-reduced-motion: reduce) {
