@@ -633,26 +633,58 @@
     }
   
   
-    /* ===== 4. Bottom-Sheet Slide-Up Modals ===== */
+    
+  
+  
+    
+  
+  
+    /* ===== Independent Bottom-Sheet Slide-Up Modals ===== */
     .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 11, 20, 0.86);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
+      overscroll-behavior: none;
+      touch-action: none;
       transition: opacity 0.22s ease, visibility 0.22s ease;
     }
     .modal-backdrop.open {
-      display: flex;
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
     }
     .modal-box {
       position: relative;
+      width: 100%;
+      max-width: 370px;
+      background: #111827;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 24px;
+      padding: 24px 20px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65);
+      text-align: center;
+      max-height: 88dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
       transform: scale(0.96) translateY(8px);
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .modal-backdrop.open .modal-box {
       transform: scale(1) translateY(0);
+    }
+    .modal-box.dragging {
+      transition: none !important;
     }
     @media (max-width: 640px) {
       .modal-backdrop {
@@ -675,7 +707,7 @@
         width: 40px;
         height: 4px;
         border-radius: 999px;
-        background: rgba(148, 163, 184, 0.42);
+        background: rgba(148, 163, 184, 0.45);
         margin: 0 auto 14px;
       }
       .modal-backdrop.open .modal-box {
@@ -689,84 +721,6 @@
         transition: none;
         transform: none;
       }
-    }
-  
-  
-    /* ===== 5. Animated Checkmark Confirmation Pill ===== */
-    .toast-pill {
-      position: fixed;
-      left: 50%;
-      bottom: 24px;
-      transform: translate(-50%, 24px) scale(0.95);
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      z-index: 120;
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      max-width: calc(100vw - 32px);
-      padding: 11px 16px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.94);
-      border: 1px solid rgba(52, 211, 153, 0.45);
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55), 0 0 20px rgba(52, 211, 153, 0.2);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: #f8fafc;
-      font-size: 0.83rem;
-      font-weight: 600;
-      line-height: 1.3;
-      transition: opacity 0.24s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.24s;
-    }
-    .toast-pill.show {
-      opacity: 1;
-      visibility: visible;
-      transform: translate(-50%, 0) scale(1);
-    }
-    .toast-pill-check {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: rgba(52, 211, 153, 0.18);
-      border: 1px solid rgba(52, 211, 153, 0.5);
-      color: #34d399;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
-    .toast-pill-check svg {
-      width: 13px;
-      height: 13px;
-    }
-    .toast-pill-check path {
-      stroke-dasharray: 24;
-      stroke-dashoffset: 24;
-    }
-    .toast-pill.show .toast-pill-check path {
-      animation: drawCheckStroke 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
-    }
-    @keyframes drawCheckStroke {
-      to { stroke-dashoffset: 0; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .toast-pill { transition: opacity 0.15s ease; }
-      .toast-pill-check path { stroke-dashoffset: 0; animation: none; }
-    }
-  
-  
-    /* ===== Modal Background Scroll Lock ===== */
-    html.modal-open,
-    body.modal-open {
-      overflow: hidden !important;
-      overscroll-behavior: none;
-    }
-    .modal-backdrop {
-      overscroll-behavior: contain;
-    }
-    .modal-box {
-      overscroll-behavior: contain;
-      -webkit-overflow-scrolling: touch;
     }
   
   </style>
