@@ -595,6 +595,43 @@
       word-break: break-word;
     }
   
+  
+    /* ===== 3. Spring Tap Feedback & Haptic Pulse ===== */
+    .btn-save,
+    .btn-secondary,
+    .btn-utility,
+    .link-btn,
+    .modal-option,
+    .music-pill {
+      transition:
+        transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
+        filter 0.16s ease,
+        border-color 0.16s ease,
+        background 0.16s ease,
+        box-shadow 0.2s ease;
+    }
+    .btn-save:active,
+    .btn-secondary:active,
+    .btn-utility:active,
+    .link-btn:active,
+    .modal-option:active,
+    .music-pill:active,
+    .is-spring-pressed {
+      transform: scale(0.96) !important;
+      transition-duration: 0.08s;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .btn-save:active,
+      .btn-secondary:active,
+      .btn-utility:active,
+      .link-btn:active,
+      .modal-option:active,
+      .music-pill:active,
+      .is-spring-pressed {
+        transform: none !important;
+      }
+    }
+  
   </style>
 </head>
 <body>
@@ -1256,6 +1293,38 @@
         const sy = 25 + b * 25;
         scheduleTilt((-b * 2.5), (g * 3.0), sx, sy);
       }, { passive: true });
+    })();
+  
+    (function initSpringHaptics() {
+      const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const selector = ".btn-save, .btn-secondary, .btn-utility, .link-btn, .modal-option, .music-pill";
+
+      function pulseHaptic(ms = 12) {
+        if (reducedMotion) return;
+        try {
+          if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+            navigator.vibrate(ms);
+          }
+        } catch (_) {}
+      }
+
+      document.addEventListener("pointerdown", (e) => {
+        const target = e.target && e.target.closest ? e.target.closest(selector) : null;
+        if (!target) return;
+        if (!reducedMotion) {
+          target.classList.add("is-spring-pressed");
+        }
+        pulseHaptic(12);
+      }, { passive: true });
+
+      function clearSpring() {
+        document.querySelectorAll(".is-spring-pressed").forEach((el) => {
+          el.classList.remove("is-spring-pressed");
+        });
+      }
+
+      window.addEventListener("pointerup", clearSpring, { passive: true });
+      window.addEventListener("pointercancel", clearSpring, { passive: true });
     })();
   </script>
 </body>
