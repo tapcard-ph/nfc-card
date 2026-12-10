@@ -754,6 +754,21 @@
       .toast-pill-check path { stroke-dashoffset: 0; animation: none; }
     }
   
+  
+    /* ===== Modal Background Scroll Lock ===== */
+    html.modal-open,
+    body.modal-open {
+      overflow: hidden !important;
+      overscroll-behavior: none;
+    }
+    .modal-backdrop {
+      overscroll-behavior: contain;
+    }
+    .modal-box {
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+  
   </style>
 </head>
 <body>
