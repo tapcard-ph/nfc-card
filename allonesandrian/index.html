@@ -632,6 +632,65 @@
       }
     }
   
+  
+    /* ===== 4. Bottom-Sheet Slide-Up Modals ===== */
+    .modal-backdrop {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
+    }
+    .modal-backdrop.open {
+      display: flex;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+    .modal-box {
+      position: relative;
+      transform: scale(0.96) translateY(8px);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .modal-backdrop.open .modal-box {
+      transform: scale(1) translateY(0);
+    }
+    @media (max-width: 640px) {
+      .modal-backdrop {
+        align-items: flex-end;
+        padding: 0;
+      }
+      .modal-box {
+        max-width: 100%;
+        width: 100%;
+        border-radius: 26px 26px 0 0;
+        border-bottom: none;
+        padding: 14px 20px 26px;
+        max-height: 86dvh;
+        transform: translateY(100%);
+        transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .modal-box::before {
+        content: "";
+        display: block;
+        width: 40px;
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.42);
+        margin: 0 auto 14px;
+      }
+      .modal-backdrop.open .modal-box {
+        transform: translateY(0);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .modal-backdrop,
+      .modal-box,
+      .modal-backdrop.open .modal-box {
+        transition: none;
+        transform: none;
+      }
+    }
+  
   </style>
 </head>
 <body>
