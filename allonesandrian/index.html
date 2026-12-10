@@ -562,6 +562,39 @@
       .card::before { display: none; }
     }
   
+  
+    /* ===== Viewport-Locked Centering Fix ===== */
+    html, body {
+      min-height: 100dvh;
+    }
+    body {
+      min-height: 100dvh;
+      align-items: center;
+    }
+    .card {
+      margin: auto 0;
+    }
+    .intro-overlay {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      width: 100vw;
+      height: 100dvh;
+      min-height: 100dvh;
+      display: flex !important;
+      flex-direction: column;
+      align-items: center !important;
+      justify-content: center !important;
+      overflow: hidden;
+    }
+    .intro-name {
+      max-width: min(90vw, 420px);
+      line-height: 1.2;
+      word-break: break-word;
+    }
+  
   </style>
 </head>
 <body>
