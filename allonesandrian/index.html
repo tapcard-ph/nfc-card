@@ -704,6 +704,89 @@
       }
     }
   
+  
+    /* ===== 5. Animated Checkmark Confirmation Pill (Fixed Dimensions) ===== */
+    html, body {
+      overflow-x: clip;
+    }
+    .toast-pill {
+      position: fixed !important;
+      left: 50% !important;
+      right: auto !important;
+      bottom: 24px !important;
+      transform: translate(-50%, 24px) scale(0.95);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      z-index: 200 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      gap: 10px;
+      width: auto !important;
+      max-width: calc(100vw - 32px) !important;
+      height: auto !important;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55), 0 0 20px rgba(52, 211, 153, 0.2);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #f8fafc;
+      font-size: 0.82rem;
+      font-weight: 600;
+      line-height: 1.3;
+      transition: opacity 0.24s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.24s;
+    }
+    .toast-pill.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, 0) scale(1);
+    }
+    .toast-pill-check {
+      width: 22px !important;
+      height: 22px !important;
+      min-width: 22px !important;
+      min-height: 22px !important;
+      max-width: 22px !important;
+      max-height: 22px !important;
+      border-radius: 50%;
+      background: rgba(52, 211, 153, 0.18);
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      color: #34d399;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      flex: 0 0 22px !important;
+    }
+    .toast-pill-check svg {
+      width: 13px !important;
+      height: 13px !important;
+      min-width: 13px !important;
+      min-height: 13px !important;
+      max-width: 13px !important;
+      max-height: 13px !important;
+      display: block !important;
+    }
+    .toast-pill-check path,
+    .toast-pill-check polyline {
+      stroke-dasharray: 24;
+      stroke-dashoffset: 24;
+    }
+    .toast-pill.show .toast-pill-check path,
+    .toast-pill.show .toast-pill-check polyline {
+      animation: drawCheckStroke 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+    }
+    @keyframes drawCheckStroke {
+      to { stroke-dashoffset: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .toast-pill { transition: opacity 0.15s ease; }
+      .toast-pill-check path,
+      .toast-pill-check polyline { stroke-dashoffset: 0; animation: none; }
+    }
+  
   </style>
 </head>
 <body>
@@ -1413,9 +1496,10 @@
     })();
   </script>
 
+  
   <div class="toast-pill" id="toastPill" role="status" aria-live="polite">
     <span class="toast-pill-check" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
         <polyline points="20 6 9 17 4 12"></polyline>
       </svg>
     </span>
