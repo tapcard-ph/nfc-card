@@ -944,47 +944,32 @@
   
   
     
-    /* ===== Centered Balanced Circle Groups ===== */
-    .badge,
-    .pill,
-    .info-pill,
-    .tag-pill,
-    [class*="badge"],
-    [class*="pill"] {
-      width: fit-content !important;
-      max-width: calc(100% - 32px) !important;
-      margin-left: auto !important;
-      margin-right: auto !important;
-      box-sizing: border-box !important;
-    }
-    .toast-pill {
-      width: max-content !important;
-      max-width: calc(100vw - 32px) !important;
-      margin-left: 0 !important;
-      margin-right: 0 !important;
-    }
-    .cta-grid-group {
+    
+    /* ===== Aligned Odd-Centered Circles ===== */
+    .aligned-circle-deck {
       display: flex !important;
       flex-wrap: wrap !important;
       align-items: center !important;
       justify-content: center !important;
-      gap: 14px !important;
-      margin: 14px auto 12px !important;
-      width: 100% !important;
-      max-width: 300px !important;
+      gap: 14px 16px !important;
+      width: 196px !important;
+      max-width: calc(100% - 24px) !important;
+      margin: 16px auto 12px !important;
+      padding: 0 !important;
     }
-    .links-grid-balanced {
-      display: flex !important;
-      flex-wrap: wrap !important;
-      align-items: center !important;
-      justify-content: center !important;
-      gap: 14px 22px !important;
-      margin: 14px auto 8px !important;
-      width: 100% !important;
-      max-width: 245px !important;
-    }
-    .inplace-circle-btn {
+    .aligned-circle-deck .inplace-circle-btn {
+      width: 54px !important;
+      height: 54px !important;
+      min-width: 54px !important;
+      max-width: 54px !important;
+      min-height: 54px !important;
+      max-height: 54px !important;
+      flex: 0 0 54px !important;
       margin: 0 !important;
+      padding: 0 !important;
+    }
+    .aligned-circle-hidden {
+      display: none !important;
     }
   
   </style>
@@ -1776,73 +1761,7 @@
     })();
   </script>
 
-<script id="centered-circle-groups-js">
-    (function () {
-      function balanceCircleGroups() {
-        try {
-          const circles = Array.from(document.querySelectorAll(".inplace-circle-btn")).filter((el) => {
-            return !el.closest(".modal-backdrop, .modal-box, .toast-pill, .intro-overlay, header");
-          });
-          if (!circles.length) return;
 
-          // Clean any wide outer wrapper directly around "Concentrix Philippines"
-          document.querySelectorAll("*").forEach((el) => {
-            if (el === document.body || el === document.documentElement) return;
-            if (el.closest(".inplace-circle-btn, .modal-backdrop, .toast-pill")) return;
-            const txt = (el.textContent || "").replace(/\s+/g, " ").trim();
-            if (txt === "Concentrix Philippines" && el.children.length === 1) {
-              el.style.border = "none";
-              el.style.background = "transparent";
-              el.style.boxShadow = "none";
-              el.style.padding = "0";
-              el.style.width = "auto";
-              el.style.maxWidth = "100%";
-            }
-          });
-
-          const isSocialOrContact = (el) => {
-            const lbl = (el.getAttribute("aria-label") || "").toLowerCase();
-            if (/(doc|pdf|resume|cv|info|about|note|qr|share|save|contact|leave your info)/i.test(lbl)) {
-              return false;
-            }
-            if (/(call|text|phone|sms|email|mail|facebook|fb|instagram|ig|linkedin|discord|andymatter|tiktok|youtube|github|telegram|whatsapp)/i.test(lbl)) {
-              return true;
-            }
-            const href = (el.getAttribute("href") || "").toLowerCase();
-            return /^(tel:|mailto:|https?://)/.test(href);
-          };
-
-          const topActions = circles.filter((el) => !isSocialOrContact(el));
-          const linkCircles = circles.filter((el) => isSocialOrContact(el));
-
-          const placeInGroup = (items, cls) => {
-            if (!items.length) return;
-            const host = items[0].parentElement;
-            if (!host) return;
-            let box = host.querySelector("." + cls);
-            if (!box) {
-              box = document.createElement("div");
-              box.className = cls;
-              host.insertBefore(box, items[0]);
-            }
-            items.forEach((btn) => box.appendChild(btn));
-          };
-
-          placeInGroup(topActions, "cta-grid-group");
-          placeInGroup(linkCircles, "links-grid-balanced");
-        } catch (err) {
-          console.error("❌ Balance circle groups error:", err);
-        }
-      }
-
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", balanceCircleGroups);
-      } else {
-        balanceCircleGroups();
-      }
-      setTimeout(balanceCircleGroups, 150);
-    })();
-  </script>
 <script id="hide-landing-redirect-js">
     (function () {
       function hideLandingPageCircle() {
@@ -1876,6 +1795,62 @@
         hideLandingPageCircle();
       }
       setTimeout(hideLandingPageCircle, 180);
+    })();
+  </script>
+<script id="aligned-odd-centered-circles-js">
+    (function () {
+      function alignCirclesOddCentered() {
+        try {
+          const allItems = Array.from(document.querySelectorAll(".inplace-circle-btn, a, button")).filter((el) => {
+            return !el.closest(".modal-backdrop, .modal-box, .toast-pill, .intro-overlay, header");
+          });
+
+          const visibleCircles = [];
+          allItems.forEach((el) => {
+            const href = (el.getAttribute("href") || "").trim().toLowerCase();
+            const label = (el.getAttribute("aria-label") || el.textContent || "").trim().toLowerCase();
+            const isLandingLink =
+              href === "./" ||
+              href === "." ||
+              href === "index.html" ||
+              href === "./index.html" ||
+              href.endsWith("/allonesandrian/") ||
+              href.endsWith("/allonesandrian/index.html") ||
+              /(landing page|home page|back to card|my card|profile card)/i.test(label);
+
+            if (isLandingLink) {
+              el.classList.add("aligned-circle-hidden");
+              el.style.setProperty("display", "none", "important");
+              return;
+            }
+
+            if (el.classList.contains("inplace-circle-btn")) {
+              visibleCircles.push(el);
+            }
+          });
+
+          if (!visibleCircles.length) return;
+
+          const card = document.querySelector(".card, #mainCard, main") || visibleCircles[0].parentElement;
+          let deck = card.querySelector(".aligned-circle-deck");
+          if (!deck) {
+            deck = document.createElement("div");
+            deck.className = "aligned-circle-deck";
+            visibleCircles[0].parentElement.insertBefore(deck, visibleCircles[0]);
+          }
+
+          visibleCircles.forEach((btn) => deck.appendChild(btn));
+        } catch (err) {
+          console.error("❌ Align circles error:", err);
+        }
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", alignCirclesOddCentered);
+      } else {
+        alignCirclesOddCentered();
+      }
+      setTimeout(alignCirclesOddCentered, 180);
     })();
   </script>
 </body>
