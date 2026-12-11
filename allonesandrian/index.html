@@ -418,6 +418,66 @@
       height: 190px;
       display: block;
     }
+  
+    /* ===== Allonesandrian Circular Layout ===== */
+    .card-cta-circles,
+    .card-links-circles {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 14px 16px !important;
+      width: 196px !important;
+      max-width: calc(100% - 24px) !important;
+      margin: 14px auto 12px !important;
+      padding: 0 !important;
+    }
+    .card-circle-item {
+      width: 54px !important;
+      height: 54px !important;
+      min-width: 54px !important;
+      max-width: 54px !important;
+      min-height: 54px !important;
+      max-height: 54px !important;
+      flex: 0 0 54px !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      border-radius: 50% !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      font-size: 0 !important;
+      line-height: 0 !important;
+      gap: 0 !important;
+      text-decoration: none !important;
+      overflow: hidden !important;
+    }
+    .card-circle-item > *,
+    .card-circle-item svg,
+    .card-circle-item img,
+    .card-circle-item i,
+    .card-circle-item .card-circle-glyph {
+      width: 22px !important;
+      height: 22px !important;
+      font-size: 1.2rem !important;
+      line-height: 1 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      flex: 0 0 auto !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+    .card-circle-item .card-circle-glyph img {
+      width: 22px !important;
+      height: 22px !important;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .card-circle-hidden {
+      display: none !important;
+    }
+  
   </style>
 </head>
 <body>
@@ -1003,6 +1063,111 @@
       toast.textContent = msg;
       setTimeout(() => { toast.textContent = ""; }, 3500);
     }
+  </script>
+<script id="allonesandrian-circle-layout-js">
+    (function () {
+      function applyCardCircles() {
+        try {
+          const root = document.querySelector(".card, #mainCard, main") || document.body;
+          const allControls = Array.from(root.querySelectorAll("a, button")).filter((el) => {
+            if (el.closest(".modal-backdrop, .modal-box, .toast-pill, .intro-overlay, header")) return false;
+            if (el.matches('[class*="play"], [class*="audio"], [class*="music"], [class*="sound"], [class*="top"]')) return false;
+            const raw = (el.getAttribute("aria-label") || el.textContent || "").replace(/\s+/g, " ").trim();
+            return raw.length > 0;
+          });
+
+          const isHiddenLink = (el) => {
+            const href = (el.getAttribute("href") || "").trim().toLowerCase();
+            const label = (el.getAttribute("aria-label") || el.textContent || "").trim().toLowerCase();
+            if (href === "./" || href === "." || href === "index.html" || href === "./index.html") return true;
+            if (href.endsWith("/allonesandrian/") || href.endsWith("/allonesandrian/index.html")) return true;
+            if (/(landing page|home page|resume|cv|document|file)/i.test(label)) return true;
+            return false;
+          };
+
+          const isLinkRow = (el) => {
+            const label = (el.getAttribute("aria-label") || el.textContent || "").trim().toLowerCase();
+            const href = (el.getAttribute("href") || "").trim().toLowerCase();
+            if (/(save to contacts|qr|share|leave your info)/i.test(label) && !href) return false;
+            return (
+              el.tagName === "A" ||
+              /(call|text|phone|sms|email|mail|viber|telegram|website|web|facebook|fb|instagram|ig|linkedin|discord|andymatter|tiktok)/i.test(label)
+            );
+          };
+
+          const ctaList = [];
+          const linkList = [];
+
+          allControls.forEach((el) => {
+            const label = (el.getAttribute("aria-label") || el.textContent || "").replace(/\s+/g, " ").trim();
+            if (label && !el.getAttribute("aria-label")) el.setAttribute("aria-label", label);
+            el.removeAttribute("title");
+
+            if (isHiddenLink(el)) {
+              el.classList.add("card-circle-hidden");
+              el.style.setProperty("display", "none", "important");
+              return;
+            }
+
+            el.classList.add("card-circle-item");
+
+            const svg = el.querySelector("svg");
+            const img = el.querySelector("img");
+            const icon = el.querySelector("i");
+
+            if (svg) {
+              el.innerHTML = "";
+              el.appendChild(svg);
+            } else if (img) {
+              const wrap = document.createElement("span");
+              wrap.className = "card-circle-glyph";
+              wrap.setAttribute("aria-hidden", "true");
+              wrap.appendChild(img);
+              el.innerHTML = "";
+              el.appendChild(wrap);
+            } else if (icon) {
+              el.innerHTML = "";
+              el.appendChild(icon);
+            } else {
+              const match = label.match(/^([\p{Extended_Pictographic}\u2600-\u27BF]+)/u);
+              const glyph = match ? match[1] : (label ? label.charAt(0).toUpperCase() : "•");
+              el.innerHTML = '<span class="card-circle-glyph" aria-hidden="true">' + glyph + '</span>';
+            }
+
+            if (isLinkRow(el)) {
+              linkList.push(el);
+            } else {
+              ctaList.push(el);
+            }
+          });
+
+          const placeGroup = (items, cls) => {
+            if (!items.length) return;
+            const anchor = items[0].parentElement;
+            if (!anchor) return;
+            let group = anchor.querySelector("." + cls);
+            if (!group) {
+              group = document.createElement("div");
+              group.className = cls;
+              anchor.insertBefore(group, items[0]);
+            }
+            items.forEach((btn) => group.appendChild(btn));
+          };
+
+          placeGroup(ctaList, "card-cta-circles");
+          placeGroup(linkList, "card-links-circles");
+        } catch (err) {
+          console.error("❌ Card circle layout error:", err);
+        }
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", applyCardCircles);
+      } else {
+        applyCardCircles();
+      }
+      setTimeout(applyCardCircles, 180);
+    })();
   </script>
 </body>
 </html>
