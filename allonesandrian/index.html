@@ -942,6 +942,49 @@
       object-fit: cover;
     }
   
+  
+    /* ===== Grid & Badge Cleanup ===== */
+    .badge,
+    .pill,
+    .info-pill,
+    .tag-pill,
+    [class*="badge"],
+    [class*="pill"] {
+      width: fit-content !important;
+      max-width: calc(100% - 24px) !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+      box-sizing: border-box !important;
+    }
+    .toast-pill {
+      width: max-content !important;
+      max-width: calc(100vw - 32px) !important;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+    }
+    .cta-grid-group {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 16px !important;
+      margin: 14px auto 12px !important;
+      width: 100% !important;
+      max-width: 240px !important;
+    }
+    .links-grid-3x2 {
+      display: grid !important;
+      grid-template-columns: repeat(3, 54px) !important;
+      justify-content: center !important;
+      align-items: center !important;
+      gap: 16px 26px !important;
+      margin: 14px auto 8px !important;
+      width: 100% !important;
+    }
+    .inplace-circle-btn {
+      margin: 0 !important;
+    }
+  
   </style>
 </head>
 <body>
@@ -1728,6 +1771,52 @@
       } else {
         applyInPlaceCircles();
       }
+    })();
+  </script>
+<script id="grid-badge-cleanup-js">
+    (function () {
+      function organizeCircleGroups() {
+        try {
+          const circles = Array.from(document.querySelectorAll(".inplace-circle-btn")).filter((el) => {
+            return !el.closest(".modal-backdrop, .modal-box, .toast-pill, .intro-overlay, header");
+          });
+          if (!circles.length) return;
+
+          const isLinkCircle = (el) => {
+            if (el.tagName === "A" && el.hasAttribute("href")) return true;
+            const lbl = (el.getAttribute("aria-label") || "").toLowerCase();
+            return /(call|text|phone|email|mail|facebook|instagram|linkedin|discord|andymatter|tiktok|youtube|github|telegram|whatsapp)/i.test(lbl);
+          };
+
+          const ctaItems = circles.filter((el) => !isLinkCircle(el));
+          const linkItems = circles.filter((el) => isLinkCircle(el));
+
+          const applyGroup = (items, groupClass) => {
+            if (!items.length) return;
+            const anchor = items[0].parentElement;
+            if (!anchor) return;
+            let group = anchor.querySelector("." + groupClass);
+            if (!group) {
+              group = document.createElement("div");
+              group.className = groupClass;
+              anchor.insertBefore(group, items[0]);
+            }
+            items.forEach((btn) => group.appendChild(btn));
+          };
+
+          applyGroup(ctaItems, "cta-grid-group");
+          applyGroup(linkItems, "links-grid-3x2");
+        } catch (err) {
+          console.error("❌ Grid cleanup error:", err);
+        }
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", organizeCircleGroups);
+      } else {
+        organizeCircleGroups();
+      }
+      setTimeout(organizeCircleGroups, 120);
     })();
   </script>
 </body>
