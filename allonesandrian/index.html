@@ -887,8 +887,9 @@
     
   
   
-    /* ===== Direct Circular Icon Buttons ===== */
-    .card-circle-row {
+    
+    /* ===== Forced Circular Icon Buttons ===== */
+    .forced-circle-row {
       display: flex !important;
       flex-wrap: wrap !important;
       align-items: center !important;
@@ -898,9 +899,7 @@
       width: 100% !important;
       max-width: 100% !important;
     }
-    .card-circle-btn,
-    .card-circle-row > a,
-    .card-circle-row > button {
+    .forced-circle-btn {
       width: 54px !important;
       height: 54px !important;
       min-width: 54px !important;
@@ -920,11 +919,11 @@
       text-decoration: none !important;
       overflow: hidden !important;
     }
-    .card-circle-btn > *,
-    .card-circle-btn svg,
-    .card-circle-btn img,
-    .card-circle-btn i,
-    .card-circle-btn .only-logo {
+    .forced-circle-btn > *,
+    .forced-circle-btn svg,
+    .forced-circle-btn img,
+    .forced-circle-btn i,
+    .forced-circle-btn .forced-glyph {
       width: 22px !important;
       height: 22px !important;
       font-size: 1.2rem !important;
@@ -936,7 +935,7 @@
       align-items: center !important;
       justify-content: center !important;
     }
-    .card-circle-btn .only-logo img {
+    .forced-circle-btn .forced-glyph img {
       width: 22px !important;
       height: 22px !important;
       border-radius: 50%;
@@ -1661,5 +1660,68 @@
     </span>
     <span id="toastPillText"></span>
   </div>
+<script id="forced-circle-buttons-js">
+    (function () {
+      function runForcedCircles() {
+        try {
+          const root = document.querySelector(".card, #mainCard, main") || document.body;
+          const items = Array.from(root.querySelectorAll("a, button")).filter((el) => {
+            if (el.closest(".modal-backdrop, .modal-box, .toast-pill, .intro-overlay")) return false;
+            const text = (el.getAttribute("aria-label") || el.textContent || "").replace(/\s+/g, " ").trim();
+            return text.length > 0;
+          });
+          if (!items.length) return;
+
+          const row = document.createElement("div");
+          row.className = "forced-circle-row";
+          if (items[0].parentElement) {
+            items[0].parentElement.insertBefore(row, items[0]);
+          }
+
+          items.forEach((btn) => {
+            const label = (btn.getAttribute("aria-label") || btn.textContent || "").replace(/\s+/g, " ").trim();
+            if (label && !btn.getAttribute("aria-label")) btn.setAttribute("aria-label", label);
+            btn.removeAttribute("title");
+            btn.classList.add("forced-circle-btn");
+
+            const svg = btn.querySelector("svg");
+            const img = btn.querySelector("img");
+            const icon = btn.querySelector("i");
+
+            if (svg) {
+              btn.innerHTML = "";
+              btn.appendChild(svg);
+            } else if (img) {
+              const span = document.createElement("span");
+              span.className = "forced-glyph";
+              span.setAttribute("aria-hidden", "true");
+              span.appendChild(img);
+              btn.innerHTML = "";
+              btn.appendChild(span);
+            } else if (icon) {
+              btn.innerHTML = "";
+              btn.appendChild(icon);
+            } else {
+              const match = label.match(/^([\p{Extended_Pictographic}\u2600-\u27BF]+)/u);
+              const glyph = match ? match[1] : (label ? label.charAt(0).toUpperCase() : "•");
+              btn.innerHTML = '<span class="forced-glyph" aria-hidden="true">' + glyph + '</span>';
+            }
+
+            row.appendChild(btn);
+          });
+
+          console.log("✅ Forced circular buttons active on " + items.length + " buttons.");
+        } catch (err) {
+          console.error("❌ Forced circle error:", err);
+        }
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", runForcedCircles);
+      } else {
+        runForcedCircles();
+      }
+    })();
+  </script>
 </body>
 </html>
