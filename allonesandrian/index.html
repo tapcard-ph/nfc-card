@@ -943,7 +943,8 @@
     }
   
   
-    /* ===== Grid & Badge Cleanup ===== */
+    
+    /* ===== Centered Balanced Circle Groups ===== */
     .badge,
     .pill,
     .info-pill,
@@ -951,7 +952,7 @@
     [class*="badge"],
     [class*="pill"] {
       width: fit-content !important;
-      max-width: calc(100% - 24px) !important;
+      max-width: calc(100% - 32px) !important;
       margin-left: auto !important;
       margin-right: auto !important;
       box-sizing: border-box !important;
@@ -967,19 +968,20 @@
       flex-wrap: wrap !important;
       align-items: center !important;
       justify-content: center !important;
-      gap: 16px !important;
+      gap: 14px !important;
       margin: 14px auto 12px !important;
       width: 100% !important;
-      max-width: 240px !important;
+      max-width: 300px !important;
     }
-    .links-grid-3x2 {
-      display: grid !important;
-      grid-template-columns: repeat(3, 54px) !important;
-      justify-content: center !important;
+    .links-grid-balanced {
+      display: flex !important;
+      flex-wrap: wrap !important;
       align-items: center !important;
-      gap: 16px 26px !important;
+      justify-content: center !important;
+      gap: 14px 22px !important;
       margin: 14px auto 8px !important;
       width: 100% !important;
+      max-width: 245px !important;
     }
     .inplace-circle-btn {
       margin: 0 !important;
@@ -1773,50 +1775,72 @@
       }
     })();
   </script>
-<script id="grid-badge-cleanup-js">
+
+<script id="centered-circle-groups-js">
     (function () {
-      function organizeCircleGroups() {
+      function balanceCircleGroups() {
         try {
           const circles = Array.from(document.querySelectorAll(".inplace-circle-btn")).filter((el) => {
             return !el.closest(".modal-backdrop, .modal-box, .toast-pill, .intro-overlay, header");
           });
           if (!circles.length) return;
 
-          const isLinkCircle = (el) => {
-            if (el.tagName === "A" && el.hasAttribute("href")) return true;
-            const lbl = (el.getAttribute("aria-label") || "").toLowerCase();
-            return /(call|text|phone|email|mail|facebook|instagram|linkedin|discord|andymatter|tiktok|youtube|github|telegram|whatsapp)/i.test(lbl);
-          };
-
-          const ctaItems = circles.filter((el) => !isLinkCircle(el));
-          const linkItems = circles.filter((el) => isLinkCircle(el));
-
-          const applyGroup = (items, groupClass) => {
-            if (!items.length) return;
-            const anchor = items[0].parentElement;
-            if (!anchor) return;
-            let group = anchor.querySelector("." + groupClass);
-            if (!group) {
-              group = document.createElement("div");
-              group.className = groupClass;
-              anchor.insertBefore(group, items[0]);
+          // Clean any wide outer wrapper directly around "Concentrix Philippines"
+          document.querySelectorAll("*").forEach((el) => {
+            if (el === document.body || el === document.documentElement) return;
+            if (el.closest(".inplace-circle-btn, .modal-backdrop, .toast-pill")) return;
+            const txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+            if (txt === "Concentrix Philippines" && el.children.length === 1) {
+              el.style.border = "none";
+              el.style.background = "transparent";
+              el.style.boxShadow = "none";
+              el.style.padding = "0";
+              el.style.width = "auto";
+              el.style.maxWidth = "100%";
             }
-            items.forEach((btn) => group.appendChild(btn));
+          });
+
+          const isSocialOrContact = (el) => {
+            const lbl = (el.getAttribute("aria-label") || "").toLowerCase();
+            if (/(doc|pdf|resume|cv|info|about|note|qr|share|save|contact|leave your info)/i.test(lbl)) {
+              return false;
+            }
+            if (/(call|text|phone|sms|email|mail|facebook|fb|instagram|ig|linkedin|discord|andymatter|tiktok|youtube|github|telegram|whatsapp)/i.test(lbl)) {
+              return true;
+            }
+            const href = (el.getAttribute("href") || "").toLowerCase();
+            return /^(tel:|mailto:|https?://)/.test(href);
           };
 
-          applyGroup(ctaItems, "cta-grid-group");
-          applyGroup(linkItems, "links-grid-3x2");
+          const topActions = circles.filter((el) => !isSocialOrContact(el));
+          const linkCircles = circles.filter((el) => isSocialOrContact(el));
+
+          const placeInGroup = (items, cls) => {
+            if (!items.length) return;
+            const host = items[0].parentElement;
+            if (!host) return;
+            let box = host.querySelector("." + cls);
+            if (!box) {
+              box = document.createElement("div");
+              box.className = cls;
+              host.insertBefore(box, items[0]);
+            }
+            items.forEach((btn) => box.appendChild(btn));
+          };
+
+          placeInGroup(topActions, "cta-grid-group");
+          placeInGroup(linkCircles, "links-grid-balanced");
         } catch (err) {
-          console.error("❌ Grid cleanup error:", err);
+          console.error("❌ Balance circle groups error:", err);
         }
       }
 
       if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", organizeCircleGroups);
+        document.addEventListener("DOMContentLoaded", balanceCircleGroups);
       } else {
-        organizeCircleGroups();
+        balanceCircleGroups();
       }
-      setTimeout(organizeCircleGroups, 120);
+      setTimeout(balanceCircleGroups, 150);
     })();
   </script>
 </body>
