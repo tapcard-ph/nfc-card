@@ -1661,16 +1661,20 @@
     <span id="toastPillText"></span>
   </div>
 
+
 <script id="inplace-circle-buttons-js">
     (function () {
       function applyInPlaceCircles() {
         try {
           const root = document.querySelector(".card, #mainCard, main") || document.body;
-          const items = Array.from(root.querySelectorAll("a, button")).filter((el) => {
+          const allowedActions = /(save to contacts|qr|share|leave your info|call|text|email|facebook|instagram|linkedin|andymatter|discord)/i;
+
+          const items = Array.from(root.querySelectorAll("a[href], button")).filter((el) => {
             if (el.closest(".modal-backdrop, .modal-box, .toast-pill, .intro-overlay, header")) return false;
             if (el.matches('[class*="play"], [class*="audio"], [class*="music"], [class*="sound"], [class*="top"]')) return false;
             const text = (el.getAttribute("aria-label") || el.textContent || "").replace(/\s+/g, " ").trim();
-            return text.length > 0;
+            if (!text) return false;
+            return el.tagName === "A" || allowedActions.test(text);
           });
 
           const parents = new Set();
@@ -1713,7 +1717,7 @@
             p.style.gap = "8px";
           });
 
-          console.log("✅ In-place circular buttons applied to " + items.length + " buttons.");
+          console.log("✅ Circular buttons updated (" + items.length + " real action/link buttons).");
         } catch (err) {
           console.error("❌ In-place circle error:", err);
         }
