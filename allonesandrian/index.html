@@ -888,18 +888,16 @@
   
   
     
-    /* ===== Forced Circular Icon Buttons ===== */
-    .forced-circle-row {
-      display: flex !important;
-      flex-wrap: wrap !important;
-      align-items: center !important;
-      justify-content: center !important;
-      gap: 14px !important;
-      margin: 14px auto 16px !important;
-      width: 100% !important;
-      max-width: 100% !important;
+    
+    /* ===== In-Place Circular Icon Buttons ===== */
+    .avatar,
+    .profile-avatar,
+    .profile-img,
+    img[alt*="Andrian" i] {
+      position: relative;
+      z-index: 2;
     }
-    .forced-circle-btn {
+    .inplace-circle-btn {
       width: 54px !important;
       height: 54px !important;
       min-width: 54px !important;
@@ -907,23 +905,25 @@
       min-height: 54px !important;
       max-height: 54px !important;
       padding: 0 !important;
-      margin: 0 !important;
+      margin: 6px !important;
       border-radius: 50% !important;
       display: inline-flex !important;
       align-items: center !important;
       justify-content: center !important;
-      flex: 0 0 54px !important;
+      vertical-align: middle !important;
       font-size: 0 !important;
       line-height: 0 !important;
       gap: 0 !important;
       text-decoration: none !important;
       overflow: hidden !important;
+      position: relative;
+      z-index: 1;
     }
-    .forced-circle-btn > *,
-    .forced-circle-btn svg,
-    .forced-circle-btn img,
-    .forced-circle-btn i,
-    .forced-circle-btn .forced-glyph {
+    .inplace-circle-btn > *,
+    .inplace-circle-btn svg,
+    .inplace-circle-btn img,
+    .inplace-circle-btn i,
+    .inplace-circle-btn .inplace-glyph {
       width: 22px !important;
       height: 22px !important;
       font-size: 1.2rem !important;
@@ -935,7 +935,7 @@
       align-items: center !important;
       justify-content: center !important;
     }
-    .forced-circle-btn .forced-glyph img {
+    .inplace-circle-btn .inplace-glyph img {
       width: 22px !important;
       height: 22px !important;
       border-radius: 50%;
@@ -1660,29 +1660,26 @@
     </span>
     <span id="toastPillText"></span>
   </div>
-<script id="forced-circle-buttons-js">
+
+<script id="inplace-circle-buttons-js">
     (function () {
-      function runForcedCircles() {
+      function applyInPlaceCircles() {
         try {
           const root = document.querySelector(".card, #mainCard, main") || document.body;
           const items = Array.from(root.querySelectorAll("a, button")).filter((el) => {
-            if (el.closest(".modal-backdrop, .modal-box, .toast-pill, .intro-overlay")) return false;
+            if (el.closest(".modal-backdrop, .modal-box, .toast-pill, .intro-overlay, header")) return false;
+            if (el.matches('[class*="play"], [class*="audio"], [class*="music"], [class*="sound"], [class*="top"]')) return false;
             const text = (el.getAttribute("aria-label") || el.textContent || "").replace(/\s+/g, " ").trim();
             return text.length > 0;
           });
-          if (!items.length) return;
 
-          const row = document.createElement("div");
-          row.className = "forced-circle-row";
-          if (items[0].parentElement) {
-            items[0].parentElement.insertBefore(row, items[0]);
-          }
-
+          const parents = new Set();
           items.forEach((btn) => {
+            if (btn.parentElement) parents.add(btn.parentElement);
             const label = (btn.getAttribute("aria-label") || btn.textContent || "").replace(/\s+/g, " ").trim();
             if (label && !btn.getAttribute("aria-label")) btn.setAttribute("aria-label", label);
             btn.removeAttribute("title");
-            btn.classList.add("forced-circle-btn");
+            btn.classList.add("inplace-circle-btn");
 
             const svg = btn.querySelector("svg");
             const img = btn.querySelector("img");
@@ -1693,7 +1690,7 @@
               btn.appendChild(svg);
             } else if (img) {
               const span = document.createElement("span");
-              span.className = "forced-glyph";
+              span.className = "inplace-glyph";
               span.setAttribute("aria-hidden", "true");
               span.appendChild(img);
               btn.innerHTML = "";
@@ -1704,22 +1701,28 @@
             } else {
               const match = label.match(/^([\p{Extended_Pictographic}\u2600-\u27BF]+)/u);
               const glyph = match ? match[1] : (label ? label.charAt(0).toUpperCase() : "•");
-              btn.innerHTML = '<span class="forced-glyph" aria-hidden="true">' + glyph + '</span>';
+              btn.innerHTML = '<span class="inplace-glyph" aria-hidden="true">' + glyph + '</span>';
             }
-
-            row.appendChild(btn);
           });
 
-          console.log("✅ Forced circular buttons active on " + items.length + " buttons.");
+          parents.forEach((p) => {
+            p.style.display = "flex";
+            p.style.flexWrap = "wrap";
+            p.style.alignItems = "center";
+            p.style.justifyContent = "center";
+            p.style.gap = "8px";
+          });
+
+          console.log("✅ In-place circular buttons applied to " + items.length + " buttons.");
         } catch (err) {
-          console.error("❌ Forced circle error:", err);
+          console.error("❌ In-place circle error:", err);
         }
       }
 
       if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", runForcedCircles);
+        document.addEventListener("DOMContentLoaded", applyInPlaceCircles);
       } else {
-        runForcedCircles();
+        applyInPlaceCircles();
       }
     })();
   </script>
