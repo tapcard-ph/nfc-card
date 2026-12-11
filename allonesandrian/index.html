@@ -884,8 +884,11 @@
     }
   
   
-    /* ===== All Circular Icon Buttons ===== */
-    .all-circle-group {
+    
+  
+  
+    /* ===== Direct Circular Icon Buttons ===== */
+    .card-circle-row {
       display: flex !important;
       flex-wrap: wrap !important;
       align-items: center !important;
@@ -893,8 +896,11 @@
       gap: 14px !important;
       margin: 14px auto 16px !important;
       width: 100% !important;
+      max-width: 100% !important;
     }
-    .all-circle-btn {
+    .card-circle-btn,
+    .card-circle-row > a,
+    .card-circle-row > button {
       width: 54px !important;
       height: 54px !important;
       min-width: 54px !important;
@@ -907,28 +913,34 @@
       display: inline-flex !important;
       align-items: center !important;
       justify-content: center !important;
+      flex: 0 0 54px !important;
       font-size: 0 !important;
       line-height: 0 !important;
       gap: 0 !important;
-      flex: 0 0 54px !important;
+      text-decoration: none !important;
+      overflow: hidden !important;
     }
-    .all-circle-btn svg,
-    .all-circle-btn i,
-    .all-circle-btn .circle-glyph {
+    .card-circle-btn > *,
+    .card-circle-btn svg,
+    .card-circle-btn img,
+    .card-circle-btn i,
+    .card-circle-btn .only-logo {
       width: 22px !important;
       height: 22px !important;
       font-size: 1.2rem !important;
       line-height: 1 !important;
       margin: 0 !important;
+      padding: 0 !important;
+      flex: 0 0 auto !important;
       display: inline-flex !important;
       align-items: center !important;
       justify-content: center !important;
     }
-    .all-circle-btn .chevron,
-    .all-circle-btn .arrow,
-    .all-circle-btn [class*="chevron"],
-    .all-circle-btn [class*="arrow"] {
-      display: none !important;
+    .card-circle-btn .only-logo img {
+      width: 22px !important;
+      height: 22px !important;
+      border-radius: 50%;
+      object-fit: cover;
     }
   
   </style>
