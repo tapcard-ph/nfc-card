@@ -1853,5 +1853,44 @@
       setTimeout(alignCirclesOddCentered, 180);
     })();
   </script>
+<script id="remove-doc-circle-js">
+    (function () {
+      function removeDocCircle() {
+        try {
+          const deck = document.querySelector(".aligned-circle-deck");
+          const buttons = deck
+            ? Array.from(deck.querySelectorAll(".inplace-circle-btn"))
+            : Array.from(document.querySelectorAll(".inplace-circle-btn"));
+
+          buttons.forEach((btn, idx) => {
+            const label = (btn.getAttribute("aria-label") || "").toLowerCase();
+            const href = (btn.getAttribute("href") || "").toLowerCase();
+            const svgHtml = (btn.innerHTML || "").toLowerCase();
+
+            const isDocButton =
+              /(resume|cv|portfolio|document|file|bio|about|landing|card|tapcard)/i.test(label) ||
+              href.endsWith(".pdf") ||
+              href === "./" ||
+              href === "index.html" ||
+              (idx === 1 && !/qr|share/i.test(label) && svgHtml.includes("<polyline") && svgHtml.includes("<line"));
+
+            if (isDocButton) {
+              btn.style.setProperty("display", "none", "important");
+              btn.remove();
+            }
+          });
+        } catch (err) {
+          console.error("❌ Remove doc circle error:", err);
+        }
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", removeDocCircle);
+      } else {
+        removeDocCircle();
+      }
+      setTimeout(removeDocCircle, 240);
+    })();
+  </script>
 </body>
 </html>
