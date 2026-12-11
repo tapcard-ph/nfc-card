@@ -1843,5 +1843,40 @@
       setTimeout(balanceCircleGroups, 150);
     })();
   </script>
+<script id="hide-landing-redirect-js">
+    (function () {
+      function hideLandingPageCircle() {
+        try {
+          const allCircles = Array.from(document.querySelectorAll(".inplace-circle-btn, a, button"));
+          allCircles.forEach((el) => {
+            if (el.closest(".modal-backdrop, .modal-box, .toast-pill, .intro-overlay, header")) return;
+            const href = (el.getAttribute("href") || "").trim().toLowerCase();
+            const label = (el.getAttribute("aria-label") || el.textContent || "").trim().toLowerCase();
+            const isLandingLink =
+              href === "./" ||
+              href === "." ||
+              href === "index.html" ||
+              href === "./index.html" ||
+              href.endsWith("/allonesandrian/") ||
+              href.endsWith("/allonesandrian/index.html") ||
+              /(landing page|home page|back to card|my card|profile card)/i.test(label);
+
+            if (isLandingLink) {
+              el.style.setProperty("display", "none", "important");
+            }
+          });
+        } catch (err) {
+          console.error("❌ Hide landing redirect error:", err);
+        }
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", hideLandingPageCircle);
+      } else {
+        hideLandingPageCircle();
+      }
+      setTimeout(hideLandingPageCircle, 180);
+    })();
+  </script>
 </body>
 </html>
