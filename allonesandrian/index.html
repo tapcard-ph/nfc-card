@@ -42,7 +42,7 @@
     }
     h1 { font-size: 1.45rem; margin-bottom: 4px; }
     .role { font-size: 0.92rem; color: #38bdf8; font-weight: 600; margin-bottom: 4px; }
-    .meta { font-size: 0.82rem; color: #94a3b8; margin-bottom: 10px; }
+    .meta { font-size: 0.82rem; color: #cbd5e1; margin-bottom: 10px; }
     .bio { font-size: 0.88rem; line-height: 1.5; margin: 12px 0 16px; }
     .skills-row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 16px; }
     .skill-pill {
@@ -52,7 +52,7 @@
       border: 1px solid rgba(255, 255, 255, 0.14);
       background: rgba(255,255,255,0.06);
     }
-    .cta-row { display: flex; gap: 10px; margin-bottom: 14px; }
+    .cta-row { display: flex; gap: 10px; margin-bottom: 18px; }
     .btn-save, .btn-cv {
       flex: 1;
       padding: 12px;
@@ -62,28 +62,53 @@
       cursor: pointer;
       text-decoration: none;
       border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
     .btn-save { background: #38bdf8; color: #090d16; }
     .btn-cv { background: rgba(255,255,255,0.1); color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.14); }
-    .links { display: flex; flex-direction: column; gap: 10px; }
+    .links {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      justify-items: center;
+      margin-top: 6px;
+    }
     .link-btn {
-      display: block;
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 66px;
+      height: 66px;
+      padding: 6px;
+      border-radius: 50%;
       background: #1d4ed8;
       color: #f8fafc;
       text-decoration: none;
       font-weight: 600;
-      font-size: 0.92rem;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.68rem;
+      line-height: 1.15;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      transition: transform 0.15s ease, filter 0.15s ease;
     }
-    .projects-wrap { margin-top: 16px; text-align: left; display: flex; flex-direction: column; gap: 8px; }
+    .link-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.1);
+    }
+    .link-icon {
+      font-size: 1rem;
+      line-height: 1;
+      margin-bottom: 3px;
+    }
+    .projects-wrap { margin-top: 18px; text-align: left; display: flex; flex-direction: column; gap: 8px; }
     .proj-item { padding: 10px 12px; border-radius: 12px; background: rgba(0,0,0,0.22); border: 1px solid rgba(255, 255, 255, 0.14); }
     .proj-title { font-size: 0.86rem; font-weight: 700; }
     .proj-title a { color: #38bdf8; text-decoration: none; }
-    .proj-desc { font-size: 0.78rem; color: #94a3b8; margin-top: 3px; }
-    .toast-pill { margin-top: 10px; font-size: 0.8rem; color: #38bdf8; min-height: 18px; }
+    .proj-desc { font-size: 0.78rem; color: #cbd5e1; margin-top: 3px; }
+    .toast-pill { margin-top: 12px; font-size: 0.8rem; color: #38bdf8; min-height: 18px; }
   </style>
 </head>
 <body>
@@ -91,141 +116,70 @@
     <div class="avatar"><img src="profile.jpg?v=1797053749291" alt="Andrian P. Allones" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" /></div>
     <h1>Andrian P. Allones</h1>
     <div class="role">Customer Service Representative • Concentrix Philippines</div>
-    
-    <div class="meta">🎓 BSBA Marketing Management - PUPOUS</div>
-    
+    <div class="meta">🎓 BSBA Marketing Management — PUP Open University System</div>
     <p class="bio">Customer care by shift, marketing brain by major—worth a spot in your circle.</p>
-    
+
     <div class="cta-row">
       <button type="button" class="btn-save" id="saveVcfBtn">Save to Contacts</button>
-      <a class="btn-cv" href="fasdfdsfds" target="_blank" rel="noopener noreferrer">View CV</a>
     </div>
+
     <div class="links">
-      <a class="link-btn" href="tel:+639761236057">Call / Text Me</a>
-        <a class="link-btn" href="mailto:andrianallones.official@gmail.com" target="_blank" rel="noopener noreferrer">Send an Email</a>
-        <a class="link-btn" href="viber://chat?number=%2B639761236057" target="_blank" rel="noopener noreferrer">Viber</a>
-        <a class="link-btn" href="https://t.me/andy" target="_blank" rel="noopener noreferrer">Telegram</a>
-        <a class="link-btn" href="https://www.facebook.com/andrian.allones" target="_blank" rel="noopener noreferrer">Website</a>
-        <a class="link-btn" href="https://www.facebook.com/andrian.allones" target="_blank" rel="noopener noreferrer">Facebook</a>
-        <a class="link-btn" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Instagram</a>
-        <a class="link-btn" href="https://www.linkedin.com/in/andrian-allones/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-        <a class="link-btn" href="https://discord.com/users/1335681000923070476" target="_blank" rel="noopener noreferrer">AndyMatter</a>
-        <a class="link-btn" href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer">TikTok</a>
+      <a class="link-btn" href="tel:+639761236057" aria-label="Call or Text Me">
+        <span class="link-icon">📞</span><span>Call/SMS</span>
+      </a>
+      <a class="link-btn" href="mailto:andrianallones.official@gmail.com" aria-label="Send an Email">
+        <span class="link-icon">✉️</span><span>Email</span>
+      </a>
+      <a class="link-btn" href="viber://chat?number=%2B639761236057" target="_blank" rel="noopener noreferrer" aria-label="Viber">
+        <span class="link-icon">💬</span><span>Viber</span>
+      </a>
+      <a class="link-btn" href="https://t.me/andy" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
+        <span class="link-icon">✈️</span><span>Telegram</span>
+      </a>
+      <a class="link-btn" href="https://www.facebook.com/andrian.allones" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+        <span class="link-icon">f</span><span>Facebook</span>
+      </a>
+      <a class="link-btn" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+        <span class="link-icon">📷</span><span>Instagram</span>
+      </a>
+      <a class="link-btn" href="https://www.linkedin.com/in/andrian-allones/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+        <span class="link-icon">in</span><span>LinkedIn</span>
+      </a>
+      <a class="link-btn" href="https://discord.com/users/1335681000923070476" target="_blank" rel="noopener noreferrer" aria-label="Discord AndyMatter">
+        <span class="link-icon">🎮</span><span>AndyMatter</span>
+      </a>
+      <a class="link-btn" href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
+        <span class="link-icon">🎵</span><span>TikTok</span>
+      </a>
     </div>
+
     <div class="projects-wrap">
-            <div class="proj-item">
-              <div class="proj-title"><a href="mmm.com" target="_blank" rel="noopener noreferrer">TIktok UGC</a></div>
-              <div class="proj-desc">adfsdafearads</div>
-            </div>
-            <div class="proj-item">
-              <div class="proj-title"><a href="asdfasdfa" target="_blank" rel="noopener noreferrer">tapnfc</a></div>
-              <div class="proj-desc">asdfsdfasdfsdf</div>
-            </div></div>
-    
+      <div class="proj-item">
+        <div class="proj-title">TikTok UGC Brand Trust Study</div>
+        <div class="proj-desc">Marketing research exploring consumer trust and checkout behavior on TikTok.</div>
+      </div>
+      <div class="proj-item">
+        <div class="proj-title">TapCard NFC Digital Card System</div>
+        <div class="proj-desc">Interactive NFC digital business card and portal workflow on GitHub Pages.</div>
+      </div>
+    </div>
+
     <div class="toast-pill" id="toastMsg"></div>
   </main>
 
-  <script id="card-data" type="application/json">{"accentColor":"#38bdf8","buttonColor":"#1d4ed8","bgColor":"#064e3b","hasBgImage":false,"hasUploadedMusic":false,"musicTitle":"Playing Music","musicUrl":"","firstName":"Andrian","lastName":"Allones","fullName":"Andrian P. Allones","initials":"AP","role":"Customer Service Representative","organization":"Concentrix Philippines","location":"","availability":"","education":"BSBA Marketing Management - PUPOUS","skills":"","bio":"Customer care by shift, marketing brain by major—worth a spot in your circle.","cvUrl":"fasdfdsfds","projects":[{"title":"TIktok UGC","url":"mmm.com","desc":"adfsdafearads"},{"title":"tapnfc","url":"asdfasdfa","desc":"asdfsdfasdfsdf"}],"phone":"+639761236057","email":"andrianallones.official@gmail.com","viber":"+639761236057","telegram":"@andy","websiteLabel":"Website","website":"https://www.facebook.com/andrian.allones","facebook":"https://www.facebook.com/andrian.allones","instagram":"https://www.instagram.com/","linkedin":"https://www.linkedin.com/in/andrian-allones/","discordLabel":"AndyMatter","discordUrl":"https://discord.com/users/1335681000923070476","tiktok":"https://www.tiktok.com/","hasPhoto":true}</script>
+  <script id="card-data" type="application/json">{"accentColor":"#38bdf8","buttonColor":"#1d4ed8","bgColor":"#064e3b","hasBgImage":false,"hasUploadedMusic":false,"musicTitle":"Playing Music","musicUrl":"","firstName":"Andrian","lastName":"Allones","fullName":"Andrian P. Allones","initials":"AP","role":"Customer Service Representative","organization":"Concentrix Philippines","location":"","availability":"","education":"BSBA Marketing Management - PUP Open University System","skills":"","bio":"Customer care by shift, marketing brain by major—worth a spot in your circle.","cvUrl":"","projects":[{"title":"TikTok UGC Brand Trust Study","url":"","desc":"Marketing research exploring consumer trust and checkout behavior on TikTok."},{"title":"TapCard NFC Digital Card System","url":"","desc":"Interactive NFC digital business card and portal workflow on GitHub Pages."}],"phone":"+639761236057","email":"andrianallones.official@gmail.com","viber":"+639761236057","telegram":"@andy","websiteLabel":"Website","website":"","facebook":"https://www.facebook.com/andrian.allones","instagram":"https://www.instagram.com/","linkedin":"https://www.linkedin.com/in/andrian-allones/","discordLabel":"AndyMatter","discordUrl":"https://discord.com/users/1335681000923070476","tiktok":"https://www.tiktok.com/","hasPhoto":true}</script>
   <script>
     const PROFILE = {
-  "slug": "allonesandrian",
-  "leadNotifyKey": "970751d8-e8d6-4c73-ba1d-310383c43ae6",
-  "leadsScriptUrl": "https://script.google.com/macros/s/AKfycbw1UB2GuWR7wBRZBwnXmJJUY8tcj-q2dAB-yNBMv4t4GPPLaWd62SOxlkhTlCyPGsAm/exec",
-  "firstName": "Andrian",
-  "lastName": "Allones",
-  "fullName": "Andrian P. Allones",
-  "avatarUrl": "profile.jpg?v=1797053749291",
-  "bgUrl": "",
-  "bgColor": "#064e3b",
-  "cardTextColor": "#f8fafc",
-  "cardMutedColor": "#94a3b8",
-  "cardBorderColor": "rgba(255, 255, 255, 0.14)",
-  "buttonColor": "#1d4ed8",
-  "buttonTextColor": "#f8fafc",
-  "musicSrc": "",
-  "musicTitle": "Playing Music",
-  "initials": "AP",
-  "role": "Customer Service Representative",
-  "organization": "Concentrix Philippines",
-  "location": "",
-  "availability": "",
-  "education": "BSBA Marketing Management - PUPOUS",
-  "skillList": [],
-  "bio": "Customer care by shift, marketing brain by major—worth a spot in your circle.",
-  "cvUrl": "fasdfdsfds",
-  "projects": [
-    {
-      "title": "TIktok UGC",
-      "url": "mmm.com",
-      "desc": "adfsdafearads"
-    },
-    {
-      "title": "tapnfc",
-      "url": "asdfasdfa",
-      "desc": "asdfsdfasdfsdf"
-    }
-  ],
-  "phone": "+639761236057",
-  "email": "andrianallones.official@gmail.com",
-  "links": [
-    {
-      "label": "Call / Text Me",
-      "action": "phone-menu",
-      "platform": "phone"
-    },
-    {
-      "label": "Send an Email",
-      "url": "mailto:andrianallones.official@gmail.com",
-      "platform": "email"
-    },
-    {
-      "label": "Viber",
-      "url": "viber://chat?number=%2B639761236057",
-      "platform": "viber"
-    },
-    {
-      "label": "Telegram",
-      "url": "https://t.me/andy",
-      "platform": "telegram"
-    },
-    {
-      "label": "Website",
-      "url": "https://www.facebook.com/andrian.allones",
-      "platform": "website"
-    },
-    {
-      "label": "Facebook",
-      "url": "https://www.facebook.com/andrian.allones",
-      "platform": "facebook"
-    },
-    {
-      "label": "Instagram",
-      "url": "https://www.instagram.com/",
-      "platform": "instagram"
-    },
-    {
-      "label": "LinkedIn",
-      "url": "https://www.linkedin.com/in/andrian-allones/",
-      "platform": "linkedin"
-    },
-    {
-      "label": "AndyMatter",
-      "url": "https://discord.com/users/1335681000923070476",
-      "platform": "discord"
-    },
-    {
-      "label": "TikTok",
-      "url": "https://www.tiktok.com/",
-      "platform": "tiktok"
-    }
-  ]
-};
-    const audioEl = document.getElementById("cardAudio");
-    if (audioEl) {
-      audioEl.play().catch(() => {
-        document.addEventListener("pointerdown", () => audioEl.play().catch(() => {}), { once: true });
-      });
-    }
+      slug: "allonesandrian",
+      firstName: "Andrian",
+      lastName: "Allones",
+      fullName: "Andrian P. Allones",
+      organization: "Concentrix Philippines",
+      role: "Customer Service Representative",
+      phone: "+639761236057",
+      email: "andrianallones.official@gmail.com"
+    };
+
     document.getElementById("saveVcfBtn").addEventListener("click", () => {
       const lines = [
         "BEGIN:VCARD",
