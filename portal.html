@@ -994,18 +994,30 @@
         if (window.location.hash) {
           history.replaceState(null, "", `${window.location.pathname}?id=${encodeURIComponent(slug)}`);
         }
-        document.getElementById("loginCardBadge").textContent = `Card ID: ${slug}`;
+        const loginBadge = document.getElementById("loginCardBadge");
+        if (loginBadge) {
+          loginBadge.textContent = `Card ID: ${slug}`;
+          loginBadge.style.display = "";
+        }
         showScreen("loginScreen");
         return;
       }
 
       if (slug && state.invitePayload) {
-        document.getElementById("regCardBadge").textContent = `Card ID: ${slug}`;
+        const regBadge = document.getElementById("regCardBadge");
+        if (regBadge) {
+          regBadge.textContent = `Card ID: ${slug}`;
+          regBadge.style.display = "";
+        }
         showScreen("registerScreen");
         return;
       }
 
-      document.getElementById("loginCardBadge").textContent = `Card ID: ${slug}`;
+      const loginBadge = document.getElementById("loginCardBadge");
+      if (loginBadge) {
+        loginBadge.textContent = `Card ID: ${slug}`;
+        loginBadge.style.display = "";
+      }
       const wrap = document.getElementById("cardIdFieldWrap");
       if (wrap) wrap.style.display = "block";
       showScreen("loginScreen");
