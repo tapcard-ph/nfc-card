@@ -2778,5 +2778,58 @@
         startWatcher();
       }
     })();
-  </script></body>
+  </script><script id="portal-loader-watchdog">
+    (function () {
+      const SCREEN_IDS = ["loadingScreen", "registerScreen", "loginScreen", "editorScreen"];
+
+      function forceShowPortalScreen(targetId) {
+        SCREEN_IDS.forEach((id) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const isTarget = id === targetId;
+          el.classList.toggle("active", isTarget);
+          el.hidden = !isTarget;
+          el.style.display = isTarget ? (id === "editorScreen" ? "block" : "flex") : "none";
+        });
+        document.body.classList.toggle("editor-mode", targetId === "editorScreen");
+      }
+
+      const origShowScreen = typeof window.showScreen === "function" ? window.showScreen : null;
+      if (origShowScreen) {
+        window.showScreen = function (screenId) {
+          origShowScreen.call(this, screenId);
+          forceShowPortalScreen(screenId);
+        };
+      }
+
+      function recoverIfStuck() {
+        const loading = document.getElementById("loadingScreen");
+        const isLoadingVisible =
+          loading && loading.classList.contains("active") && getComputedStyle(loading).display !== "none";
+        if (!isLoadingVisible) return;
+
+        const hasActiveOther = ["editorScreen", "loginScreen", "registerScreen"].some((id) => {
+          const el = document.getElementById(id);
+          return el && el.classList.contains("active") && getComputedStyle(el).display !== "none";
+        });
+
+        if (!hasActiveOther) {
+          const hasSession =
+            typeof state !== "undefined" && Boolean(state.token || state.loginUsername);
+          forceShowPortalScreen(hasSession ? "editorScreen" : "loginScreen");
+        }
+      }
+
+      window.addEventListener("error", (ev) => {
+        console.error("Portal error caught:", ev.message || ev.error);
+        recoverIfStuck();
+      });
+      window.addEventListener("unhandledrejection", (ev) => {
+        console.error("Portal promise rejection caught:", ev.reason);
+        recoverIfStuck();
+      });
+      setTimeout(recoverIfStuck, 3500);
+    })();
+  </script>
+</body>
 </html>
