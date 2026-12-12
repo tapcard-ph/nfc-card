@@ -88,7 +88,7 @@
 </head>
 <body>
   <main class="card">
-    <div class="avatar"><img src="profile.jpg?v=1797084433994" alt="Andrian P. Allones" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" /></div>
+    <div class="avatar"><img src="profile.jpg?v=1797085157982" alt="Andrian P. Allones" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" /></div>
     <h1>Andrian P. Allones</h1>
     <div class="role">Customer Service Representative • Concentrix Philippines</div>
     
@@ -98,7 +98,7 @@
     
     <div class="cta-row">
       <button type="button" class="btn-save" id="saveVcfBtn">Save to Contacts</button>
-      <button type="button" class="btn-cv" id="openCvModalBtn">View CV</button>
+      
     </div>
     <div class="links">
       <a class="link-btn" href="tel:+639761236057">Call / Text Me</a>
@@ -124,18 +124,7 @@
     <div class="toast-pill" id="toastMsg"></div>
   </main>
 
-  
-  
-  <div id="cvPreviewModal" style="display:none;position:fixed;inset:0;background:rgba(4,7,15,0.82);backdrop-filter:blur(6px);z-index:80;align-items:center;justify-content:center;padding:16px;">
-    <div style="width:100%;max-width:540px;max-height:88vh;background:#0f172a;color:#f8fafc;border:1px solid rgba(255,255,255,0.18);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,0.75);">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-        <strong style="font-size:0.95rem;">Resume.pdf</strong>
-        <button type="button" id="closeCvModalBtn" style="background:none;border:none;color:#94a3b8;font-size:1.4rem;cursor:pointer;line-height:1;">&times;</button>
-      </div>
-      <iframe src="cv.pdf?v=1797084433994" title="CV Preview" style="width:100%;height:65vh;border:none;border-radius:12px;background:#fff;"></iframe>
-    </div>
-  </div>
-  <script id="card-data" type="application/json">{"accentColor":"#38bdf8","buttonColor":"#1d4ed8","bgColor":"#064e3b","hasBgImage":false,"hasUploadedMusic":false,"hasUploadedCv":true,"cvExt":"pdf","cvFileName":"Resume.pdf","musicTitle":"Playing Music","musicUrl":"","firstName":"Andrian","lastName":"Allones","fullName":"Andrian P. Allones","initials":"AP","role":"Customer Service Representative","organization":"Concentrix Philippines","location":"","availability":"","education":"BSBA Marketing Management - PUP Open University System","skills":"","bio":"Customer care by shift, marketing brain by major—worth a spot in your circle.","cvPreviewUrl":"cv.pdf?v=1797084433994","projects":[{"title":"TikTok UGC Brand Trust Study","url":"","desc":"Marketing research exploring consumer trust and checkout behavior on TikTok."},{"title":"TapCard NFC Digital Card System","url":"","desc":"Interactive NFC digital business card and portal workflow on GitHub Pages."}],"phone":"+639761236057","email":"andrianallones.official@gmail.com","viber":"+639761236057","telegram":"@andy","websiteLabel":"Website","website":"","facebook":"https://www.facebook.com/andrian.allones","instagram":"https://www.instagram.com/","linkedin":"https://www.linkedin.com/in/andrian-allones/","discordLabel":"AndyMatter","discordUrl":"https://discord.com/users/1335681000923070476","tiktok":"https://www.tiktok.com/","hasPhoto":true}</script>
+  <script id="card-data" type="application/json">{"accentColor":"#38bdf8","buttonColor":"#1d4ed8","bgColor":"#064e3b","hasBgImage":false,"hasUploadedMusic":false,"musicTitle":"Playing Music","musicUrl":"","firstName":"Andrian","lastName":"Allones","fullName":"Andrian P. Allones","initials":"AP","role":"Customer Service Representative","organization":"Concentrix Philippines","location":"","availability":"","education":"BSBA Marketing Management - PUP Open University System","skills":"","bio":"Customer care by shift, marketing brain by major—worth a spot in your circle.","cvUrl":"","projects":[{"title":"TikTok UGC Brand Trust Study","url":"","desc":"Marketing research exploring consumer trust and checkout behavior on TikTok."},{"title":"TapCard NFC Digital Card System","url":"","desc":"Interactive NFC digital business card and portal workflow on GitHub Pages."}],"phone":"+639761236057","email":"andrianallones.official@gmail.com","viber":"+639761236057","telegram":"@andy","websiteLabel":"Website","website":"","facebook":"https://www.facebook.com/andrian.allones","instagram":"https://www.instagram.com/","linkedin":"https://www.linkedin.com/in/andrian-allones/","discordLabel":"AndyMatter","discordUrl":"https://discord.com/users/1335681000923070476","tiktok":"https://www.tiktok.com/","hasPhoto":true}</script>
   <script>
     const PROFILE = {
   "slug": "allonesandrian",
@@ -144,7 +133,7 @@
   "firstName": "Andrian",
   "lastName": "Allones",
   "fullName": "Andrian P. Allones",
-  "avatarUrl": "profile.jpg?v=1797084433994",
+  "avatarUrl": "profile.jpg?v=1797085157982",
   "bgUrl": "",
   "bgColor": "#064e3b",
   "cardTextColor": "#f8fafc",
@@ -162,9 +151,7 @@
   "education": "BSBA Marketing Management - PUP Open University System",
   "skillList": [],
   "bio": "Customer care by shift, marketing brain by major—worth a spot in your circle.",
-  "cvPreviewUrl": "cv.pdf?v=1797084433994",
-  "cvFileName": "Resume.pdf",
-  "cvExt": "pdf",
+  "cvUrl": "",
   "projects": [
     {
       "title": "TikTok UGC Brand Trust Study",
@@ -258,23 +245,6 @@
       toast.textContent = "Contact card downloaded — tap to open & save.";
       setTimeout(() => { toast.textContent = ""; }, 3500);
     });
-
-    const openCvModalBtn = document.getElementById("openCvModalBtn");
-    const cvPreviewModal = document.getElementById("cvPreviewModal");
-    const closeCvModalBtn = document.getElementById("closeCvModalBtn");
-    if (openCvModalBtn && cvPreviewModal) {
-      openCvModalBtn.addEventListener("click", () => {
-        cvPreviewModal.style.display = "flex";
-      });
-    }
-    if (closeCvModalBtn && cvPreviewModal) {
-      closeCvModalBtn.addEventListener("click", () => {
-        cvPreviewModal.style.display = "none";
-      });
-      cvPreviewModal.addEventListener("click", (e) => {
-        if (e.target === cvPreviewModal) cvPreviewModal.style.display = "none";
-      });
-    }
   </script>
 </body>
 </html>
