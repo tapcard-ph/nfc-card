@@ -2864,5 +2864,45 @@
       setTimeout(recoverIfStuck, 3500);
     })();
   </script>
+<script id="portal-slug-sync-fix">
+    (function () {
+      function syncDefaultSlug() {
+        const params = new URLSearchParams(window.location.search);
+        const urlSlug = (params.get("id") || params.get("card") || "").trim().toLowerCase().replace(/[^a-z0-9-_]/g, "");
+        const resolvedSlug = urlSlug || (typeof state !== "undefined" && state.slug) || "allonesandrian";
+
+        if (typeof state !== "undefined" && !state.slug) {
+          state.slug = resolvedSlug;
+        }
+
+        const loginCardInput = document.getElementById("loginCardId");
+        if (loginCardInput) {
+          if (!loginCardInput.value.trim()) {
+            loginCardInput.value = resolvedSlug;
+          }
+          const group = loginCardInput.closest(".form-group, .field-group, div") || loginCardInput;
+          if (group && getComputedStyle(group).display === "none") {
+            group.style.display = "block";
+          }
+        }
+
+        const badge = document.getElementById("loginCardBadge");
+        if (badge && badge.textContent.includes("—")) {
+          badge.textContent = badge.textContent.replace("—", resolvedSlug);
+        }
+
+        if (typeof syncChangePasswordLink === "function") {
+          syncChangePasswordLink(resolvedSlug);
+        }
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", syncDefaultSlug);
+      } else {
+        syncDefaultSlug();
+      }
+      setTimeout(syncDefaultSlug, 300);
+    })();
+  </script>
 </body>
 </html>
