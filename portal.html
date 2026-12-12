@@ -1684,11 +1684,11 @@
         const rect = surface.getBoundingClientRect();
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
-        surface.style.setProperty("--mx", `${x}px`);
-        surface.style.setProperty("--my", `${y}px`);
+        surface.style.setProperty("--mx", `$${x}px`);
+        surface.style.setProperty("--my", `$${y}px`);
         const rotateY = ((x / rect.width) - 0.5) * 7;
         const rotateX = (0.5 - (y / rect.height)) * 7;
-        shell.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+        shell.style.transform = `$rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
       });
       surface.addEventListener("pointerleave", () => {
         shell.style.transform = "rotateX(0deg) rotateY(0deg)";
@@ -1702,7 +1702,7 @@
     }
     function handleProjectClick(title, url) {
       if (url) { window.open(url, "_blank", "noopener,noreferrer"); return; }
-      showToast(`${title} — details ready to link`);
+      showToast(`$${title} — details ready to link`);
     }
     const audioEl = document.getElementById("cardAudio");
     if (audioEl) {
