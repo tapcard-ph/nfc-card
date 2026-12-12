@@ -1594,7 +1594,8 @@
         const href = (l.action === "phone-menu" && profile.phone) ? `tel:${profile.phone}` : (l.url || "#");
         const brandCls = brandClassFor(l.label, href);
         const targetAttrs = href.startsWith("tel:") || href.startsWith("mailto:") ? "" : ` target="_blank" rel="noopener noreferrer"`;
-        return `<a class="link-btn ${brandCls}" href="${escapeHtml(href)}"${targetAttrs} aria-label="${escapeHtml(l.label)}"><span>${escapeHtml(l.label)}</span></a>`;
+        const iconSvg = brandIconSvgFor(l.platform || "", l.label, href);
+        return `<a class="link-btn ${brandCls}" href="${escapeHtml(href)}"${targetAttrs} aria-label="${escapeHtml(l.label)}"><span class="link-icon">${iconSvg}</span><span class="link-label">${escapeHtml(l.label)}</span><span class="link-chev" aria-hidden="true">›</span></a>`;
       }).join("\n        ");
 
       const skillsMarkup = profile.skillList.length
