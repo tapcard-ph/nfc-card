@@ -1609,5 +1609,107 @@
       setTimeout(mountFeaturedProjectUI, 600);
     })();
   </script>
+<script id="wire-featured-portfolio-modal-js">
+    (function () {
+      const OVERRIDE_URL = "";
+
+      function fixModalProjectLinks(modalEl) {
+        if (!modalEl) return;
+        modalEl.querySelectorAll("a").forEach((a) => {
+          const raw = (a.getAttribute("href") || "").trim();
+          if (OVERRIDE_URL) {
+            a.setAttribute("href", OVERRIDE_URL);
+            a.setAttribute("target", "_blank");
+            a.setAttribute("rel", "noopener noreferrer");
+            return;
+          }
+          if (!raw || raw === "#" || /^javascript:/i.test(raw)) {
+            a.addEventListener("click", (e) => e.preventDefault());
+            return;
+          }
+          if (/^(tapcard-ph.github.io|github.com|www.)/i.test(raw)) {
+            a.setAttribute("href", "https://" + raw.replace(/^/+/, ""));
+            a.setAttribute("target", "_blank");
+            a.setAttribute("rel", "noopener noreferrer");
+          } else if (!/^https?:///i.test(raw) && !raw.startsWith("mailto:") && !raw.startsWith("tel:")) {
+            // Avoid 404 on unresolvable relative project links
+            a.removeAttribute("href");
+            a.style.opacity = "0.65";
+            a.title = "Project link coming soon";
+          }
+        });
+      }
+
+      function openBuiltInFeaturedModal() {
+        const nativeBtn = document.getElementById("openPortfolioBtn");
+        if (nativeBtn) {
+          nativeBtn.click();
+        }
+        const modals = Array.from(document.querySelectorAll(".modal-backdrop, .modal, [id*='portfolio' i], [id*='project' i]"))
+          .filter((el) => /featured projects|featured work|portfolio/i.test(el.textContent || ""));
+        modals.forEach((m) => {
+          fixModalProjectLinks(m);
+          m.style.display = "flex";
+          m.classList.add("open", "active", "show", "is-open");
+        });
+      }
+
+      function attachTrigger() {
+        try {
+          const nativeBtn = document.getElementById("openPortfolioBtn");
+          if (nativeBtn) {
+            nativeBtn.style.setProperty("display", "none", "important");
+          }
+
+          const host =
+            document.querySelector(".card-links-circles") ||
+            document.querySelector(".aligned-circle-deck") ||
+            (document.querySelector(".card-circle-item, .inplace-circle-btn") &&
+              document.querySelector(".card-circle-item, .inplace-circle-btn").parentElement) ||
+            document.querySelector(".card, #mainCard, main") ||
+            document.body;
+
+          let trigger = document.getElementById("featuredWorkCircleBtn");
+          if (!trigger) {
+            trigger = document.createElement("button");
+            trigger.type = "button";
+            trigger.id = "featuredWorkCircleBtn";
+            trigger.className = "card-circle-item inplace-circle-btn";
+            trigger.setAttribute("aria-label", "Featured Projects & Work");
+            trigger.style.cssText =
+              "width:54px;height:54px;min-width:54px;min-height:54px;border-radius:50%;" +
+              "display:inline-flex;align-items:center;justify-content:center;padding:0;margin:0;";
+            trigger.innerHTML =
+              '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>' +
+              '</svg>';
+          }
+
+          if (!trigger.dataset.fwBound) {
+            trigger.dataset.fwBound = "1";
+            trigger.addEventListener("click", (e) => {
+              e.preventDefault();
+              openBuiltInFeaturedModal();
+            });
+          }
+
+          if (trigger.parentElement !== host) {
+            host.appendChild(trigger);
+          }
+
+          document.querySelectorAll(".modal-backdrop, .modal, [id*='portfolio' i], [id*='project' i]").forEach(fixModalProjectLinks);
+        } catch (err) {
+          console.error("❌ Featured portfolio modal wire error:", err);
+        }
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", () => setTimeout(attachTrigger, 250));
+      } else {
+        setTimeout(attachTrigger, 250);
+      }
+      setTimeout(attachTrigger, 600);
+    })();
+  </script>
 </body>
 </html>
