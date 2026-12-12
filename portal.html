@@ -1,6 +1,7 @@
 function generateCardHtml({ rawForm, profile }) {
-      const safeRawJson = JSON.stringify(rawForm).replace(/</g, "\\u003c");
-      const profileJson = JSON.stringify(profile, null, 2).replace(/</g, "\\u003c");
+      const ltRegex = new RegExp("\\x3c", "g");
+      const safeRawJson = JSON.stringify(rawForm).replace(ltRegex, "\\u003c");
+      const profileJson = JSON.stringify(profile, null, 2).replace(ltRegex, "\\u003c");
       const cardSurfaceCss = profile.bgUrl
         ? `linear-gradient(rgba(9, 13, 22, 0.56), rgba(9, 13, 22, 0.74)), url('${profile.bgUrl}') center / cover no-repeat`
         : `linear-gradient(180deg, ${profile.bgColor} 0%, color-mix(in srgb, ${profile.bgColor} 84%, #000000) 100%)`;
