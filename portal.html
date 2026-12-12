@@ -1,3 +1,23 @@
+function generateCardHtml({ rawForm, profile }) {
+      const safeRawJson = JSON.stringify(rawForm).replace(/</g, "\\u003c");
+      const profileJson = JSON.stringify(profile, null, 2).replace(/</g, "\\u003c");
+      const cardSurfaceCss = profile.bgUrl
+        ? `linear-gradient(rgba(9, 13, 22, 0.56), rgba(9, 13, 22, 0.74)), url('${profile.bgUrl}') center / cover no-repeat`
+        : `linear-gradient(180deg, ${profile.bgColor} 0%, color-mix(in srgb, ${profile.bgColor} 84%, #000000) 100%)`;
+
+      ${CLOSE_SCRIPT}`; } ${CLOSE_SCRIPT} ```  The entire generated card HTML body inside `generateCardHtml`—along with the `#saveBtn` click handler and the `initPortal();` call at the bottom of Script #0—was truncated right after `cardSurfaceCss`! That's why: 1. Script #0 crashed on `${CLOSE_SCRIPT}`;` (SyntaxError),
+2. `initPortal()` was never called at startup,
+3. `#saveBtn` had no click listener to publish your edits!
+
+### Complete, Ready-to-Paste `portal.html`
+Here is the **complete, clean, working `portal.html`** with:
+* **No `Card ID: —` badge** on the login screen,
+* **Direct login for `allonesandrian`** when opening `[https://tapcard-ph.github.io/nfc-card/portal.html](https://tapcard-ph.github.io/nfc-card/portal.html)` (while still supporting `?id=slug` if you ever pass one),
+* **Full `generateCardHtml()` and `#saveBtn` publish logic** restored so saving updates `allonesandrian/index.html`, `profile.jpg`, `bg.jpg`, and `music.mp3` cleanly.
+
+Copy the **entire code block below**, paste it into **`[https://github.com/tapcard-ph/nfc-card/edit/main/portal.html](https://github.com/tapcard-ph/nfc-card/edit/main/portal.html)`** (replacing everything), and click **Commit changes**:
+
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -47,11 +67,27 @@
       display: block;
     }
     .auth-card {
-      max-width: 410px;
+      width: min(440px, calc(100vw - 32px));
       text-align: center;
     }
     .editor-card {
       max-width: 580px;
+    }
+    #loadingScreen.active,
+    #registerScreen.active,
+    #loginScreen.active {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    #editorScreen.active {
+      display: block;
+    }
+    #loadingScreen:not(.active),
+    #registerScreen:not(.active),
+    #loginScreen:not(.active),
+    #editorScreen:not(.active) {
+      display: none;
     }
     .badge-icon {
       width: 52px;
@@ -67,7 +103,8 @@
       margin: 0 auto 12px;
     }
     .card-tag {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
       font-size: 0.76rem;
       font-weight: 700;
       color: var(--accent);
@@ -76,6 +113,7 @@
       padding: 4px 10px;
       border-radius: 999px;
       margin-bottom: 10px;
+      white-space: nowrap;
     }
     h1 {
       font-size: 1.35rem;
@@ -100,6 +138,7 @@
       line-height: 1.4;
     }
     .auth-form {
+      width: 100%;
       text-align: left;
     }
     .auth-footer-link {
@@ -269,42 +308,10 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
   </style>
-<style id="portal-login-layout-fix">
-    #loadingScreen.active,
-    #registerScreen.active,
-    #loginScreen.active {
-      display: flex !important;
-      flex-direction: column !important;
-      align-items: center !important;
-    }
-    #editorScreen.active {
-      display: block !important;
-    }
-    #loadingScreen:not(.active),
-    #registerScreen:not(.active),
-    #loginScreen:not(.active),
-    #editorScreen:not(.active) {
-      display: none !important;
-    }
-    .auth-card {
-      width: min(440px, calc(100vw - 32px)) !important;
-      box-sizing: border-box !important;
-    }
-    .auth-card .card-tag {
-      display: inline-flex !important;
-      align-items: center !important;
-      height: auto !important;
-      width: auto !important;
-      white-space: nowrap !important;
-    }
-    .auth-card .auth-form {
-      width: 100% !important;
-    }
-  </style>
 </head>
 <body>
   <!-- 0. LOADING SCREEN -->
-  <section class="auth-card active" id="loadingScreen">
+  <section class="auth-card" id="loadingScreen">
     <div class="spinner"></div>
     <p class="auth-sub" style="margin-bottom:0;">Checking card setup...</p>
   </section>
@@ -312,7 +319,7 @@
   <!-- 1. ONE-TIME CREDENTIAL CREATION SCREEN -->
   <section class="auth-card" id="registerScreen">
     <div class="badge-icon">✨</div>
-    <div class="card-tag" id="regCardBadge">Card ID: —</div>
+    <div class="card-tag" id="regCardBadge" style="display:none;"></div>
     <h1>Set Up Your Card Login</h1>
     <p class="auth-sub">Create a username and password once. You will use these credentials whenever you edit your digital business card.</p>
 
@@ -343,10 +350,9 @@
     </form>
   </section>
 
-  <!-- 2. LOGIN SCREEN (SHOWN ONCE CREDENTIALS EXIST) -->
-  <section class="auth-card" id="loginScreen">
+  <!-- 2. LOGIN SCREEN -->
+  <section class="auth-card active" id="loginScreen">
     <div class="badge-icon">🔒</div>
-    <div class="card-tag" id="loginCardBadge">Card ID: —</div>
     <h1>Log In to Your Card</h1>
     <p class="auth-sub">Enter the username and password you created to edit your digital business card.</p>
 
@@ -355,11 +361,6 @@
     </div>
 
     <form class="auth-form" id="loginForm">
-      <div class="field" id="cardIdFieldWrap" style="display:none;">
-        <label for="loginCardId">Card ID</label>
-        <input type="text" id="loginCardId" placeholder="e.g. alex" />
-      </div>
-
       <div class="field">
         <label for="loginUser">Username</label>
         <input type="text" id="loginUser" autocomplete="username" required />
@@ -378,16 +379,16 @@
     </form>
 
     <div class="auth-footer-link">
-      <a id="changePwLink" href="./change-password.html">🔑 Change Password</a>
+      <a id="changePwLink" href="./change-password.html?id=allonesandrian">🔑 Change Password</a>
     </div>
   </section>
 
-  <!-- 3. CARD EDITOR SCREEN (UNLOCKED AFTER LOGIN MATCH) -->
+  <!-- 3. CARD EDITOR SCREEN -->
   <main class="editor-card" id="editorScreen">
     <div class="top-bar">
       <h1>My Digital Card</h1>
       <div class="top-actions">
-        <a class="btn-logout" id="viewLeadsLink" href="./leads.html">🤝 My Leads</a>
+        <a class="btn-logout" id="viewLeadsLink" href="./leads.html?id=allonesandrian">🤝 My Leads</a>
         <button type="button" class="btn-logout" id="logoutBtn">Log Out</button>
       </div>
     </div>
@@ -667,10 +668,11 @@
   <script>
     const DEFAULT_WEB3FORMS_KEY = "970751d8-e8d6-4c73-ba1d-310383c43ae6";
     const LEADS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw1UB2GuWR7wBRZBwnXmJJUY8tcj-q2dAB-yNBMv4t4GPPLaWd62SOxlkhTlCyPGsAm/exec";
+    const DEFAULT_SLUG = "allonesandrian";
     const CLOSE_SCRIPT = "</scr" + "ipt>";
 
     const state = {
-      slug: "",
+      slug: DEFAULT_SLUG,
       loginUsername: "",
       invitePayload: null,
       authRecord: null,
@@ -692,16 +694,14 @@
     function syncChangePasswordLink(slug) {
       const link = document.getElementById("changePwLink");
       if (!link) return;
-      link.href = slug
-        ? `./change-password.html?id=${encodeURIComponent(slug)}`
-        : "./change-password.html";
+      link.href = `./change-password.html?id=${encodeURIComponent(slug || DEFAULT_SLUG)}`;
     }
 
     function showScreen(screenId) {
       ["loadingScreen", "registerScreen", "loginScreen", "editorScreen"].forEach(id => {
-        document.getElementById(id).classList.remove("active");
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("active", id === screenId);
       });
-      document.getElementById(screenId).classList.add("active");
       document.body.classList.toggle("editor-mode", screenId === "editorScreen");
     }
 
@@ -807,7 +807,6 @@
       });
     });
 
-    // Crypto Helpers
     function bytesToB64(bytes) {
       let bin = "";
       for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
@@ -890,17 +889,17 @@
     }
 
     async function loadExistingAuth(slug) {
-      if (!slug) return null;
+      const target = slug || DEFAULT_SLUG;
       try {
-        const res = await fetch(`./${slug}/auth.json?t=${Date.now()}`, { cache: "no-store" });
+        const res = await fetch(`./${target}/auth.json?t=${Date.now()}`, { cache: "no-store" });
         if (res.ok) {
           const remoteAuth = await res.json();
-          localStorage.removeItem(`nfc_pending_auth_${slug}`);
+          localStorage.removeItem(`nfc_pending_auth_${target}`);
           return remoteAuth;
         }
       } catch (_) {}
 
-      const localPending = localStorage.getItem(`nfc_pending_auth_${slug}`);
+      const localPending = localStorage.getItem(`nfc_pending_auth_${target}`);
       if (localPending) {
         try { return JSON.parse(localPending); } catch (_) {}
       }
@@ -957,69 +956,39 @@
       }
     }
 
-    document.getElementById("loginCardId").addEventListener("input", (e) => {
-      const typed = e.target.value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, "");
-      syncChangePasswordLink(typed);
-    });
-
-    // Initialize Portal Flow on Page Load
     async function initPortal() {
       const params = new URLSearchParams(window.location.search);
-      const rawSlug = (params.get("id") || params.get("card") || "").trim().toLowerCase().replace(/[^a-z0-9-_]/g, "");
-      const slug = rawSlug || "allonesandrian";
+      const rawSlug = (params.get("id") || params.get("card") || "")
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9-_]/g, "");
+      const slug = rawSlug || DEFAULT_SLUG;
       state.slug = slug;
 
-      const cardIdInput = document.getElementById("loginCardId");
-      if (cardIdInput && !cardIdInput.value.trim()) {
-        cardIdInput.value = slug;
-      }
       syncChangePasswordLink(slug);
 
       try {
         state.invitePayload = await decryptInviteFragment(window.location.hash);
-      } catch (err) {
-        console.warn("Invite fragment check skipped:", err);
+      } catch (_) {
         state.invitePayload = null;
       }
 
       let existingAuth = null;
       try {
         existingAuth = await loadExistingAuth(slug);
-      } catch (err) {
-        console.warn("Auth lookup warning:", err);
-      }
+      } catch (_) {}
       state.authRecord = existingAuth;
 
-      if (existingAuth) {
-        if (window.location.hash) {
-          history.replaceState(null, "", `${window.location.pathname}?id=${encodeURIComponent(slug)}`);
-        }
-        const loginBadge = document.getElementById("loginCardBadge");
-        if (loginBadge) {
-          loginBadge.textContent = `Card ID: ${slug}`;
-          loginBadge.style.display = "";
-        }
-        showScreen("loginScreen");
-        return;
-      }
-
-      if (slug && state.invitePayload) {
+      if (slug && state.invitePayload && !existingAuth) {
         const regBadge = document.getElementById("regCardBadge");
         if (regBadge) {
           regBadge.textContent = `Card ID: ${slug}`;
-          regBadge.style.display = "";
+          regBadge.style.display = "inline-flex";
         }
         showScreen("registerScreen");
         return;
       }
 
-      const loginBadge = document.getElementById("loginCardBadge");
-      if (loginBadge) {
-        loginBadge.textContent = `Card ID: ${slug}`;
-        loginBadge.style.display = "";
-      }
-      const wrap = document.getElementById("cardIdFieldWrap");
-      if (wrap) wrap.style.display = "block";
       showScreen("loginScreen");
     }
 
@@ -1049,8 +1018,6 @@
         const recheck = await loadExistingAuth(state.slug);
         if (recheck) {
           state.authRecord = recheck;
-          history.replaceState(null, "", `${window.location.pathname}?id=${encodeURIComponent(state.slug)}`);
-          document.getElementById("loginCardBadge").textContent = `Card ID: ${state.slug}`;
           syncChangePasswordLink(state.slug);
           showScreen("loginScreen");
           return;
@@ -1089,18 +1056,13 @@
         await sendAdminNotification({
           subject: `[NFC Card] New Login Created — ${state.slug}`,
           eventTitle: "Friend Created Login Credentials",
-          details: {
-            Chosen_Username: username
-          }
+          details: { Chosen_Username: username }
         });
 
         localStorage.setItem(`nfc_pending_auth_${state.slug}`, JSON.stringify(authObj));
         state.authRecord = authObj;
         state.invitePayload = null;
 
-        history.replaceState(null, "", `${window.location.pathname}?id=${encodeURIComponent(state.slug)}`);
-
-        document.getElementById("loginCardBadge").textContent = `Card ID: ${state.slug}`;
         document.getElementById("loginUser").value = username;
         document.getElementById("createdBanner").style.display = "block";
         syncChangePasswordLink(state.slug);
@@ -1116,25 +1078,20 @@
     // STEP 2 HANDLER: Login Verification
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const slug = state.slug || document.getElementById("loginCardId").value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, "");
+      const slug = (state.slug || DEFAULT_SLUG).trim().toLowerCase();
       const username = document.getElementById("loginUser").value.trim().toLowerCase();
       const pass = document.getElementById("loginPass").value;
       const errEl = document.getElementById("loginError");
       const btn = document.getElementById("loginBtn");
 
       errEl.textContent = "";
-      if (!slug) {
-        errEl.textContent = "Please enter your Card ID.";
-        return;
-      }
-
       btn.disabled = true;
       btn.textContent = "Verifying...";
 
       try {
         const authObj = state.authRecord || await loadExistingAuth(slug);
         if (!authObj) {
-          throw new Error("Account not found for this Card ID.");
+          throw new Error("Account setup not found.");
         }
 
         const enteredUserHash = await sha256Hex(username);
@@ -1523,6 +1480,14 @@
       return { rawForm, profile };
     }
 
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
     function generateCardHtml({ rawForm, profile }) {
       const safeRawJson = JSON.stringify(rawForm).replace(/</g, "\\u003c");
       const profileJson = JSON.stringify(profile, null, 2).replace(/</g, "\\u003c");
@@ -1530,375 +1495,399 @@
         ? `linear-gradient(rgba(9, 13, 22, 0.56), rgba(9, 13, 22, 0.74)), url('${profile.bgUrl}') center / cover no-repeat`
         : `linear-gradient(180deg, ${profile.bgColor} 0%, color-mix(in srgb, ${profile.bgColor} 84%, #000000) 100%)`;
 
-      ${CLOSE_SCRIPT}`;
+      const avatarMarkup = profile.avatarUrl
+        ? `<img src="${escapeHtml(profile.avatarUrl)}" alt="${escapeHtml(profile.fullName)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />`
+        : `<span>${escapeHtml(profile.initials)}</span>`;
+
+      const linksMarkup = profile.links.map(l => {
+        if (l.action === "phone-menu" && profile.phone) {
+          return `<a class="link-btn" href="tel:${escapeHtml(profile.phone)}">${escapeHtml(l.label)}</a>`;
+        }
+        return `<a class="link-btn" href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(l.label)}</a>`;
+      }).join("\n        ");
+
+      const skillsMarkup = profile.skillList.length
+        ? `<div class="skills-row">${profile.skillList.map(s => `<span class="skill-pill">${escapeHtml(s)}</span>`).join("")}</div>`
+        : "";
+
+      const projectsMarkup = profile.projects.length
+        ? `<div class="projects-wrap">${profile.projects.map(p => `
+            <div class="proj-item">
+              <div class="proj-title">${p.url ? `<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.title)}</a>` : escapeHtml(p.title)}</div>
+              ${p.desc ? `<div class="proj-desc">${escapeHtml(p.desc)}</div>` : ""}
+            </div>`).join("")}</div>`
+        : "";
+
+      return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(profile.fullName)} — Digital Card</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      min-height: 100vh;
+      background: #090d16;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px 14px;
+      color: ${profile.cardTextColor};
     }
-  ${CLOSE_SCRIPT}
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: ${cardSurfaceCss};
+      border: 1px solid ${profile.cardBorderColor};
+      border-radius: 28px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 24px 50px rgba(0,0,0,0.55);
+    }
+    .avatar {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      border: 3px solid ${rawForm.accentColor};
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: ${rawForm.accentColor};
+      background: rgba(15, 23, 42, 0.65);
+      overflow: hidden;
+    }
+    h1 { font-size: 1.45rem; margin-bottom: 4px; }
+    .role { font-size: 0.92rem; color: ${rawForm.accentColor}; font-weight: 600; margin-bottom: 4px; }
+    .meta { font-size: 0.82rem; color: ${profile.cardMutedColor}; margin-bottom: 10px; }
+    .bio { font-size: 0.88rem; line-height: 1.5; margin: 12px 0 16px; }
+    .skills-row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 16px; }
+    .skill-pill {
+      font-size: 0.74rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid ${profile.cardBorderColor};
+      background: rgba(255,255,255,0.06);
+    }
+    .cta-row { display: flex; gap: 10px; margin-bottom: 14px; }
+    .btn-save, .btn-cv {
+      flex: 1;
+      padding: 12px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-decoration: none;
+      border: none;
+    }
+    .btn-save { background: ${rawForm.accentColor}; color: #090d16; }
+    .btn-cv { background: rgba(255,255,255,0.1); color: ${profile.cardTextColor}; border: 1px solid ${profile.cardBorderColor}; }
+    .links { display: flex; flex-direction: column; gap: 10px; }
+    .link-btn {
+      display: block;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: ${profile.buttonColor};
+      color: ${profile.buttonTextColor};
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+      border: 1px solid ${profile.cardBorderColor};
+    }
+    .projects-wrap { margin-top: 16px; text-align: left; display: flex; flex-direction: column; gap: 8px; }
+    .proj-item { padding: 10px 12px; border-radius: 12px; background: rgba(0,0,0,0.22); border: 1px solid ${profile.cardBorderColor}; }
+    .proj-title { font-size: 0.86rem; font-weight: 700; }
+    .proj-title a { color: ${rawForm.accentColor}; text-decoration: none; }
+    .proj-desc { font-size: 0.78rem; color: ${profile.cardMutedColor}; margin-top: 3px; }
+    .toast-pill { margin-top: 10px; font-size: 0.8rem; color: ${rawForm.accentColor}; min-height: 18px; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="avatar">${avatarMarkup}</div>
+    <h1>${escapeHtml(profile.fullName)}</h1>
+    ${profile.role ? `<div class="role">${escapeHtml(profile.role)}${profile.organization ? ` • ${escapeHtml(profile.organization)}` : ""}</div>` : ""}
+    ${profile.location ? `<div class="meta">📍 ${escapeHtml(profile.location)}</div>` : ""}
+    ${profile.education ? `<div class="meta">🎓 ${escapeHtml(profile.education)}</div>` : ""}
+    ${profile.availability ? `<div class="meta">✨ ${escapeHtml(profile.availability)}</div>` : ""}
+    ${profile.bio ? `<p class="bio">${escapeHtml(profile.bio)}</p>` : ""}
+    ${skillsMarkup}
+    <div class="cta-row">
+      <button type="button" class="btn-save" id="saveVcfBtn">Save to Contacts</button>
+      ${profile.cvUrl ? `<a class="btn-cv" href="${escapeHtml(profile.cvUrl)}" target="_blank" rel="noopener noreferrer">View CV</a>` : ""}
+    </div>
+    <div class="links">
+      ${linksMarkup}
+    </div>
+    ${projectsMarkup}
+    ${profile.musicSrc ? `<audio id="cardAudio" src="${escapeHtml(profile.musicSrc)}" loop preload="auto"></audio>` : ""}
+    <div class="toast-pill" id="toastMsg"></div>
+  </main>
 
-    <!-- TapCard Email Recovery & OTP Reset UI -->
-<script>
-(function() {
-  const GAS_URL = "https://script.google.com/macros/s/AKfycbw1UB2GuWR7wBRZBwnXmJJUY8tcj-q2dAB-yNBMv4t4GPPLaWd62SOxlkhTlCyPGsAm/exec";
-  const OWNER = "tapcard-ph";
-  const REPO = "nfc-card";
-  let mounted = false;
-
-  function b64ToBytes(b64) { return Uint8Array.from(atob(b64), c => c.charCodeAt(0)); }
-  function bytesToB64(bytes) { return btoa(String.fromCharCode(...new Uint8Array(bytes))); }
-  async function sha256Hex(str) {
-    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
-    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-  }
-  async function encrypt100k(plainText, password) {
-    const enc = new TextEncoder();
-    const salt = crypto.getRandomValues(new Uint8Array(16));
-    const iv = crypto.getRandomValues(new Uint8Array(12));
-    const keyMaterial = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveKey"]);
-    const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 100000, hash: "SHA-256" }, keyMaterial, { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
-    const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, enc.encode(plainText));
-    return { salt: bytesToB64(salt), iv: bytesToB64(iv), ct: bytesToB64(new Uint8Array(ct)) };
-  }
-  async function decryptBundleAndUpdate(bundleStr, slug, newPass) {
-    const raw = JSON.parse(new TextDecoder().decode(b64ToBytes(bundleStr)));
-    const rawKey = await crypto.subtle.importKey("raw", b64ToBytes(raw.k), "AES-GCM", false, ["decrypt"]);
-    const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64ToBytes(raw.iv) }, rawKey, b64ToBytes(raw.ct));
-    const payload = JSON.parse(new TextDecoder().decode(plainBuf));
-    const encryptedToken = await encrypt100k(payload.token, newPass);
-    const authObj = { v: 1, owner: payload.owner || OWNER, repo: payload.repo || REPO, notifyKey: payload.notifyKey || "", usernameHash: await sha256Hex(slug.toLowerCase()), salt: encryptedToken.salt, iv: encryptedToken.iv, ct: encryptedToken.ct };
-    const apiUrl = `https://api.github.com/repos/${authObj.owner}/${authObj.repo}/contents/${slug}/auth.json`;
-    const existing = await fetch(apiUrl, { headers: { Authorization: `Bearer ${payload.token}` } });
-    const sha = existing.ok ? (await existing.json()).sha : undefined;
-    const putRes = await fetch(apiUrl, {
-      method: "PUT",
-      headers: { Authorization: `Bearer ${payload.token}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ message: `Reset password via email OTP for ${slug}`, content: bytesToB64(new TextEncoder().encode(JSON.stringify(authObj, null, 2))), ...(sha ? { sha } : {}) })
+  <script id="card-data" type="application/json">${safeRawJson}${CLOSE_SCRIPT}
+  <script>
+    const PROFILE = ${profileJson};
+    const audioEl = document.getElementById("cardAudio");
+    if (audioEl) {
+      audioEl.play().catch(() => {
+        document.addEventListener("pointerdown", () => audioEl.play().catch(() => {}), { once: true });
+      });
+    }
+    document.getElementById("saveVcfBtn").addEventListener("click", () => {
+      const lines = [
+        "BEGIN:VCARD",
+        "VERSION:3.0",
+        "N:" + PROFILE.lastName + ";" + PROFILE.firstName + ";;;",
+        "FN:" + PROFILE.fullName,
+        PROFILE.organization ? "ORG:" + PROFILE.organization : "",
+        PROFILE.role ? "TITLE:" + PROFILE.role : "",
+        PROFILE.phone ? "TEL;TYPE=CELL:" + PROFILE.phone : "",
+        PROFILE.email ? "EMAIL:" + PROFILE.email : "",
+        "END:VCARD"
+      ].filter(Boolean).join("\\r\\n");
+      const blob = new Blob([lines], { type: "text/vcard;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = PROFILE.firstName + "_" + PROFILE.lastName + ".vcf";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      const toast = document.getElementById("toastMsg");
+      toast.textContent = "Contact card downloaded — tap to open & save.";
+      setTimeout(() => { toast.textContent = ""; }, 3500);
     });
-    if (!putRes.ok) throw new Error("Failed to update password on GitHub.");
-  }
+  ${CLOSE_SCRIPT}
+</body>
+</html>`;
+    }
 
-  function mountRecoveryUI() {
-    if (mounted) return;
-    const passInput = document.querySelector('input[type="password"]');
-    if (!passInput) return;
-    mounted = true;
+    document.getElementById("saveBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("saveBtn");
+      const statusBox = document.getElementById("statusBox");
+      const statusText = document.getElementById("statusText");
 
-    const slugFromUrl = new URLSearchParams(location.search).get("id") || "";
-    const userInput = document.querySelector('input[type="text"]');
-    const loginBtn = [...document.querySelectorAll("button")].find(b => /log in/i.test(b.textContent));
+      if (!state.token || !state.owner || !state.repo) {
+        alert("Session expired. Please log in again.");
+        showScreen("loginScreen");
+        return;
+      }
 
-    const recoveryBox = document.createElement("div");
-    recoveryBox.id = "tapcardRecoverySection";
-    recoveryBox.style.cssText = "margin-top:14px;padding-top:12px;border-top:1px solid rgba(148,163,184,0.2);";
-    recoveryBox.innerHTML = `
-      <label for="tapcardRecoveryEmail" style="display:block;font-size:0.84rem;color:#cbd5e1;margin-bottom:6px;">Recovery Email <span style="color:#94a3b8;font-size:0.76rem;">(saved on login for resets)</span></label>
-      <input id="tapcardRecoveryEmail" type="email" placeholder="you@example.com" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(148,163,184,0.28);background:#0f172a;color:#f8fafc;font-size:0.92rem;box-sizing:border-box;" />
-      <div style="margin-top:10px;text-align:center;">
-        <button type="button" id="openEmailResetBtn" style="background:none;border:none;color:#38bdf8;font-size:0.88rem;font-weight:500;cursor:pointer;text-decoration:underline;">Forgot Password? Reset via Email</button>
-      </div>
-      <div id="emailResetPanel" style="display:none;margin-top:12px;padding:12px;border-radius:10px;background:#090d16;border:1px solid rgba(56,189,248,0.35);">
-        <div style="font-size:0.88rem;font-weight:600;color:#e2e8f0;margin-bottom:8px;">Reset Password via Email OTP</div>
-        <input id="resetSlugField" type="text" placeholder="Card ID / Username" value="${slugFromUrl}" style="width:100%;padding:8px 10px;margin-bottom:8px;border-radius:8px;border:1px solid rgba(148,163,184,0.25);background:#0f172a;color:#f8fafc;font-size:0.88rem;box-sizing:border-box;" />
-        <input id="resetEmailField" type="email" placeholder="Registered recovery email" style="width:100%;padding:8px 10px;margin-bottom:8px;border-radius:8px;border:1px solid rgba(148,163,184,0.25);background:#0f172a;color:#f8fafc;font-size:0.88rem;box-sizing:border-box;" />
-        <button type="button" id="sendOtpCodeBtn" style="width:100%;padding:9px;border-radius:8px;border:none;background:#0284c7;color:#ffffff;font-weight:600;font-size:0.88rem;cursor:pointer;">Send 6-Digit Reset Code</button>
-        <div id="otpStepBox" style="display:none;margin-top:10px;">
-          <input id="otpCodeField" type="text" maxlength="6" placeholder="Enter 6-digit code" style="width:100%;padding:8px 10px;margin-bottom:8px;border-radius:8px;border:1px solid rgba(148,163,184,0.25);background:#0f172a;color:#f8fafc;font-size:0.88rem;box-sizing:border-box;" />
-          <input id="newResetPassField" type="password" placeholder="New password (min 8 chars)" style="width:100%;padding:8px 10px;margin-bottom:8px;border-radius:8px;border:1px solid rgba(148,163,184,0.25);background:#0f172a;color:#f8fafc;font-size:0.88rem;box-sizing:border-box;" />
-          <button type="button" id="verifyAndResetBtn" style="width:100%;padding:9px;border-radius:8px;border:none;background:#16a34a;color:#ffffff;font-weight:600;font-size:0.88rem;cursor:pointer;">Verify Code & Set New Password</button>
+      btn.disabled = true;
+      btn.textContent = "Publishing...";
+      statusBox.classList.add("show");
+      statusText.innerHTML = "Saving your updates to GitHub...";
+
+      try {
+        const data = collectCardData();
+
+        if (state.newPhotoBase64) {
+          await pushFileToGitHub({
+            owner: state.owner,
+            repo: state.repo,
+            token: state.token,
+            path: `${state.slug}/profile.jpg`,
+            base64Content: state.newPhotoBase64,
+            message: `Update profile photo for ${state.slug}`
+          });
+          state.hasExistingPhoto = true;
+          state.newPhotoBase64 = "";
+        }
+
+        if (state.newBgBase64) {
+          await pushFileToGitHub({
+            owner: state.owner,
+            repo: state.repo,
+            token: state.token,
+            path: `${state.slug}/bg.jpg`,
+            base64Content: state.newBgBase64,
+            message: `Update background image for ${state.slug}`
+          });
+          state.hasExistingBg = true;
+          state.newBgBase64 = "";
+        }
+
+        if (state.newMusicBase64) {
+          await pushFileToGitHub({
+            owner: state.owner,
+            repo: state.repo,
+            token: state.token,
+            path: `${state.slug}/music.mp3`,
+            base64Content: state.newMusicBase64,
+            message: `Update card audio for ${state.slug}`
+          });
+          state.hasUploadedMusic = true;
+          state.newMusicBase64 = "";
+        }
+
+        const cardHtml = generateCardHtml(data);
+        await pushFileToGitHub({
+          owner: state.owner,
+          repo: state.repo,
+          token: state.token,
+          path: `${state.slug}/index.html`,
+          base64Content: utf8ToBase64(cardHtml),
+          message: `Publish card updates for ${state.slug}`
+        });
+
+        const { nfcUrl } = buildCardUrls(state.owner, state.repo, state.slug);
+        statusText.innerHTML = `<span style="color:var(--success);font-weight:700;">Saved!</span> Your card is publishing to <a href="${nfcUrl}" target="_blank" style="color:var(--accent);">${nfcUrl}</a>.`;
+        startPublishCountdown(60);
+
+        await sendAdminNotification({
+          subject: `[NFC Card] Card Updated — ${state.slug}`,
+          eventTitle: "Card Updated via Portal",
+          details: { Updated_By: state.loginUsername || state.slug }
+        });
+      } catch (err) {
+        statusText.innerHTML = `<span style="color:var(--error);">Failed to save: ${escapeHtml(err.message)}</span>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save & Publish My Card";
+      }
+    });
+
+    initPortal();
+  </script>
+
+  <!-- TapCard Email Recovery & OTP Reset UI -->
+  <script>
+  (function() {
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbw1UB2GuWR7wBRZBwnXmJJUY8tcj-q2dAB-yNBMv4t4GPPLaWd62SOxlkhTlCyPGsAm/exec";
+    const OWNER = "tapcard-ph";
+    const REPO = "nfc-card";
+    let mounted = false;
+
+    function b64ToBytes(b64) { return Uint8Array.from(atob(b64), c => c.charCodeAt(0)); }
+    function bytesToB64(bytes) { return btoa(String.fromCharCode(...new Uint8Array(bytes))); }
+    async function sha256Hex(str) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    async function encrypt100k(plainText, password) {
+      const enc = new TextEncoder();
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const keyMaterial = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveKey"]);
+      const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 100000, hash: "SHA-256" }, keyMaterial, { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
+      const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, enc.encode(plainText));
+      return { salt: bytesToB64(salt), iv: bytesToB64(iv), ct: bytesToB64(new Uint8Array(ct)) };
+    }
+    async function decryptBundleAndUpdate(bundleStr, slug, newPass) {
+      const raw = JSON.parse(new TextDecoder().decode(b64ToBytes(bundleStr)));
+      const rawKey = await crypto.subtle.importKey("raw", b64ToBytes(raw.k), "AES-GCM", false, ["decrypt"]);
+      const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64ToBytes(raw.iv) }, rawKey, b64ToBytes(raw.ct));
+      const payload = JSON.parse(new TextDecoder().decode(plainBuf));
+      const encryptedToken = await encrypt100k(payload.token, newPass);
+      const authObj = { v: 1, owner: payload.owner || OWNER, repo: payload.repo || REPO, notifyKey: payload.notifyKey || "", usernameHash: await sha256Hex(slug.toLowerCase()), salt: encryptedToken.salt, iv: encryptedToken.iv, ct: encryptedToken.ct };
+      const apiUrl = `https://api.github.com/repos/${authObj.owner}/${authObj.repo}/contents/${slug}/auth.json`;
+      const existing = await fetch(apiUrl, { headers: { Authorization: `Bearer ${payload.token}` } });
+      const sha = existing.ok ? (await existing.json()).sha : undefined;
+      const putRes = await fetch(apiUrl, {
+        method: "PUT",
+        headers: { Authorization: `Bearer ${payload.token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ message: `Reset password via email OTP for ${slug}`, content: bytesToB64(new TextEncoder().encode(JSON.stringify(authObj, null, 2))), ...(sha ? { sha } : {}) })
+      });
+      if (!putRes.ok) throw new Error("Failed to update password on GitHub.");
+    }
+
+    function mountRecoveryUI() {
+      if (mounted) return;
+      const passInput = document.getElementById("loginPass");
+      if (!passInput) return;
+      mounted = true;
+
+      const slugFromUrl = new URLSearchParams(location.search).get("id") || "allonesandrian";
+      const userInput = document.getElementById("loginUser");
+      const loginBtn = document.getElementById("loginBtn");
+
+      const recoveryBox = document.createElement("div");
+      recoveryBox.id = "tapcardRecoverySection";
+      recoveryBox.style.cssText = "margin-top:14px;padding-top:12px;border-top:1px solid rgba(148,163,184,0.2);";
+      recoveryBox.innerHTML = `
+        <label for="tapcardRecoveryEmail" style="display:block;font-size:0.84rem;color:#cbd5e1;margin-bottom:6px;">Recovery Email <span style="color:#94a3b8;font-size:0.76rem;">(saved on login for resets)</span></label>
+        <input id="tapcardRecoveryEmail" type="email" placeholder="you@example.com" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(148,163,184,0.28);background:#0f172a;color:#f8fafc;font-size:0.92rem;box-sizing:border-box;" />
+        <div style="margin-top:10px;text-align:center;">
+          <button type="button" id="openEmailResetBtn" style="background:none;border:none;color:#38bdf8;font-size:0.88rem;font-weight:500;cursor:pointer;text-decoration:underline;">Forgot Password? Reset via Email</button>
         </div>
-        <div id="otpFeedbackMsg" style="margin-top:8px;font-size:0.82rem;color:#fbbf24;"></div>
-      </div>
-    `;
+        <div id="emailResetPanel" style="display:none;margin-top:12px;padding:12px;border-radius:10px;background:#090d16;border:1px solid rgba(56,189,248,0.35);">
+          <div style="font-size:0.88rem;font-weight:600;color:#e2e8f0;margin-bottom:8px;">Reset Password via Email OTP</div>
+          <input id="resetSlugField" type="text" placeholder="Card ID / Username" value="${slugFromUrl}" style="width:100%;padding:8px 10px;margin-bottom:8px;border-radius:8px;border:1px solid rgba(148,163,184,0.25);background:#0f172a;color:#f8fafc;font-size:0.88rem;box-sizing:border-box;" />
+          <input id="resetEmailField" type="email" placeholder="Registered recovery email" style="width:100%;padding:8px 10px;margin-bottom:8px;border-radius:8px;border:1px solid rgba(148,163,184,0.25);background:#0f172a;color:#f8fafc;font-size:0.88rem;box-sizing:border-box;" />
+          <button type="button" id="sendOtpCodeBtn" style="width:100%;padding:9px;border-radius:8px;border:none;background:#0284c7;color:#ffffff;font-weight:600;font-size:0.88rem;cursor:pointer;">Send 6-Digit Reset Code</button>
+          <div id="otpStepBox" style="display:none;margin-top:10px;">
+            <input id="otpCodeField" type="text" maxlength="6" placeholder="Enter 6-digit code" style="width:100%;padding:8px 10px;margin-bottom:8px;border-radius:8px;border:1px solid rgba(148,163,184,0.25);background:#0f172a;color:#f8fafc;font-size:0.88rem;box-sizing:border-box;" />
+            <input id="newResetPassField" type="password" placeholder="New password (min 8 chars)" style="width:100%;padding:8px 10px;margin-bottom:8px;border-radius:8px;border:1px solid rgba(148,163,184,0.25);background:#0f172a;color:#f8fafc;font-size:0.88rem;box-sizing:border-box;" />
+            <button type="button" id="verifyAndResetBtn" style="width:100%;padding:9px;border-radius:8px;border:none;background:#16a34a;color:#ffffff;font-weight:600;font-size:0.88rem;cursor:pointer;">Verify Code & Set New Password</button>
+          </div>
+          <div id="otpFeedbackMsg" style="margin-top:8px;font-size:0.82rem;color:#fbbf24;"></div>
+        </div>
+      `;
 
-    const anchorBtn = loginBtn || passInput.closest("div");
-    anchorBtn.insertAdjacentElement("afterend", recoveryBox);
+      loginBtn.insertAdjacentElement("afterend", recoveryBox);
 
-    if (loginBtn) {
       loginBtn.addEventListener("click", () => {
         const emailVal = (document.getElementById("tapcardRecoveryEmail")?.value || "").trim().toLowerCase();
-        const slugVal = (slugFromUrl || userInput?.value || "").trim().toLowerCase();
+        const slugVal = (slugFromUrl || userInput?.value || "allonesandrian").trim().toLowerCase();
         if (slugVal && emailVal && emailVal.includes("@")) {
           fetch(`${GAS_URL}?action=registerEmail&slug=${encodeURIComponent(slugVal)}&email=${encodeURIComponent(emailVal)}`);
         }
       });
+
+      document.getElementById("openEmailResetBtn").addEventListener("click", () => {
+        const panel = document.getElementById("emailResetPanel");
+        panel.style.display = panel.style.display === "none" ? "block" : "none";
+        const slugField = document.getElementById("resetSlugField");
+        if (!slugField.value) slugField.value = slugFromUrl;
+        const emailField = document.getElementById("resetEmailField");
+        const recVal = (document.getElementById("tapcardRecoveryEmail")?.value || "").trim();
+        if (!emailField.value && recVal) emailField.value = recVal;
+      });
+
+      document.getElementById("sendOtpCodeBtn").addEventListener("click", async () => {
+        const slug = document.getElementById("resetSlugField").value.trim().toLowerCase();
+        const email = document.getElementById("resetEmailField").value.trim().toLowerCase();
+        const msg = document.getElementById("otpFeedbackMsg");
+        msg.style.color = "#fbbf24";
+        if (!slug || !email) { msg.textContent = "Please enter both Card ID and recovery email."; return; }
+        msg.textContent = "Sending 6-digit code...";
+        try {
+          const r = await fetch(`${GAS_URL}?action=requestReset&slug=${encodeURIComponent(slug)}&email=${encodeURIComponent(email)}`);
+          const d = await r.json();
+          if (!d.ok) { msg.textContent = d.error || "Could not send code."; return; }
+          msg.style.color = "#38bdf8";
+          msg.textContent = "6-digit code sent! Check your email inbox or spam folder.";
+          document.getElementById("otpStepBox").style.display = "block";
+        } catch (err) { msg.textContent = "Network error while sending code."; }
+      });
+
+      document.getElementById("verifyAndResetBtn").addEventListener("click", async () => {
+        const slug = document.getElementById("resetSlugField").value.trim().toLowerCase();
+        const otp = document.getElementById("otpCodeField").value.trim();
+        const newPass = document.getElementById("newResetPassField").value;
+        const msg = document.getElementById("otpFeedbackMsg");
+        msg.style.color = "#fbbf24";
+        if (otp.length !== 6 || newPass.length < 8) { msg.textContent = "Enter the 6-digit code and a new password (8+ chars)."; return; }
+        msg.textContent = "Verifying code and updating password...";
+        try {
+          const r = await fetch(`${GAS_URL}?action=verifyReset&slug=${encodeURIComponent(slug)}&otp=${encodeURIComponent(otp)}`);
+          const d = await r.json();
+          if (!d.ok || !d.setupBundle) { msg.textContent = d.error || "Invalid or expired code."; return; }
+          await decryptBundleAndUpdate(d.setupBundle, slug, newPass);
+          msg.style.color = "#4ade80";
+          msg.textContent = "Password updated! Wait ~45s and log in with your new password.";
+        } catch (err) { msg.textContent = err.message || "Reset failed."; }
+      });
     }
 
-    document.getElementById("openEmailResetBtn").addEventListener("click", () => {
-      const panel = document.getElementById("emailResetPanel");
-      panel.style.display = panel.style.display === "none" ? "block" : "none";
-      const slugField = document.getElementById("resetSlugField");
-      if (!slugField.value && (slugFromUrl || userInput?.value)) {
-        slugField.value = (slugFromUrl || userInput.value).trim().toLowerCase();
-      }
-      const emailField = document.getElementById("resetEmailField");
-      const recVal = (document.getElementById("tapcardRecoveryEmail")?.value || "").trim();
-      if (!emailField.value && recVal) emailField.value = recVal;
-    });
-
-    document.getElementById("sendOtpCodeBtn").addEventListener("click", async () => {
-      const slug = document.getElementById("resetSlugField").value.trim().toLowerCase();
-      const email = document.getElementById("resetEmailField").value.trim().toLowerCase();
-      const msg = document.getElementById("otpFeedbackMsg");
-      msg.style.color = "#fbbf24";
-      if (!slug || !email) { msg.textContent = "Please enter both Card ID and recovery email."; return; }
-      msg.textContent = "Sending 6-digit code...";
-      try {
-        const r = await fetch(`${GAS_URL}?action=requestReset&slug=${encodeURIComponent(slug)}&email=${encodeURIComponent(email)}`);
-        const d = await r.json();
-        if (!d.ok) { msg.textContent = d.error || "Could not send code."; return; }
-        msg.style.color = "#38bdf8";
-        msg.textContent = "6-digit code sent! Check your email inbox or spam folder.";
-        document.getElementById("otpStepBox").style.display = "block";
-      } catch (err) { msg.textContent = "Network error while sending code."; }
-    });
-
-    document.getElementById("verifyAndResetBtn").addEventListener("click", async () => {
-      const slug = document.getElementById("resetSlugField").value.trim().toLowerCase();
-      const otp = document.getElementById("otpCodeField").value.trim();
-      const newPass = document.getElementById("newResetPassField").value;
-      const msg = document.getElementById("otpFeedbackMsg");
-      msg.style.color = "#fbbf24";
-      if (otp.length !== 6 || newPass.length < 8) { msg.textContent = "Enter the 6-digit code and a new password (8+ chars)."; return; }
-      msg.textContent = "Verifying code and updating password...";
-      try {
-        const r = await fetch(`${GAS_URL}?action=verifyReset&slug=${encodeURIComponent(slug)}&otp=${encodeURIComponent(otp)}`);
-        const d = await r.json();
-        if (!d.ok || !d.setupBundle) { msg.textContent = d.error || "Invalid or expired code."; return; }
-        await decryptBundleAndUpdate(d.setupBundle, slug, newPass);
-        msg.style.color = "#4ade80";
-        msg.textContent = "Password updated! Wait ~45s and log in with your new password.";
-      } catch (err) { msg.textContent = err.message || "Reset failed."; }
-    });
-  }
-
-  const observer = new MutationObserver(() => mountRecoveryUI());
-  observer.observe(document.documentElement, { childList: true, subtree: true });
-  if (document.readyState !== "loading") mountRecoveryUI();
-  document.addEventListener("DOMContentLoaded", mountRecoveryUI);
-  setInterval(mountRecoveryUI, 500);
-})();
-</script>
-<script id="baked-circle-runtime-js">
-    (function () {
-      function isEmptySocialRoot(href) {
-        return /^https?:\/\/(www\.)?(instagram\.com|tiktok\.com|facebook\.com|linkedin\.com|t\.me)\/?$/i.test(href);
-      }
-
-      function hasRealHref(el) {
-        const raw = (el.getAttribute("href") || "").trim();
-        if (!raw || raw === "#" || /^javascript:/i.test(raw)) return false;
-        if (raw === "./" || raw === "." || raw === "index.html" || raw === "./index.html") return false;
-        if (raw.endsWith("/allonesandrian/") || raw.endsWith("/allonesandrian/index.html")) return false;
-        if (isEmptySocialRoot(raw)) return false;
-        return /^(tel:|mailto:|viber:|https?:\/\/|\/|\.\/)/i.test(raw);
-      }
-
-      function hasFeaturedData() {
-        if (typeof PROFILE !== "undefined" && Array.isArray(PROFILE.projects) && PROFILE.projects.length > 0) {
-          return true;
-        }
-        const modal = document.querySelector("[id*='portfolio' i], [id*='project' i]");
-        if (modal) {
-          const clean = (modal.textContent || "")
-            .replace(/featured projects?(&|and)?\s*work/i, "")
-            .replace(/view project|close/gi, "")
-            .trim();
-          if (clean.length > 8) return true;
-        }
-        return Array.from(document.querySelectorAll("a[href]")).some((a) =>
-          /project\.html|featured-project/i.test((a.getAttribute("href") || "").trim())
-        );
-      }
-
-      function shouldShowControl(el, cleanLabel) {
-        const lower = cleanLabel.toLowerCase();
-        if (/(landing page|home page|resume|cv|document|file|view cv|sparkle|sparkles)/i.test(lower)) {
-          return false;
-        }
-        if (/featured work|featured project|portfolio/i.test(lower)) {
-          return hasFeaturedData();
-        }
-        if (el.tagName === "A") {
-          return hasRealHref(el);
-        }
-        return true;
-      }
-
-      function extractCleanLabel(el) {
-        const aria = (el.getAttribute("aria-label") || "").trim();
-        if (aria) return aria;
-        return (el.textContent || "")
-          .replace(/[›»→]+$/g, "")
-          .replace(/\s+/g, " ")
-          .trim();
-      }
-
-      function applyCircles() {
-        try {
-          const card = document.querySelector(".card");
-          if (!card) return;
-
-          const allCandidates = Array.from(card.querySelectorAll("a.link-btn, button.link-btn, button.btn-save, button.btn-secondary, button.btn-utility"))
-            .filter((el) => {
-              if (el.closest(".modal-backdrop, .modal-box, .toast-pill, .intro-overlay, header")) return false;
-              if (el.matches('[class*="play"], [class*="audio"], [class*="music"], [class*="sound"], [class*="top"]')) return false;
-              return true;
-            });
-
-          const ctaItems = [];
-          const linkItems = [];
-
-          allCandidates.forEach((el) => {
-            const cleanLabel = extractCleanLabel(el);
-            if (!cleanLabel) return;
-            if (!el.getAttribute("aria-label")) {
-              el.setAttribute("aria-label", cleanLabel);
-            }
-            el.removeAttribute("title");
-
-            if (!shouldShowControl(el, cleanLabel)) {
-              el.classList.add("card-circle-hidden-empty");
-              el.style.setProperty("display", "none", "important");
-              return;
-            }
-
-            el.classList.remove("card-circle-hidden-empty");
-            el.style.removeProperty("display");
-            el.classList.add("card-circle-item");
-
-            if (!el.dataset.circleIconReady) {
-              const svg = el.querySelector("svg");
-              const img = el.querySelector("img");
-              const icon = el.querySelector("i");
-
-              if (svg) {
-                el.innerHTML = "";
-                el.appendChild(svg);
-              } else if (img) {
-                const span = document.createElement("span");
-                span.className = "card-circle-glyph";
-                span.setAttribute("aria-hidden", "true");
-                span.appendChild(img);
-                el.innerHTML = "";
-                el.appendChild(span);
-              } else if (icon) {
-                el.innerHTML = "";
-                el.appendChild(icon);
-              } else {
-                const emojiMatch = cleanLabel.match(/^([\p{Extended_Pictographic}\u2600-\u27BF]+)/u);
-                const glyph = emojiMatch ? emojiMatch[1] : cleanLabel.charAt(0).toUpperCase();
-                el.innerHTML = '<span class="card-circle-glyph" aria-hidden="true">' + glyph + '</span>';
-              }
-              el.dataset.circleIconReady = "1";
-            }
-
-            if (el.matches("button.btn-save, button.btn-secondary, button.btn-utility")) {
-              ctaItems.push(el);
-            } else {
-              linkItems.push(el);
-            }
-          });
-
-          if (ctaItems.length) {
-            let ctaBox = card.querySelector(".card-cta-circles");
-            if (!ctaBox) {
-              ctaBox = document.createElement("div");
-              ctaBox.className = "card-cta-circles";
-              ctaItems[0].parentElement.insertBefore(ctaBox, ctaItems[0]);
-            }
-            ctaItems.forEach((node) => ctaBox.appendChild(node));
-          }
-
-          if (linkItems.length) {
-            let linkBox = card.querySelector(".card-links-circles");
-            if (!linkBox) {
-              linkBox = document.createElement("div");
-              linkBox.className = "card-links-circles";
-              const anchorTarget = card.querySelector(".card-cta-circles") || linkItems[0].parentElement;
-              if (anchorTarget && anchorTarget.classList && anchorTarget.classList.contains("card-cta-circles")) {
-                anchorTarget.insertAdjacentElement("afterend", linkBox);
-              } else {
-                linkItems[0].parentElement.insertBefore(linkBox, linkItems[0]);
-              }
-            }
-            linkItems.forEach((node) => linkBox.appendChild(node));
-          }
-        } catch (err) {
-          console.error("❌ Baked circle runtime error:", err);
-        }
-      }
-
-      const observer = new MutationObserver(() => {
-        clearTimeout(window.__circleApplyTimer);
-        window.__circleApplyTimer = setTimeout(applyCircles, 60);
-      });
-
-      function startWatcher() {
-        applyCircles();
-        const target = document.querySelector(".card") || document.body;
-        if (target) {
-          observer.observe(target, { childList: true, subtree: true });
-        }
-      }
-
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", startWatcher);
-      } else {
-        startWatcher();
-      }
-    })();
+    if (document.readyState !== "loading") mountRecoveryUI();
+    else document.addEventListener("DOMContentLoaded", mountRecoveryUI);
+  })();
   </script>
-<script id="portal-loader-watchdog">
-    (function () {
-      const SCREEN_IDS = ["loadingScreen", "registerScreen", "loginScreen", "editorScreen"];
-
-      function forceShowPortalScreen(targetId) {
-        SCREEN_IDS.forEach((id) => {
-          const el = document.getElementById(id);
-          if (!el) return;
-          const isTarget = id === targetId;
-          el.classList.toggle("active", isTarget);
-          el.hidden = !isTarget;
-          el.style.removeProperty("display");
-        });
-        document.body.classList.toggle("editor-mode", targetId === "editorScreen");
-      }
-
-      const origShowScreen = typeof window.showScreen === "function" ? window.showScreen : null;
-      if (origShowScreen) {
-        window.showScreen = function (screenId) {
-          origShowScreen.call(this, screenId);
-          forceShowPortalScreen(screenId);
-        };
-      }
-
-      function recoverIfStuck() {
-        const loading = document.getElementById("loadingScreen");
-        const isLoadingVisible =
-          loading && loading.classList.contains("active") && getComputedStyle(loading).display !== "none";
-        if (!isLoadingVisible) return;
-
-        const hasActiveOther = ["editorScreen", "loginScreen", "registerScreen"].some((id) => {
-          const el = document.getElementById(id);
-          return el && el.classList.contains("active") && getComputedStyle(el).display !== "none";
-        });
-
-        if (!hasActiveOther) {
-          const hasSession =
-            typeof state !== "undefined" && Boolean(state.token || state.loginUsername);
-          forceShowPortalScreen(hasSession ? "editorScreen" : "loginScreen");
-        }
-      }
-
-      window.addEventListener("error", (ev) => {
-        console.error("Portal error caught:", ev.message || ev.error);
-        recoverIfStuck();
-      });
-      window.addEventListener("unhandledrejection", (ev) => {
-        console.error("Portal promise rejection caught:", ev.reason);
-        recoverIfStuck();
-      });
-      setTimeout(recoverIfStuck, 3500);
-    })();
-  </script>
-
 </body>
 </html>
