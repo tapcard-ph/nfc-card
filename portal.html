@@ -1538,6 +1538,352 @@
       const profileJson = JSON.stringify(profile, null, 2).replace(ltRegex, "\\u003c");
       const cardSurfaceCss = profile.bgUrl
         ? `linear-gradient(rgba(9, 13, 22, 0.56), rgba(9, 13, 22, 0.74)), url('${profile.bgUrl}') center / cover no-repeat`
+        : `linear-gradient(165deg, ${profile.bgColor} 0%, color-mix(in srgb, ${profile.bgColor} 78%, #020617) 100%)`;
+
+      const avatarMarkup = profile.avatarUrl
+        ? `<img src="${escapeHtml(profile.avatarUrl)}" alt="${escapeHtml(profile.fullName)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />`
+        : `<span>${escapeHtml(profile.initials)}</span>`;
+
+      const brandClassFor = (label = "", url = "") => {
+        const s = `${label} ${url}`.toLowerCase();
+        if (s.startsWith("tel:") || /phone|call|sms/.test(s)) return "brand-phone";
+        if (s.startsWith("mailto:") || /email|mail/.test(s)) return "brand-email";
+        if (/viber/.test(s)) return "brand-viber";
+        if (/t\.me|telegram/.test(s)) return "brand-telegram";
+        if (/facebook|fb\.com/.test(s)) return "brand-facebook";
+        if (/instagram/.test(s)) return "brand-instagram";
+        if (/linkedin/.test(s)) return "brand-linkedin";
+        if (/discord/.test(s)) return "brand-discord";
+        if (/tiktok/.test(s)) return "brand-tiktok";
+        return "";
+      };
+
+      const linksMarkup = profile.links.map(l => {
+        const href = (l.action === "phone-menu" && profile.phone) ? `tel:${profile.phone}` : (l.url || "#");
+        const brandCls = brandClassFor(l.label, href);
+        const targetAttrs = href.startsWith("tel:") || href.startsWith("mailto:") ? "" : ` target="_blank" rel="noopener noreferrer"`;
+        return `<a class="link-btn ${brandCls}" href="${escapeHtml(href)}"${targetAttrs} aria-label="${escapeHtml(l.label)}"><span>${escapeHtml(l.label)}</span></a>`;
+      }).join("\n        ");
+
+      const skillsMarkup = profile.skillList.length
+        ? `<div class="skills-row">${profile.skillList.map(s => `<span class="skill-pill">${escapeHtml(s)}</span>`).join("")}</div>`
+        : "";
+
+      const projectsMarkup = profile.projects.length
+        ? `<div class="projects-wrap">${profile.projects.map(p => `
+            <button type="button" class="proj-btn" onclick="handleProjectClick('${escapeHtml((p.title || "").replace(/'/g, "\\'"))}', '${escapeHtml((p.url || "").replace(/'/g, "\\'"))}')">
+              <span class="proj-title">${escapeHtml(p.title)}</span>
+              ${p.desc ? `<span class="proj-desc">${escapeHtml(p.desc)}</span>` : ""}
+            </button>`).join("")}</div>`
+        : "";
+
+      return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(profile.fullName)} — Digital Card</title>
+  <style>
+    :root {
+      --bg-base: ${profile.bgColor};
+      --accent: ${rawForm.accentColor};
+      --text-main: ${profile.cardTextColor};
+      --text-muted: ${profile.cardMutedColor};
+      --border-subtle: ${profile.cardBorderColor};
+      --mx: 50%;
+      --my: 50%;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(56, 189, 248, 0.14), transparent 45%),
+        radial-gradient(circle at 80% 85%, rgba(16, 185, 129, 0.16), transparent 50%),
+        #070b14;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px 14px;
+      color: var(--text-main);
+      perspective: 1100px;
+    }
+    .card-shell {
+      width: 100%;
+      max-width: 420px;
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out;
+    }
+    .card {
+      position: relative;
+      width: 100%;
+      background: ${cardSurfaceCss};
+      border: 1px solid var(--border-subtle);
+      border-radius: 30px;
+      padding: 30px 22px 26px;
+      text-align: center;
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle 240px at var(--mx) var(--my), rgba(255, 255, 255, 0.13), transparent 75%);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .card:hover::before { opacity: 1; }
+    .avatar-ring {
+      width: 102px;
+      height: 102px;
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      padding: 3px;
+      background: linear-gradient(135deg, var(--accent), #34d399, var(--accent));
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.35);
+    }
+    .avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--accent);
+      overflow: hidden;
+    }
+    h1 { font-size: 1.48rem; font-weight: 800; letter-spacing: -0.01em; margin-bottom: 4px; }
+    .role { font-size: 0.92rem; color: #7dd3fc; font-weight: 600; margin-bottom: 6px; }
+    .meta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .bio { font-size: 0.88rem; line-height: 1.52; margin: 6px 0 16px; }
+    .skills-row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 16px; }
+    .skill-pill {
+      font-size: 0.74rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .cta-row { display: flex; gap: 10px; margin-bottom: 18px; }
+    .btn-save, .btn-cv {
+      flex: 1;
+      padding: 12px 10px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: none;
+      border: none;
+      transition: transform 0.16s ease, filter 0.16s ease;
+    }
+    .btn-save { background: var(--accent); color: #090d16; box-shadow: 0 8px 20px rgba(56, 189, 248, 0.28); }
+    .btn-cv { background: rgba(255, 255, 255, 0.12); color: var(--text-main); border: 1px solid var(--border-subtle); }
+    .btn-save:hover, .btn-cv:hover { transform: translateY(-2px); filter: brightness(1.07); }
+    .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 18px; }
+    .link-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: ${profile.buttonColor};
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.64rem;
+      text-align: center;
+      padding: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.34);
+      transition: transform 0.18s ease, filter 0.18s ease;
+    }
+    .link-btn:hover { transform: translateY(-3px) scale(1.05); filter: brightness(1.08); }
+    .brand-phone    { background: linear-gradient(145deg, #22c55e, #15803d); }
+    .brand-email    { background: linear-gradient(145deg, #ea4335, #b91c1c); }
+    .brand-viber    { background: linear-gradient(145deg, #8b5cf6, #665cac); }
+    .brand-telegram { background: linear-gradient(145deg, #29b6f6, #0288d1); }
+    .brand-facebook { background: linear-gradient(145deg, #1877f2, #1256b8); }
+    .brand-instagram { background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%); }
+    .brand-linkedin { background: linear-gradient(145deg, #0a66c2, #004182); }
+    .brand-discord  { background: linear-gradient(145deg, #5865f2, #404eed); }
+    .brand-tiktok   { background: #010101; border: 1.5px solid rgba(255, 255, 255, 0.35); box-shadow: -2px -1px 0 rgba(37, 244, 238, 0.65), 2px 1px 0 rgba(254, 44, 85, 0.65), 0 8px 18px rgba(0, 0, 0, 0.45); }
+    .projects-wrap { margin-top: 6px; text-align: left; display: flex; flex-direction: column; gap: 9px; }
+    .proj-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.28);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+    .proj-btn:hover { transform: translateY(-2px); border-color: var(--accent); background: rgba(56, 189, 248, 0.12); }
+    .proj-title { font-size: 0.86rem; font-weight: 700; color: #7dd3fc; }
+    .proj-desc { font-size: 0.78rem; color: var(--text-muted); margin-top: 3px; line-height: 1.4; }
+    .toast-pill { margin-top: 12px; font-size: 0.8rem; color: #7dd3fc; min-height: 18px; }
+  </style>
+</head>
+<body>
+  <div class="card-shell" id="cardShell">
+    <main class="card" id="cardSurface">
+      <div class="avatar-ring">
+        <div class="avatar">${avatarMarkup}</div>
+      </div>
+      <h1>${escapeHtml(profile.fullName)}</h1>
+      ${profile.role ? `<div class="role">${escapeHtml(profile.role)}${profile.organization ? ` • ${escapeHtml(profile.organization)}` : ""}</div>` : ""}
+      ${profile.location ? `<div class="meta">📍 ${escapeHtml(profile.location)}</div>` : ""}
+      ${profile.education ? `<div class="meta">🎓 ${escapeHtml(profile.education)}</div>` : ""}
+      ${profile.availability ? `<div class="meta">✨ ${escapeHtml(profile.availability)}</div>` : ""}
+      ${profile.bio ? `<p class="bio">${escapeHtml(profile.bio)}</p>` : ""}
+      ${skillsMarkup}
+      <div class="cta-row">
+        <button type="button" class="btn-save" id="saveVcfBtn">Save to Contacts</button>
+        ${profile.cvPreviewUrl ? `<button type="button" class="btn-cv" id="openCvModalBtn">View CV</button>` : ""}
+      </div>
+      <div class="links">
+        ${linksMarkup}
+      </div>
+      ${projectsMarkup}
+      ${profile.musicSrc ? `<audio id="cardAudio" src="${escapeHtml(profile.musicSrc)}" loop preload="auto"></audio>` : ""}
+      <div class="toast-pill" id="toastMsg"></div>
+    </main>
+  </div>
+  ${profile.cvPreviewUrl ? `
+  <div id="cvPreviewModal" style="display:none;position:fixed;inset:0;background:rgba(4,7,15,0.82);backdrop-filter:blur(6px);z-index:80;align-items:center;justify-content:center;padding:16px;">
+    <div style="width:100%;max-width:540px;max-height:88vh;background:#0f172a;color:#f8fafc;border:1px solid rgba(255,255,255,0.18);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,0.75);">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <strong style="font-size:0.95rem;">${escapeHtml(profile.cvFileName || "Curriculum Vitae")}</strong>
+        <button type="button" id="closeCvModalBtn" style="background:none;border:none;color:#94a3b8;font-size:1.4rem;cursor:pointer;line-height:1;">&times;</button>
+      </div>
+      ${profile.cvExt === "pdf"
+        ? `<iframe src="${escapeHtml(profile.cvPreviewUrl)}" title="CV Preview" style="width:100%;height:65vh;border:none;border-radius:12px;background:#fff;"></iframe>`
+        : `<div style="padding:18px;border-radius:12px;background:rgba(255,255,255,0.06);text-align:center;">
+            <p style="font-size:0.88rem;margin-bottom:12px;">Word document (${escapeHtml(profile.cvFileName || "CV")}) is ready to download.</p>
+            <a href="${escapeHtml(profile.cvPreviewUrl)}" download="${escapeHtml(profile.cvFileName || "CV")}" style="display:inline-block;padding:10px 16px;border-radius:10px;background:#38bdf8;color:#090d16;font-weight:700;text-decoration:none;">Download CV</a>
+          </div>`
+      }
+    </div>
+  </div>` : ""}
+  <script id="card-data" type="application/json">${safeRawJson}${CLOSE_SCRIPT}
+  <script>
+    const PROFILE = ${profileJson};
+    const shell = document.getElementById("cardShell");
+    const surface = document.getElementById("cardSurface");
+    if (shell && surface) {
+      surface.addEventListener("pointermove", (e) => {
+        const rect = surface.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        surface.style.setProperty("--mx", `${x}px`);
+        surface.style.setProperty("--my", `${y}px`);
+        const rotateY = ((x / rect.width) - 0.5) * 7;
+        const rotateX = (0.5 - (y / rect.height)) * 7;
+        shell.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+      });
+      surface.addEventListener("pointerleave", () => {
+        shell.style.transform = "rotateX(0deg) rotateY(0deg)";
+      });
+    }
+    function showToast(msg) {
+      const toast = document.getElementById("toastMsg");
+      if (!toast) return;
+      toast.textContent = msg;
+      setTimeout(() => { toast.textContent = ""; }, 3500);
+    }
+    function handleProjectClick(title, url) {
+      if (url) {
+        window.open(url, "_blank", "noopener,noreferrer");
+        return;
+      }
+      showToast(`${title} — details ready to link`);
+    }
+    const audioEl = document.getElementById("cardAudio");
+    if (audioEl) {
+      audioEl.play().catch(() => {
+        document.addEventListener("pointerdown", () => audioEl.play().catch(() => {}), { once: true });
+      });
+    }
+    document.getElementById("saveVcfBtn").addEventListener("click", () => {
+      const lines = [
+        "BEGIN:VCARD",
+        "VERSION:3.0",
+        "N:" + PROFILE.lastName + ";" + PROFILE.firstName + ";;;",
+        "FN:" + PROFILE.fullName,
+        PROFILE.organization ? "ORG:" + PROFILE.organization : "",
+        PROFILE.role ? "TITLE:" + PROFILE.role : "",
+        PROFILE.phone ? "TEL;TYPE=CELL:" + PROFILE.phone : "",
+        PROFILE.email ? "EMAIL:" + PROFILE.email : "",
+        "END:VCARD"
+      ].filter(Boolean).join("\\r\\n");
+      const blob = new Blob([lines], { type: "text/vcard;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = PROFILE.firstName + "_" + PROFILE.lastName + ".vcf";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Contact card downloaded — tap to open & save.");
+    });
+    const openCvModalBtn = document.getElementById("openCvModalBtn");
+    const cvPreviewModal = document.getElementById("cvPreviewModal");
+    const closeCvModalBtn = document.getElementById("closeCvModalBtn");
+    if (openCvModalBtn && cvPreviewModal) {
+      openCvModalBtn.addEventListener("click", () => {
+        cvPreviewModal.style.display = "flex";
+      });
+    }
+    if (closeCvModalBtn && cvPreviewModal) {
+      closeCvModalBtn.addEventListener("click", () => {
+        cvPreviewModal.style.display = "none";
+      });
+      cvPreviewModal.addEventListener("click", (e) => {
+        if (e.target === cvPreviewModal) cvPreviewModal.style.display = "none";
+      });
+    }
+  ${CLOSE_SCRIPT}
+</body>
+</html>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(new RegExp("\\x3c", "g"), "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function generateCardHtml({ rawForm, profile }) {
+      const ltRegex = new RegExp("\\x3c", "g");
+      const safeRawJson = JSON.stringify(rawForm).replace(ltRegex, "\\u003c");
+      const profileJson = JSON.stringify(profile, null, 2).replace(ltRegex, "\\u003c");
+      const cardSurfaceCss = profile.bgUrl
+        ? `linear-gradient(rgba(9, 13, 22, 0.56), rgba(9, 13, 22, 0.74)), url('${profile.bgUrl}') center / cover no-repeat`
         : `linear-gradient(180deg, ${profile.bgColor} 0%, color-mix(in srgb, ${profile.bgColor} 84%, #000000) 100%)`;
 
       const avatarMarkup = profile.avatarUrl
