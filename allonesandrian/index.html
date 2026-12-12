@@ -493,74 +493,9 @@
     }
   
   
-    /* ===== Featured Project Access ===== */
-    .fp-modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.68);
-      backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 9999;
-    }
-    .fp-modal-backdrop.is-open {
-      display: flex;
-    }
-    .fp-modal-card {
-      width: 100%;
-      max-width: 360px;
-      background: #0b241c;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 20px;
-      padding: 22px 20px;
-      color: #f4fbf8;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-      text-align: center;
-    }
-    .fp-modal-title {
-      margin: 0 0 8px;
-      font-size: 1.15rem;
-      font-weight: 700;
-    }
-    .fp-modal-body {
-      margin: 0 0 18px;
-      font-size: 0.92rem;
-      line-height: 1.5;
-      color: rgba(244, 251, 248, 0.85);
-      white-space: pre-line;
-    }
-    .fp-modal-actions {
-      display: flex;
-      gap: 10px;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-    .fp-btn {
-      border: 0;
-      border-radius: 999px;
-      padding: 10px 16px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .fp-btn-primary {
-      background: #10b981;
-      color: #052017;
-    }
-    .fp-btn-close {
-      background: rgba(255, 255, 255, 0.12);
-      color: #f4fbf8;
-    }
-  
-  
-    /* ===== Featured Project Modal & Button ===== */
-    .fp-backdrop {
+    
+    /* ===== Clean Featured Project ===== */
+    .cfp-backdrop {
       position: fixed;
       inset: 0;
       background: rgba(0, 0, 0, 0.72);
@@ -569,12 +504,12 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
-      z-index: 9999;
+      z-index: 99999;
     }
-    .fp-backdrop.open {
-      display: flex;
+    .cfp-backdrop.is-open {
+      display: flex !important;
     }
-    .fp-dialog {
+    .cfp-card {
       width: 100%;
       max-width: 360px;
       background: #0b241c;
@@ -585,25 +520,25 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
       text-align: center;
     }
-    .fp-title {
+    .cfp-title {
       margin: 0 0 10px;
       font-size: 1.15rem;
       font-weight: 700;
     }
-    .fp-desc {
+    .cfp-summary {
       margin: 0 0 18px;
       font-size: 0.92rem;
       line-height: 1.5;
       color: rgba(244, 251, 248, 0.88);
       white-space: pre-line;
     }
-    .fp-actions {
+    .cfp-actions {
       display: flex;
       gap: 10px;
       justify-content: center;
       flex-wrap: wrap;
     }
-    .fp-btn {
+    .cfp-btn {
       border: 0;
       border-radius: 999px;
       padding: 10px 16px;
@@ -615,11 +550,11 @@
       align-items: center;
       justify-content: center;
     }
-    .fp-btn-view {
+    .cfp-btn-view {
       background: #10b981;
       color: #052017;
     }
-    .fp-btn-close {
+    .cfp-btn-close {
       background: rgba(255, 255, 255, 0.14);
       color: #f4fbf8;
     }
@@ -1333,334 +1268,74 @@
     })();
   </script>
 
-<script id="featured-project-access-js">
+
+
+
+<script id="clean-featured-project-js">
     (function () {
-      function extractProjectData() {
-        const result = {
-          title: "Featured Project",
-          summary: "",
-          url: ""
-        };
+      const DEFAULT_DATA = {"title":"Featured Project","summary":"Check out my featured project showcase, build notes, and live preview.","url":"./project.html"};
 
-        // 1. Scan visible or hidden elements outside our modal/circle deck
-        const nodes = Array.from(document.querySelectorAll("body *")).filter((el) => {
-          return !el.closest("#fpModalBackdrop, #featuredProjectCircleBtn, .card-cta-circles, .card-links-circles, script, style");
-        });
-
-        for (const el of nodes) {
-          const idCls = ((el.id || "") + " " + (typeof el.className === "string" ? el.className : "")).toLowerCase();
-          const txt = (el.textContent || "").replace(/\s+/g, " ").trim();
-          const isProjectNode =
-            /(project|featured|showcase|portfolio)/i.test(idCls) ||
-            (/(featured project|project title|project name)/i.test(txt) && txt.length < 600);
-
-          if (isProjectNode && txt) {
-            const heading = el.querySelector("h1, h2, h3, h4, strong, [class*='title'], [class*='name']");
-            if (heading && heading.textContent.trim()) {
-              result.title = heading.textContent.replace(/\s+/g, " ").trim();
-            }
-            const desc = el.querySelector("p, [class*='desc'], [class*='summary'], [class*='body']");
-            if (desc && desc.textContent.trim()) {
-              result.summary = desc.textContent.replace(/\s+/g, " ").trim();
-            } else {
-              const cleaned = txt.replace(result.title, "").replace(/^featured project[:\s-]*/i, "").trim();
-              if (cleaned.length > 8) result.summary = cleaned;
-            }
-            const link = el.tagName === "A" ? el : el.querySelector("a[href]");
-            if (link && link.getAttribute("href")) {
-              result.url = link.getAttribute("href").trim();
-            }
-            if (result.summary || result.url) break;
-          }
+      function getProjectInfo() {
+        const info = { ...DEFAULT_DATA };
+        const portfolioModal = document.querySelector("[id*='portfolio' i], [id*='project' i]");
+        if (portfolioModal && !portfolioModal.classList.contains("cfp-backdrop")) {
+          const h = portfolioModal.querySelector("h1, h2, h3, h4, .modal-title, strong");
+          const p = portfolioModal.querySelector("p, .modal-desc, .project-desc");
+          if (h && h.textContent.trim()) info.title = h.textContent.replace(/\s+/g, " ").trim();
+          if (p && p.textContent.trim()) info.summary = p.textContent.replace(/\s+/g, " ").trim();
         }
-
-        // 2. Fallback: scan inline scripts for JSON/object fields (featuredProject / projectTitle / projectDesc / projectUrl)
-        if (!result.summary && !result.url) {
-          const scriptsText = Array.from(document.querySelectorAll("script:not(#featured-project-access-js)"))
-            .map(s => s.textContent || "")
-            .join("\n");
-
-          const titleMatch = scriptsText.match(/(?:featuredProjectTitle|projectTitle|project_name|projectName)\s*[:=]\s*["'`]([^"'`]+)["'`]/i);
-          const descMatch = scriptsText.match(/(?:featuredProjectDesc|featuredProjectSummary|projectDesc|projectDescription|project_desc)\s*[:=]\s*["'`]([^"'`]+)["'`]/i);
-          const urlMatch = scriptsText.match(/(?:featuredProjectUrl|featuredProjectLink|projectUrl|projectLink|project_url)\s*[:=]\s*["'`](https?://[^"'`]+)["'`]/i);
-
-          if (titleMatch) result.title = titleMatch[1].trim();
-          if (descMatch) result.summary = descMatch[1].trim();
-          if (urlMatch) result.url = urlMatch[1].trim();
-        }
-
-        if (!result.summary) {
-          result.summary = "No project description found in the page yet—check the console log or add your project details.";
-        }
-        return result;
+        return info;
       }
 
-      function renderFeaturedProjectModal(data) {
-        let backdrop = document.getElementById("fpModalBackdrop");
-        if (!backdrop) {
-          backdrop = document.createElement("div");
-          backdrop.id = "fpModalBackdrop";
-          backdrop.className = "fp-modal-backdrop";
-          backdrop.setAttribute("role", "dialog");
-          backdrop.setAttribute("aria-modal", "true");
-          document.body.appendChild(backdrop);
+      function setupCleanFeaturedProject() {
+        try {
+          const info = getProjectInfo();
 
-          backdrop.addEventListener("click", (e) => {
-            if (e.target === backdrop) backdrop.classList.remove("is-open");
+          // Hide any legacy utility trigger so only the circular icon button is visible
+          const legacyBtn = document.getElementById("openPortfolioBtn");
+          if (legacyBtn) legacyBtn.style.setProperty("display", "none", "important");
+
+          // Remove any leftover duplicate star buttons
+          ["featuredProjectCircleBtn", "fpStarBtn", "featuredWorkCircleBtn"].forEach((id) => {
+            const old = document.getElementById(id);
+            if (old) old.remove();
           });
-        }
 
-        backdrop.setAttribute("aria-label", data.title);
-        const viewBtnHtml = data.url
-          ? '<a class="fp-btn fp-btn-primary" href="' + data.url.replace(/"/g, "&quot;") + '" target="_blank" rel="noopener noreferrer">View Project</a>'
-          : "";
-
-        backdrop.innerHTML =
-          '<div class="fp-modal-card">' +
-            '<h3 class="fp-modal-title">' + data.title.replace(/</g, "&lt;") + '</h3>' +
-            '<p class="fp-modal-body">' + data.summary.replace(/</g, "&lt;") + '</p>' +
-            '<div class="fp-modal-actions">' +
-              viewBtnHtml +
-              '<button type="button" class="fp-btn fp-btn-close" id="fpCloseBtn">Close</button>' +
-            '</div>' +
-          '</div>';
-
-        backdrop.querySelector("#fpCloseBtn").addEventListener("click", () => {
-          backdrop.classList.remove("is-open");
-        });
-      }
-
-      function initFeaturedProjectAccess() {
-        try {
-          const data = extractProjectData();
-          console.log("📌 Featured Project loaded:", data);
-          renderFeaturedProjectModal(data);
-
-          const linksGroup = document.querySelector(".card-links-circles");
-          const card = document.querySelector(".card, #mainCard, main") || document.body;
-          const host = linksGroup || card;
-
-          let btn = document.getElementById("featuredProjectCircleBtn");
-          if (!btn) {
-            btn = document.createElement("button");
-            btn.type = "button";
-            btn.id = "featuredProjectCircleBtn";
-            btn.className = "card-circle-item inplace-circle-btn";
-            btn.setAttribute("aria-label", data.title || "Featured Project");
-            btn.innerHTML =
-              '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-                '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>' +
-              '</svg>';
-          }
-
-          if (!btn.dataset.fpBound) {
-            btn.dataset.fpBound = "1";
-            btn.addEventListener("click", (e) => {
-              e.preventDefault();
-              const modal = document.getElementById("fpModalBackdrop");
-              if (modal) modal.classList.add("is-open");
-            });
-          }
-
-          if (btn.parentElement !== host) {
-            host.appendChild(btn);
-          }
-        } catch (err) {
-          console.error("❌ Featured project access error:", err);
-        }
-      }
-
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", () => setTimeout(initFeaturedProjectAccess, 240));
-      } else {
-        setTimeout(initFeaturedProjectAccess, 240);
-      }
-      setTimeout(initFeaturedProjectAccess, 500);
-    })();
-  </script>
-<script id="featured-project-modal-js">
-    (function () {
-      function readPageProjectDetails() {
-        const out = { title: "Featured Project", desc: "", url: "" };
-        const candidates = Array.from(document.querySelectorAll("body *")).filter((el) => {
-          if (el.closest("#fpBackdrop, #fpStarBtn, script, style")) return false;
-          const txt = (el.textContent || "").replace(/\s+/g, " ").trim();
-          const href = el.getAttribute("href") || "";
-          return (
-            (/featured project|project/i.test(txt) && txt.length >= 12 && txt.length <= 500) ||
-            /project|planner|pawmart/i.test(href)
-          );
-        });
-
-        // Prefer the most specific (shortest non-empty) project block
-        candidates.sort((a, b) => (a.textContent || "").trim().length - (b.textContent || "").trim().length);
-
-        for (const el of candidates) {
-          const txt = (el.textContent || "").replace(/\s+/g, " ").trim();
-          const link = el.tagName === "A" ? el : el.querySelector("a[href]");
-          if (link && link.getAttribute("href") && !out.url) {
-            out.url = link.getAttribute("href").trim();
-          }
-          if (txt && !out.desc && !/^(featured project|project)$/i.test(txt)) {
-            const parts = txt.split(/featured project[:\s-]*/i);
-            out.desc = (parts[parts.length - 1] || txt).trim();
-          }
-          const heading = el.querySelector("h1, h2, h3, h4, strong");
-          if (heading && heading.textContent.trim()) {
-            out.title = heading.textContent.replace(/\s+/g, " ").trim();
-          }
-          if (out.desc || out.url) break;
-        }
-
-        if (!out.desc) {
-          out.desc = "Featured project details are saved on this card.";
-        }
-        return out;
-      }
-
-      function findCircleHost() {
-        return (
-          document.querySelector(".card-links-circles") ||
-          document.querySelector(".aligned-circle-deck") ||
-          document.querySelector(".card-cta-circles") ||
-          (document.querySelector(".card-circle-item, .inplace-circle-btn") &&
-            document.querySelector(".card-circle-item, .inplace-circle-btn").parentElement) ||
-          document.querySelector(".card, #mainCard, main") ||
-          document.body
-        );
-      }
-
-      function mountFeaturedProjectUI() {
-        try {
-          const info = readPageProjectDetails();
-          console.log("📌 Extracted Featured Project:", info);
-
-          let backdrop = document.getElementById("fpBackdrop");
+          // Build clean modal once
+          let backdrop = document.getElementById("cfpBackdrop");
           if (!backdrop) {
             backdrop = document.createElement("div");
-            backdrop.id = "fpBackdrop";
-            backdrop.className = "fp-backdrop";
+            backdrop.id = "cfpBackdrop";
+            backdrop.className = "cfp-backdrop";
             backdrop.setAttribute("role", "dialog");
             backdrop.setAttribute("aria-modal", "true");
             document.body.appendChild(backdrop);
 
             backdrop.addEventListener("click", (e) => {
-              if (e.target === backdrop) backdrop.classList.remove("open");
+              if (e.target === backdrop) backdrop.classList.remove("is-open");
             });
           }
 
           backdrop.setAttribute("aria-label", info.title);
-          const viewLink = info.url
-            ? '<a class="fp-btn fp-btn-view" href="' + info.url.replace(/"/g, "&quot;") + '" target="_blank" rel="noopener noreferrer">View Project</a>'
+          const viewHtml = info.url
+            ? '<a class="cfp-btn cfp-btn-view" href="' + info.url.replace(/"/g, "&quot;") + '">View Project</a>'
             : "";
 
           backdrop.innerHTML =
-            '<div class="fp-dialog">' +
-              '<h3 class="fp-title">' + info.title.replace(/</g, "&lt;") + '</h3>' +
-              '<p class="fp-desc">' + info.desc.replace(/</g, "&lt;") + '</p>' +
-              '<div class="fp-actions">' +
-                viewLink +
-                '<button type="button" class="fp-btn fp-btn-close" id="fpClose">Close</button>' +
+            '<div class="cfp-card">' +
+              '<h3 class="cfp-title">' + info.title.replace(/</g, "&lt;") + '</h3>' +
+              '<p class="cfp-summary">' + info.summary.replace(/</g, "&lt;") + '</p>' +
+              '<div class="cfp-actions">' +
+                viewHtml +
+                '<button type="button" class="cfp-btn cfp-btn-close" id="cfpCloseBtn">Close</button>' +
               '</div>' +
             '</div>';
 
-          backdrop.querySelector("#fpClose").addEventListener("click", () => {
-            backdrop.classList.remove("open");
+          backdrop.querySelector("#cfpCloseBtn").addEventListener("click", () => {
+            backdrop.classList.remove("is-open");
           });
 
-          const host = findCircleHost();
-          let btn = document.getElementById("fpStarBtn");
-          if (!btn) {
-            btn = document.createElement("button");
-            btn.type = "button";
-            btn.id = "fpStarBtn";
-            btn.className = "card-circle-item inplace-circle-btn";
-            btn.setAttribute("aria-label", info.title);
-            btn.style.cssText =
-              "width:54px;height:54px;min-width:54px;min-height:54px;border-radius:50%;" +
-              "display:inline-flex;align-items:center;justify-content:center;padding:0;margin:0;";
-            btn.innerHTML =
-              '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-                '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>' +
-              '</svg>';
-          }
-
-          if (!btn.dataset.fpBound) {
-            btn.dataset.fpBound = "1";
-            btn.addEventListener("click", (e) => {
-              e.preventDefault();
-              document.getElementById("fpBackdrop").classList.add("open");
-            });
-          }
-
-          if (btn.parentElement !== host) {
-            host.appendChild(btn);
-          }
-        } catch (err) {
-          console.error("❌ Featured project mount error:", err);
-        }
-      }
-
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", () => setTimeout(mountFeaturedProjectUI, 250));
-      } else {
-        setTimeout(mountFeaturedProjectUI, 250);
-      }
-      setTimeout(mountFeaturedProjectUI, 600);
-    })();
-  </script>
-<script id="wire-featured-portfolio-modal-js">
-    (function () {
-      const OVERRIDE_URL = "";
-
-      function fixModalProjectLinks(modalEl) {
-        if (!modalEl) return;
-        modalEl.querySelectorAll("a").forEach((a) => {
-          const raw = (a.getAttribute("href") || "").trim();
-          if (OVERRIDE_URL) {
-            a.setAttribute("href", OVERRIDE_URL);
-            a.setAttribute("target", "_blank");
-            a.setAttribute("rel", "noopener noreferrer");
-            return;
-          }
-          if (!raw || raw === "#" || /^javascript:/i.test(raw)) {
-            a.addEventListener("click", (e) => e.preventDefault());
-            return;
-          }
-          if (/^(tapcard-ph.github.io|github.com|www.)/i.test(raw)) {
-            a.setAttribute("href", "https://" + raw.replace(/^/+/, ""));
-            a.setAttribute("target", "_blank");
-            a.setAttribute("rel", "noopener noreferrer");
-          } else if (!/^https?:///i.test(raw) && !raw.startsWith("mailto:") && !raw.startsWith("tel:")) {
-            // Avoid 404 on unresolvable relative project links
-            a.removeAttribute("href");
-            a.style.opacity = "0.65";
-            a.title = "Project link coming soon";
-          }
-        });
-      }
-
-      function openBuiltInFeaturedModal() {
-        const nativeBtn = document.getElementById("openPortfolioBtn");
-        if (nativeBtn) {
-          nativeBtn.click();
-        }
-        const modals = Array.from(document.querySelectorAll(".modal-backdrop, .modal, [id*='portfolio' i], [id*='project' i]"))
-          .filter((el) => /featured projects|featured work|portfolio/i.test(el.textContent || ""));
-        modals.forEach((m) => {
-          fixModalProjectLinks(m);
-          m.style.display = "flex";
-          m.classList.add("open", "active", "show", "is-open");
-        });
-      }
-
-      function attachTrigger() {
-        try {
-          const nativeBtn = document.getElementById("openPortfolioBtn");
-          if (nativeBtn) {
-            nativeBtn.style.setProperty("display", "none", "important");
-          }
-
+          // Mount star circle into the active circle grid
           const host =
             document.querySelector(".card-links-circles") ||
             document.querySelector(".aligned-circle-deck") ||
@@ -1669,46 +1344,36 @@
             document.querySelector(".card, #mainCard, main") ||
             document.body;
 
-          let trigger = document.getElementById("featuredWorkCircleBtn");
-          if (!trigger) {
-            trigger = document.createElement("button");
-            trigger.type = "button";
-            trigger.id = "featuredWorkCircleBtn";
-            trigger.className = "card-circle-item inplace-circle-btn";
-            trigger.setAttribute("aria-label", "Featured Projects & Work");
-            trigger.style.cssText =
-              "width:54px;height:54px;min-width:54px;min-height:54px;border-radius:50%;" +
-              "display:inline-flex;align-items:center;justify-content:center;padding:0;margin:0;";
-            trigger.innerHTML =
-              '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-                '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>' +
-              '</svg>';
-          }
+          const starBtn = document.createElement("button");
+          starBtn.type = "button";
+          starBtn.id = "cleanFeaturedStarBtn";
+          starBtn.className = "card-circle-item inplace-circle-btn";
+          starBtn.setAttribute("aria-label", info.title);
+          starBtn.style.cssText =
+            "width:54px;height:54px;min-width:54px;min-height:54px;border-radius:50%;" +
+            "display:inline-flex;align-items:center;justify-content:center;padding:0;margin:0;";
+          starBtn.innerHTML =
+            '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+              '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>' +
+            '</svg>';
 
-          if (!trigger.dataset.fwBound) {
-            trigger.dataset.fwBound = "1";
-            trigger.addEventListener("click", (e) => {
-              e.preventDefault();
-              openBuiltInFeaturedModal();
-            });
-          }
+          starBtn.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            backdrop.classList.add("is-open");
+          });
 
-          if (trigger.parentElement !== host) {
-            host.appendChild(trigger);
-          }
-
-          document.querySelectorAll(".modal-backdrop, .modal, [id*='portfolio' i], [id*='project' i]").forEach(fixModalProjectLinks);
+          host.appendChild(starBtn);
         } catch (err) {
-          console.error("❌ Featured portfolio modal wire error:", err);
+          console.error("❌ Clean featured project error:", err);
         }
       }
 
       if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", () => setTimeout(attachTrigger, 250));
+        document.addEventListener("DOMContentLoaded", () => setTimeout(setupCleanFeaturedProject, 350));
       } else {
-        setTimeout(attachTrigger, 250);
+        setTimeout(setupCleanFeaturedProject, 350);
       }
-      setTimeout(attachTrigger, 600);
     })();
   </script>
 </body>
