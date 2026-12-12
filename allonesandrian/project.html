@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Featured Projects — Andrian P. Allones</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #0f3d2e 0%, #05140f 75%);
+      color: #f4fbf8;
+      display: flex;
+      justify-content: center;
+      padding: 28px 16px 44px;
+    }
+    .container {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: #a7f3d0;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(110, 231, 183, 0.28);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .back-link:hover {
+      background: rgba(16, 185, 129, 0.24);
+      transform: translateY(-1px);
+    }
+    .header-card, .project-card {
+      background: rgba(10, 31, 24, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 22px;
+      padding: 22px 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.48);
+    }
+    .header-card h1 {
+      margin: 0 0 6px;
+      font-size: 1.4rem;
+      font-weight: 750;
+      letter-spacing: -0.01em;
+    }
+    .header-card p {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: rgba(244, 251, 248, 0.78);
+    }
+    .project-card.is-hero {
+      border-color: rgba(16, 185, 129, 0.42);
+      background: linear-gradient(160deg, rgba(16, 56, 42, 0.92) 0%, rgba(9, 28, 22, 0.94) 100%);
+    }
+    .badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(110, 231, 183, 0.28);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .year-tag {
+      font-size: 0.78rem;
+      color: rgba(244, 251, 248, 0.6);
+      font-weight: 500;
+    }
+    .project-card h2 {
+      margin: 0 0 8px;
+      font-size: 1.16rem;
+      line-height: 1.3;
+    }
+    .project-desc {
+      margin: 0 0 14px;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: rgba(244, 251, 248, 0.86);
+    }
+    .highlights {
+      margin: 0 0 14px;
+      padding-left: 18px;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: rgba(244, 251, 248, 0.82);
+    }
+    .highlights li {
+      margin-bottom: 4px;
+    }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .tag {
+      font-size: 0.75rem;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #d1fae5;
+    }
+    .card-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      flex: 1 1 auto;
+      text-align: center;
+      text-decoration: none;
+      padding: 10px 15px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+    .btn:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+    .btn-primary {
+      background: #10b981;
+      color: #041d15;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.1);
+      color: #f4fbf8;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="top-bar">
+      <a class="back-link" href="./">&larr; Back to Card</a>
+    </div>
+
+    <section class="header-card">
+      <h1>Featured Projects &amp; Builds</h1>
+      <p>Selected web tools, NFC systems, and digital marketing builds by Andrian P. Allones.</p>
+    </section>
+
+    <div id="projectList"></div>
+  </main>
+
+  <script>
+    // Edit your project details below anytime
+    const PROJECT_DATA = [
+      {
+        featured: true,
+        badge: "Flagship Project",
+        year: "2026",
+        title: "TapCard PH — NFC Digital Business Card & Android HCE App",
+        description:
+          "A mobile-first NFC digital business card web portal paired with a custom Kotlin Android Host Card Emulation (NfcBusinessCard) app for instant phone-to-phone contact sharing.",
+        highlights: [
+          "Matte-black & emerald glassmorphism card UI with one-tap .vcf contact download and QR sharing",
+          "Custom Android HCE service (SDK 34, AID D2760000850101) broadcasting NDEF profile URLs on tap",
+          "Supports physical NTAG215 NFC cards alongside phone-to-phone emulation"
+        ],
+        tags: ["HTML / CSS / JS", "Kotlin (Android HCE)", "NTAG215 NFC", "GitHub Pages"],
+        liveUrl: "./",
+        liveLabel: "View Live Card"
+      },
+      {
+        featured: false,
+        badge: "Web Tool",
+        year: "2026",
+        title: "Clash of Clans Upgrade Planner",
+        description:
+          "A lightweight browser-based upgrade tracker designed to organize Town Hall structures, builder priorities, and resource planning.",
+        highlights: [
+          "Clean interactive checklist and progression layout built for quick mobile & desktop checks",
+          "Deployed as a fast static web app via GitHub Pages"
+        ],
+        tags: ["HTML", "CSS", "JavaScript", "GitHub Pages"],
+        liveUrl: "",
+        liveLabel: ""
+      },
+      {
+        featured: false,
+        badge: "Marketing & E-Commerce",
+        year: "2026",
+        title: "2–9 PawMart: Pet Essentials Store",
+        description:
+          "An e-commerce storefront prototype and marketing research project built around customer checkout drivers and product merchandising.",
+        highlights: [
+          "Designed catalog layout, promotional merchandising, and user-friendly product browsing",
+          "Backed by consumer behavior interviews analyzing online checkout conversion drivers"
+        ],
+        tags: ["E-Commerce UI", "Marketing Research", "HTML / CSS"],
+        liveUrl: "",
+        liveLabel: ""
+      }
+    ];
+
+    const listEl = document.getElementById("projectList");
+    listEl.style.display = "flex";
+    listEl.style.flexDirection = "column";
+    listEl.style.gap = "16px";
+
+    PROJECT_DATA.forEach((proj) => {
+      const card = document.createElement("article");
+      card.className = "project-card" + (proj.featured ? " is-hero" : "");
+
+      const highlightsHtml = (proj.highlights || [])
+        .map((item) => "<li>" + item + "</li>")
+        .join("");
+
+      const tagsHtml = (proj.tags || [])
+        .map((tag) => '<span class="tag">' + tag + "</span>")
+        .join("");
+
+      const actionHtml = proj.liveUrl
+        ? '<div class="card-actions"><a class="btn btn-primary" href="' + proj.liveUrl + '">' + (proj.liveLabel || "Open Project") + "</a></div>"
+        : "";
+
+      card.innerHTML =
+        '<div class="badge-row">' +
+          '<span class="pill">' + proj.badge + "</span>" +
+          '<span class="year-tag">' + proj.year + "</span>" +
+        "</div>" +
+        "<h2>" + proj.title + "</h2>" +
+        '<p class="project-desc">' + proj.description + "</p>" +
+        (highlightsHtml ? '<ul class="highlights">' + highlightsHtml + "</ul>" : "") +
+        (tagsHtml ? '<div class="tags">' + tagsHtml + "</div>" : "") +
+        actionHtml;
+
+      listEl.appendChild(card);
+    });
+  </script>
+</body>
+</html>
