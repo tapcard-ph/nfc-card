@@ -965,12 +965,29 @@
     // Initialize Portal Flow on Page Load
     async function initPortal() {
       const params = new URLSearchParams(window.location.search);
-      const slug = (params.get("id") || "").trim().toLowerCase().replace(/[^a-z0-9-_]/g, "");
+      const rawSlug = (params.get("id") || params.get("card") || "").trim().toLowerCase().replace(/[^a-z0-9-_]/g, "");
+      const slug = rawSlug || "allonesandrian";
       state.slug = slug;
-      state.invitePayload = await decryptInviteFragment(window.location.hash);
+
+      const cardIdInput = document.getElementById("loginCardId");
+      if (cardIdInput && !cardIdInput.value.trim()) {
+        cardIdInput.value = slug;
+      }
       syncChangePasswordLink(slug);
 
-      const existingAuth = await loadExistingAuth(slug);
+      try {
+        state.invitePayload = await decryptInviteFragment(window.location.hash);
+      } catch (err) {
+        console.warn("Invite fragment check skipped:", err);
+        state.invitePayload = null;
+      }
+
+      let existingAuth = null;
+      try {
+        existingAuth = await loadExistingAuth(slug);
+      } catch (err) {
+        console.warn("Auth lookup warning:", err);
+      }
       state.authRecord = existingAuth;
 
       if (existingAuth) {
@@ -988,12 +1005,9 @@
         return;
       }
 
-      if (slug) {
-        document.getElementById("loginCardBadge").textContent = `Card ID: ${slug}`;
-      } else {
-        document.getElementById("loginCardBadge").style.display = "none";
-        document.getElementById("cardIdFieldWrap").style.display = "block";
-      }
+      document.getElementById("loginCardBadge").textContent = `Card ID: ${slug}`;
+      const wrap = document.getElementById("cardIdFieldWrap");
+      if (wrap) wrap.style.display = "block";
       showScreen("loginScreen");
     }
 
@@ -2864,45 +2878,6 @@
       setTimeout(recoverIfStuck, 3500);
     })();
   </script>
-<script id="portal-slug-sync-fix">
-    (function () {
-      function syncDefaultSlug() {
-        const params = new URLSearchParams(window.location.search);
-        const urlSlug = (params.get("id") || params.get("card") || "").trim().toLowerCase().replace(/[^a-z0-9-_]/g, "");
-        const resolvedSlug = urlSlug || (typeof state !== "undefined" && state.slug) || "allonesandrian";
 
-        if (typeof state !== "undefined" && !state.slug) {
-          state.slug = resolvedSlug;
-        }
-
-        const loginCardInput = document.getElementById("loginCardId");
-        if (loginCardInput) {
-          if (!loginCardInput.value.trim()) {
-            loginCardInput.value = resolvedSlug;
-          }
-          const group = loginCardInput.closest(".form-group, .field-group, div") || loginCardInput;
-          if (group && getComputedStyle(group).display === "none") {
-            group.style.display = "block";
-          }
-        }
-
-        const badge = document.getElementById("loginCardBadge");
-        if (badge && badge.textContent.includes("—")) {
-          badge.textContent = badge.textContent.replace("—", resolvedSlug);
-        }
-
-        if (typeof syncChangePasswordLink === "function") {
-          syncChangePasswordLink(resolvedSlug);
-        }
-      }
-
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", syncDefaultSlug);
-      } else {
-        syncDefaultSlug();
-      }
-      setTimeout(syncDefaultSlug, 300);
-    })();
-  </script>
 </body>
 </html>
