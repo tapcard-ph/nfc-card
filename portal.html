@@ -1,24 +1,3 @@
-function generateCardHtml({ rawForm, profile }) {
-      const ltRegex = new RegExp("\\x3c", "g");
-      const safeRawJson = JSON.stringify(rawForm).replace(ltRegex, "\\u003c");
-      const profileJson = JSON.stringify(profile, null, 2).replace(ltRegex, "\\u003c");
-      const cardSurfaceCss = profile.bgUrl
-        ? `linear-gradient(rgba(9, 13, 22, 0.56), rgba(9, 13, 22, 0.74)), url('${profile.bgUrl}') center / cover no-repeat`
-        : `linear-gradient(180deg, ${profile.bgColor} 0%, color-mix(in srgb, ${profile.bgColor} 84%, #000000) 100%)`;
-
-      ${CLOSE_SCRIPT}`; } ${CLOSE_SCRIPT} ```  The entire generated card HTML body inside `generateCardHtml`—along with the `#saveBtn` click handler and the `initPortal();` call at the bottom of Script #0—was truncated right after `cardSurfaceCss`! That's why: 1. Script #0 crashed on `${CLOSE_SCRIPT}`;` (SyntaxError),
-2. `initPortal()` was never called at startup,
-3. `#saveBtn` had no click listener to publish your edits!
-
-### Complete, Ready-to-Paste `portal.html`
-Here is the **complete, clean, working `portal.html`** with:
-* **No `Card ID: —` badge** on the login screen,
-* **Direct login for `allonesandrian`** when opening `[https://tapcard-ph.github.io/nfc-card/portal.html](https://tapcard-ph.github.io/nfc-card/portal.html)` (while still supporting `?id=slug` if you ever pass one),
-* **Full `generateCardHtml()` and `#saveBtn` publish logic** restored so saving updates `allonesandrian/index.html`, `profile.jpg`, `bg.jpg`, and `music.mp3` cleanly.
-
-Copy the **entire code block below**, paste it into **`[https://github.com/tapcard-ph/nfc-card/edit/main/portal.html](https://github.com/tapcard-ph/nfc-card/edit/main/portal.html)`** (replacing everything), and click **Commit changes**:
-
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1484,14 +1463,15 @@ Copy the **entire code block below**, paste it into **`[https://github.com/tapca
     function escapeHtml(str) {
       return String(str || "")
         .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
+        .replace(new RegExp("\\x3c", "g"), "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
 
     function generateCardHtml({ rawForm, profile }) {
-      const safeRawJson = JSON.stringify(rawForm).replace(/</g, "\\u003c");
-      const profileJson = JSON.stringify(profile, null, 2).replace(/</g, "\\u003c");
+      const ltRegex = new RegExp("\\x3c", "g");
+      const safeRawJson = JSON.stringify(rawForm).replace(ltRegex, "\\u003c");
+      const profileJson = JSON.stringify(profile, null, 2).replace(ltRegex, "\\u003c");
       const cardSurfaceCss = profile.bgUrl
         ? `linear-gradient(rgba(9, 13, 22, 0.56), rgba(9, 13, 22, 0.74)), url('${profile.bgUrl}') center / cover no-repeat`
         : `linear-gradient(180deg, ${profile.bgColor} 0%, color-mix(in srgb, ${profile.bgColor} 84%, #000000) 100%)`;
