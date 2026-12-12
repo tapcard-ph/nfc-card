@@ -1,542 +1,970 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Andrian P. Allones — Digital Card</title>
-  <style>
-    :root {
-      --bg-base: #064e3b;
-      --accent: #38bdf8;
-      --text-main: #f8fafc;
-      --text-muted: #cbd5e1;
-      --border-subtle: rgba(255, 255, 255, 0.16);
-      --mx: 50%;
-      --my: 50%;
-    }
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-    body {
-      min-height: 100vh;
-      background:
-        radial-gradient(circle at 20% 15%, rgba(56, 189, 248, 0.14), transparent 45%),
-        radial-gradient(circle at 80% 85%, rgba(16, 185, 129, 0.16), transparent 50%),
-        #070b14;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 24px 14px;
-      color: var(--text-main);
-      perspective: 1100px;
-    }
-    .card-shell {
-      width: 100%;
-      max-width: 420px;
-      transform-style: preserve-3d;
-      transition: transform 0.18s ease-out;
-    }
-    .card {
-      position: relative;
-      width: 100%;
-      background: linear-gradient(165deg, var(--bg-base) 0%, color-mix(in srgb, var(--bg-base) 78%, #020617) 100%);
-      border: 1px solid var(--border-subtle);
-      border-radius: 30px;
-      padding: 30px 22px 26px;
-      text-align: center;
-      box-shadow:
-        0 28px 60px rgba(0, 0, 0, 0.65),
-        inset 0 1px 0 rgba(255, 255, 255, 0.18);
-      overflow: hidden;
-    }
-    .card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(
-        circle 240px at var(--mx) var(--my),
-        rgba(255, 255, 255, 0.13),
-        transparent 75%
-      );
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.25s ease;
-    }
-    .card:hover::before {
-      opacity: 1;
-    }
-    .avatar-ring {
-      width: 102px;
-      height: 102px;
-      border-radius: 50%;
-      margin: 0 auto 14px;
-      padding: 3px;
-      background: linear-gradient(135deg, var(--accent), #34d399, var(--accent));
-      box-shadow: 0 0 24px rgba(56, 189, 248, 0.35);
-    }
-    .avatar {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      background: #0f172a;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.8rem;
-      font-weight: 800;
-      color: var(--accent);
-      overflow: hidden;
-    }
-    .avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 50%;
-    }
-    h1 {
-      font-size: 1.48rem;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-      margin-bottom: 4px;
-    }
-    .role {
-      font-size: 0.92rem;
-      color: #7dd3fc;
-      font-weight: 600;
-      margin-bottom: 6px;
-    }
-    .meta {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      background: rgba(0, 0, 0, 0.22);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      padding: 5px 12px;
-      border-radius: 999px;
-      margin-bottom: 12px;
-    }
-    .bio {
-      font-size: 0.88rem;
-      line-height: 1.52;
-      color: #e2e8f0;
-      margin: 4px 0 18px;
-    }
-    .cta-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 20px;
-    }
-    .btn-save, .btn-connect {
-      padding: 12px 10px;
-      border-radius: 14px;
-      font-weight: 700;
-      font-size: 0.88rem;
-      cursor: pointer;
-      border: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
-    }
-    .btn-save {
-      background: var(--accent);
-      color: #090d16;
-      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.28);
-    }
-    .btn-connect {
-      background: rgba(255, 255, 255, 0.12);
-      color: var(--text-main);
-      border: 1px solid var(--border-subtle);
-      backdrop-filter: blur(6px);
-    }
-    .btn-save:hover, .btn-connect:hover {
-      transform: translateY(-2px);
-      filter: brightness(1.07);
-    }
-    .links {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-    .link-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      width: 68px;
-      height: 68px;
-      border-radius: 50%;
-      color: #ffffff;
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 0.64rem;
-      letter-spacing: 0.01em;
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.34);
-      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
-    }
-    .link-btn:hover {
-      transform: translateY(-3px) scale(1.05);
-      filter: brightness(1.08);
-    }
-    .link-btn svg {
-      width: 20px;
-      height: 20px;
-      margin-bottom: 4px;
-      fill: currentColor;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071510">
+<meta name="description" content="Andrian P. Allones — digital contact card and professional links.">
+<title>Andrian P. Allones | Digital Card</title>
 
-    /* Official Brand Colors */
-    .brand-phone    { background: linear-gradient(145deg, #22c55e, #15803d); }
-    .brand-email    { background: linear-gradient(145deg, #ea4335, #b91c1c); }
-    .brand-viber    { background: linear-gradient(145deg, #8b5cf6, #665cac); }
-    .brand-telegram { background: linear-gradient(145deg, #29b6f6, #0288d1); }
-    .brand-facebook { background: linear-gradient(145deg, #1877f2, #1256b8); }
-    .brand-instagram {
-      background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%);
-    }
-    .brand-linkedin { background: linear-gradient(145deg, #0a66c2, #004182); }
-    .brand-discord  { background: linear-gradient(145deg, #5865f2, #404eed); }
-    .brand-tiktok   {
-      background: #010101;
-      border: 1.5px solid rgba(255, 255, 255, 0.35);
-      box-shadow: -2px -1px 0 rgba(37, 244, 238, 0.65), 2px 1px 0 rgba(254, 44, 85, 0.65), 0 8px 18px rgba(0, 0, 0, 0.45);
-    }
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #071510;
+  --panel: #0d2119;
+  --mint: #6ee7b7;
+  --cyan: #67d9f5;
+  --ink: #f2fbf6;
+  --muted: #a8c0b4;
+  --line: rgba(210,255,231,.13);
+  --radius: 26px;
+  --shadow: 0 28px 80px rgba(0,0,0,.42);
+}
 
-    .projects-wrap {
-      margin-top: 6px;
-      text-align: left;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-    .proj-item {
-      padding: 11px 14px;
-      border-radius: 14px;
-      background: rgba(0, 0, 0, 0.26);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      transition: border-color 0.18s ease, transform 0.18s ease;
-    }
-    .proj-item:hover {
-      border-color: rgba(56, 189, 248, 0.45);
-      transform: translateY(-1px);
-    }
-    .proj-title {
-      font-size: 0.86rem;
-      font-weight: 700;
-      color: #7dd3fc;
-    }
-    .proj-desc {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-top: 3px;
-      line-height: 1.4;
-    }
-    .toast-pill {
-      margin-top: 12px;
-      font-size: 0.8rem;
-      color: #7dd3fc;
-      min-height: 18px;
-    }
+* {
+  box-sizing: border-box;
+}
 
-    /* Exchange Contact Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(4, 7, 15, 0.78);
-      backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-    .modal-backdrop.open {
-      display: flex;
-    }
-    .modal-box {
-      width: 100%;
-      max-width: 380px;
-      background: #131b2e;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 22px;
-      padding: 22px 20px;
-      text-align: left;
-      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.7);
-    }
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-    }
-    .modal-head h2 {
-      font-size: 1.1rem;
-      color: #f8fafc;
-    }
-    .modal-close {
-      background: none;
-      border: none;
-      color: #94a3b8;
-      font-size: 1.3rem;
-      cursor: pointer;
-    }
-    .modal-sub {
-      font-size: 0.8rem;
-      color: #94a3b8;
-      margin-bottom: 14px;
-    }
-    .m-field {
-      margin-bottom: 10px;
-    }
-    .m-field label {
-      display: block;
-      font-size: 0.78rem;
-      color: #cbd5e1;
-      margin-bottom: 4px;
-    }
-    .m-field input, .m-field textarea {
-      width: 100%;
-      background: #090d16;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 9px 11px;
-      color: #f8fafc;
-      font-size: 0.88rem;
-      outline: none;
-    }
-    .m-field input:focus, .m-field textarea:focus {
-      border-color: var(--accent);
-    }
-    .btn-submit-lead {
-      width: 100%;
-      margin-top: 6px;
-      padding: 11px;
-      border-radius: 12px;
-      border: none;
-      background: var(--accent);
-      color: #090d16;
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-    .btn-submit-lead:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-  </style>
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  padding: 32px 16px;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  background:
+    radial-gradient(ellipse at 15% 12%, rgba(103,217,245,.12), transparent 36%),
+    radial-gradient(ellipse at 88% 88%, rgba(110,231,183,.12), transparent 38%),
+    var(--bg);
+}
+
+button, a, input, textarea {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+.card {
+  width: min(100%, 470px);
+  position: relative;
+  overflow: hidden;
+  padding: 30px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: linear-gradient(155deg, rgba(17,49,36,.97), rgba(8,25,18,.98));
+  box-shadow: var(--shadow);
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 190px;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 50% 0%,
+    rgba(103,217,245,.13),
+    transparent 70%
+  );
+}
+
+.profile, .actions, .section, .footer {
+  position: relative;
+}
+
+.profile {
+  text-align: center;
+}
+
+.avatar-ring {
+  width: 108px;
+  height: 108px;
+  margin: 0 auto 18px;
+  padding: 3px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--cyan), var(--mint), #238b68);
+  box-shadow: 0 0 34px rgba(103,217,245,.17);
+}
+
+.avatar {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #10251c;
+  color: var(--mint);
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: var(--mint);
+  font-size: .69rem;
+  font-weight: 800;
+  letter-spacing: .17em;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(1.65rem, 6vw, 2rem);
+  line-height: 1.12;
+  letter-spacing: -.045em;
+}
+
+.role {
+  margin: 10px 0 0;
+  color: #c5e5d5;
+  font-size: .94rem;
+  font-weight: 600;
+}
+
+.org {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: .84rem;
+}
+
+.meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 16px 0 0;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255,255,255,.045);
+  color: #d1e7dc;
+  font-size: .75rem;
+  line-height: 1.4;
+}
+
+.bio {
+  max-width: 340px;
+  margin: 17px auto 0;
+  color: #d4e5dc;
+  font-size: .91rem;
+  line-height: 1.65;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 24px 0 26px;
+}
+
+.btn {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  font-size: .86rem;
+  font-weight: 750;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .18s ease, filter .18s ease;
+}
+
+.btn:hover, .social:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+}
+
+.btn:focus-visible,
+.social:focus-visible,
+.close:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+.primary {
+  background: linear-gradient(120deg, var(--mint), #9af0d0);
+  color: #062016;
+  box-shadow: 0 9px 24px rgba(110,231,183,.15);
+}
+
+.secondary {
+  background: rgba(255,255,255,.055);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.section {
+  margin-top: 24px;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 13px;
+}
+
+.section h2 {
+  margin: 0;
+  font-size: .83rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #c5e5d5;
+}
+
+.section-note {
+  color: #819f90;
+  font-size: .72rem;
+}
+
+.social-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.social {
+  min-width: 0;
+  min-height: 78px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 4px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(255,255,255,.045);
+  text-decoration: none;
+  color: #eaf8f0;
+  transition: transform .18s ease, background .18s ease, border-color .18s ease;
+}
+
+.social:hover {
+  background: rgba(110,231,183,.09);
+  border-color: rgba(110,231,183,.38);
+}
+
+.social svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.social span {
+  font-size: .66rem;
+  font-weight: 650;
+}
+
+.projects {
+  display: grid;
+  gap: 10px;
+}
+
+.project {
+  display: block;
+  padding: 15px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: linear-gradient(
+    120deg,
+    rgba(255,255,255,.055),
+    rgba(255,255,255,.025)
+  );
+  text-decoration: none;
+  transition: border-color .18s ease, transform .18s ease;
+}
+
+.project:hover {
+  transform: translateY(-2px);
+  border-color: rgba(103,217,245,.4);
+}
+
+.project-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: #a9e9d0;
+  font-size: .88rem;
+  font-weight: 750;
+}
+
+.project-title .arrow {
+  color: var(--cyan);
+}
+
+.project-desc {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: .78rem;
+  line-height: 1.55;
+}
+
+.footer {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  color: #819f90;
+  font-size: .72rem;
+}
+
+.toast {
+  min-height: 20px;
+  margin-top: 10px;
+  text-align: center;
+  color: var(--mint);
+  font-size: .78rem;
+}
+
+/* CONTACT MODAL */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: none;
+  place-items: center;
+  padding: 18px;
+  background: rgba(0,8,5,.78);
+  backdrop-filter: blur(9px);
+}
+
+.backdrop.open {
+  display: grid;
+}
+
+.dialog {
+  width: min(100%, 410px);
+  max-height: min(90vh, 700px);
+  overflow: auto;
+  padding: 23px;
+  border: 1px solid rgba(103,217,245,.25);
+  border-radius: 22px;
+  background: #10251c;
+  box-shadow: 0 25px 80px rgba(0,0,0,.55);
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dialog h2 {
+  margin: 0;
+  font-size: 1.12rem;
+}
+
+.close {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(255,255,255,.07);
+  color: var(--ink);
+  font-size: 1.35rem;
+  cursor: pointer;
+}
+
+.dialog-sub {
+  margin: 8px 0 18px;
+  color: var(--muted);
+  font-size: .82rem;
+  line-height: 1.5;
+}
+
+.field {
+  margin: 0 0 13px;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 6px;
+  color: #d5e8de;
+  font-size: .78rem;
+  font-weight: 650;
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #355346;
+  border-radius: 11px;
+  background: #091a12;
+  color: var(--ink);
+  font-size: .88rem;
+}
+
+.field input:focus,
+.field textarea:focus {
+  border-color: var(--mint);
+  outline: none;
+}
+
+.submit {
+  width: 100%;
+  margin-top: 5px;
+}
+
+.submit:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+@media(max-width:380px) {
+  .card {
+    padding: 24px 18px;
+  }
+
+  .social-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media(hover:hover) and (pointer:fine) {
+  .card {
+    transition: transform .2s ease;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}
+</style>
 </head>
+
 <body>
-  <div class="card-shell" id="cardShell">
-    <main class="card" id="cardSurface">
-      <div class="avatar-ring">
-        <div class="avatar">
-          <img src="profile.jpg?v=1797053749291" alt="Andrian P. Allones" />
-        </div>
-      </div>
 
-      <h1>Andrian P. Allones</h1>
-      <div class="role">Customer Service Representative • Concentrix Philippines</div>
-      <div class="meta">🎓 BSBA Marketing Management — PUP Open University System</div>
-      <p class="bio">Customer care by shift, marketing brain by major—worth a spot in your circle.</p>
+<main class="card" id="card">
 
-      <div class="cta-row">
-        <button type="button" class="btn-save" id="saveVcfBtn">Save to Contacts</button>
-        <button type="button" class="btn-connect" id="openConnectBtn">Exchange Contact</button>
-      </div>
+<header class="profile">
 
-      <div class="links">
-        <a class="link-btn brand-phone" href="tel:+639761236057" aria-label="Call or Text Me">
-          <svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.07 21 3 13.93 3 5a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/></svg>
-          <span>Call/SMS</span>
-        </a>
-        <a class="link-btn brand-email" href="mailto:andrianallones.official@gmail.com" aria-label="Send an Email">
-          <svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V6a2 2 0 00-2-2zm0 4.24l-8 4.8-8-4.8V6l8 4.8L20 6v2.24z"/></svg>
-          <span>Email</span>
-        </a>
-       <a class="link-btn brand-viber" href="viber://chat?number=%2B639761236057" target="_blank" rel="noopener noreferrer" aria-label="Viber">
-          <svg viewBox="0 0 24 24"><path d="M19.4 3.6C17.6 2.1 14.9 1.5 11.9 1.5 7.4 1.5 3.6 4.4 3.1 8.8c-.3 2.5.4 5 2 6.8l-1.1 3.5c-.1.4.3.7.7.5l3.8-1.4c1.1.3 2.2.5 3.4.5 5.4 0 9.6-3.7 10-8.6.3-2.9-.8-5.7-2.5-7.4zm-2.1 10.6c-.3.9-1.5 1.6-2.1 1.7-.6.1-1.3.1-2.1-.1-.5-.2-1.1-.4-1.9-.7-3.3-1.4-5.4-4.7-5.6-4.9-.2-.2-1.3-1.8-1.3-3.4 0-1.6.8-2.4 1.1-2.7.3-.3.7-.4.9-.4h.6c.2 0 .5-.1.7.6.3.7.9 2.3 1 2.4.1.2.1.4 0 .6-.1.2-.2.4-.3.5-.2.2-.3.4-.5.6-.2.2-.3.4-.1.7.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.2.5.1.7-.1.2-.2.8-1 1-1.3.2-.3.4-.3.7-.2.3.1 1.9.9 2.2 1.1.3.2.5.2.6.4.1.1.1.8-.2 1.6z"/></svg>
-          <span>Viber</span>
-        </a>
-        <a class="link-btn brand-telegram" href="https://t.me/andy" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
-          <svg viewBox="0 0 24 24"><path d="M21.5 3.5L2.8 10.7c-1.3.5-1.3 1.2-.2 1.6l4.8 1.5 11.1-7c.5-.3 1-.1.6.2l-9 8.1-.3 4.9c.5 0 .7-.2 1-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.2-1.8z"/></svg>
-          <span>Telegram</span>
-        </a>
-        <a class="link-btn brand-facebook" href="https://www.facebook.com/andrian.allones" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
-          <svg viewBox="0 0 24 24"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg>
-          <span>Facebook</span>
-        </a>
-        <a class="link-btn brand-instagram" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-          <svg viewBox="0 0 24 24"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 01-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 017.8 2zm-.2 2A3.6 3.6 0 004 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 003.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6zm9.65 1.5a1.25 1.25 0 110 2.5 1.25 1.25 0 010-2.5zM12 7a5 5 0 110 10 5 5 0 010-10zm0 2a3 3 0 100 6 3 3 0 000-6z"/></svg>
-          <span>Instagram</span>
-        </a>
-        <a class="link-btn brand-linkedin" href="https://www.linkedin.com/in/andrian-allones/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
-          <svg viewBox="0 0 24 24"><path d="M6.94 5a2 2 0 11-4-.002 2 2 0 014 .002zM7 8.48H3V21h4V8.48zm6.32 0H9.34V21h3.94v-6.57c0-3.66 4.77-4 4.77 0V21H22v-7.93c0-6.17-7.06-5.94-8.72-2.91l.04-1.68z"/></svg>
-          <span>LinkedIn</span>
-        </a>
-        <a class="link-btn brand-discord" href="https://discord.com/users/1335681000923070476" target="_blank" rel="noopener noreferrer" aria-label="Discord AndyMatter">
-          <svg viewBox="0 0 24 24"><path d="M19.27 5.33C17.94 4.71 16.5 4.26 15 4a.09.09 0 00-.07.03c-.18.33-.39.76-.53 1.09a16.09 16.09 0 00-4.8 0c-.14-.34-.35-.76-.54-1.09-.01-.02-.04-.03-.07-.03-1.5.26-2.93.71-4.27 1.33-.01 0-.02.01-.03.02-2.72 4.07-3.47 8.03-3.1 11.95 0 .02.01.04.03.05 1.8 1.32 3.53 2.12 5.24 2.65.03.01.06 0 .07-.02.4-.55.76-1.13 1.07-1.74.02-.04 0-.08-.04-.09-.57-.22-1.11-.48-1.64-.78-.04-.02-.04-.08-.01-.11.11-.08.22-.17.33-.25.02-.02.05-.02.07-.01 3.44 1.57 7.15 1.57 10.55 0 .02-.01.05-.01.07.01.11.09.22.17.33.26.04.03.04.09-.01.11-.52.31-1.07.56-1.64.78-.04.01-.05.06-.04.09.32.61.68 1.19 1.07 1.74.03.02.06.03.09.02 1.72-.53 3.45-1.33 5.25-2.65.02-.01.03-.03.03-.05.44-4.53-.73-8.46-3.1-11.95-.01-.01-.02-.02-.04-.02zM8.52 14.91c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12 0 1.17-.84 2.12-1.89 2.12zm6.97 0c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12 0 1.17-.83 2.12-1.89 2.12z"/></svg>
-          <span>AndyMatter</span>
-        </a>
-        <a class="link-btn brand-tiktok" href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
-          <svg viewBox="0 0 24 24"><path d="M16.6 5.82s.51.5 0 0A4.28 4.28 0 0115.54 3h-3.09v12.4a2.59 2.59 0 01-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 004.3 1.38V7.3s-1.88.09-3.24-1.48z"/></svg>
-          <span>TikTok</span>
-        </a>
-      </div>
-
-      <div class="projects-wrap">
-        <div class="proj-item">
-          <div class="proj-title">TikTok UGC Brand Trust Study</div>
-          <div class="proj-desc">Marketing research exploring consumer trust and checkout behavior on TikTok.</div>
-        </div>
-        <div class="proj-item">
-          <div class="proj-title">TapCard NFC Digital Card System</div>
-          <div class="proj-desc">Interactive NFC digital business card and portal workflow on GitHub Pages.</div>
-        </div>
-      </div>
-
-      <div class="toast-pill" id="toastMsg"></div>
-    </main>
-  </div>
-
-  <!-- Exchange Contact Modal -->
-  <div class="modal-backdrop" id="connectModal">
-    <div class="modal-box">
-      <div class="modal-head">
-        <h2>Share Your Contact</h2>
-        <button type="button" class="modal-close" id="closeConnectBtn" aria-label="Close">&times;</button>
-      </div>
-      <p class="modal-sub">Leave your details so Andrian can follow up with you.</p>
-      <form id="leadForm">
-        <div class="m-field">
-          <label for="leadName">Your Name *</label>
-          <input type="text" id="leadName" required placeholder="Juan Dela Cruz" />
-        </div>
-        <div class="m-field">
-          <label for="leadContact">Phone or Email *</label>
-          <input type="text" id="leadContact" required placeholder="+63917... or name@email.com" />
-        </div>
-        <div class="m-field">
-          <label for="leadNote">Quick Note (Optional)</label>
-          <textarea id="leadNote" rows="2" placeholder="Great meeting you!"></textarea>
-        </div>
-        <button type="submit" class="btn-submit-lead" id="submitLeadBtn">Send Contact Info</button>
-      </form>
+  <div class="avatar-ring">
+    <div class="avatar">
+      <img
+        src="profile.jpg"
+        alt="Andrian P. Allones"
+        onerror="this.remove();this.parentElement.textContent='AP'"
+      >
     </div>
   </div>
 
-  <script id="card-data" type="application/json">{"accentColor":"#38bdf8","buttonColor":"#1d4ed8","bgColor":"#064e3b","hasBgImage":false,"hasUploadedMusic":false,"musicTitle":"Playing Music","musicUrl":"","firstName":"Andrian","lastName":"Allones","fullName":"Andrian P. Allones","initials":"AP","role":"Customer Service Representative","organization":"Concentrix Philippines","location":"","availability":"","education":"BSBA Marketing Management - PUP Open University System","skills":"","bio":"Customer care by shift, marketing brain by major—worth a spot in your circle.","cvUrl":"","projects":[{"title":"TikTok UGC Brand Trust Study","url":"","desc":"Marketing research exploring consumer trust and checkout behavior on TikTok."},{"title":"TapCard NFC Digital Card System","url":"","desc":"Interactive NFC digital business card and portal workflow on GitHub Pages."}],"phone":"+639761236057","email":"andrianallones.official@gmail.com","viber":"+639761236057","telegram":"@andy","websiteLabel":"Website","website":"","facebook":"https://www.facebook.com/andrian.allones","instagram":"https://www.instagram.com/","linkedin":"https://www.linkedin.com/in/andrian-allones/","discordLabel":"AndyMatter","discordUrl":"https://discord.com/users/1335681000923070476","tiktok":"https://www.tiktok.com/","hasPhoto":true}</script>
-  <script>
-    const PROFILE = {
-      slug: "allonesandrian",
-      leadNotifyKey: "970751d8-e8d6-4c73-ba1d-310383c43ae6",
-      leadsScriptUrl: "https://script.google.com/macros/s/AKfycbw1UB2GuWR7wBRZBwnXmJJUY8tcj-q2dAB-yNBMv4t4GPPLaWd62SOxlkhTlCyPGsAm/exec",
-      firstName: "Andrian",
-      lastName: "Allones",
-      fullName: "Andrian P. Allones",
-      organization: "Concentrix Philippines",
-      role: "Customer Service Representative",
-      phone: "+639761236057",
-      email: "andrianallones.official@gmail.com"
-    };
+  <p class="eyebrow">Digital Contact Card</p>
 
-    const shell = document.getElementById("cardShell");
-    const surface = document.getElementById("cardSurface");
-    surface.addEventListener("pointermove", (e) => {
-      const rect = surface.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      surface.style.setProperty("--mx", `${x}px`);
-      surface.style.setProperty("--my", `${y}px`);
-      const rotateY = ((x / rect.width) - 0.5) * 7;
-      const rotateX = (0.5 - (y / rect.height)) * 7;
-      shell.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
-    });
-    surface.addEventListener("pointerleave", () => {
-      shell.style.transform = "rotateX(0deg) rotateY(0deg)";
-    });
+  <h1>Andrian P. Allones</h1>
 
-    document.getElementById("saveVcfBtn").addEventListener("click", () => {
-      const lines = [
-        "BEGIN:VCARD",
-        "VERSION:3.0",
-        "N:" + PROFILE.lastName + ";" + PROFILE.firstName + ";;;",
-        "FN:" + PROFILE.fullName,
-        PROFILE.organization ? "ORG:" + PROFILE.organization : "",
-        PROFILE.role ? "TITLE:" + PROFILE.role : "",
-        PROFILE.phone ? "TEL;TYPE=CELL:" + PROFILE.phone : "",
-        PROFILE.email ? "EMAIL:" + PROFILE.email : "",
-        "END:VCARD"
-      ].filter(Boolean).join("\r\n");
-      const blob = new Blob([lines], { type: "text/vcard;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = PROFILE.firstName + "_" + PROFILE.lastName + ".vcf";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast("Contact card downloaded — tap to open & save.");
-    });
+  <p class="role">Customer Service Representative</p>
 
-    function showToast(msg) {
-      const toast = document.getElementById("toastMsg");
-      toast.textContent = msg;
-      setTimeout(() => { toast.textContent = ""; }, 4000);
+  <p class="org">Concentrix Philippines</p>
+
+  <div class="meta">
+    🎓 BSBA Marketing Management · PUP Open University System
+  </div>
+
+  <p class="bio">
+    Customer care by shift, marketing brain by major—worth a spot in your circle.
+  </p>
+
+</header>
+
+<div class="actions">
+
+  <button class="btn primary" id="saveVcfBtn" type="button">
+    ↓ Save Contact
+  </button>
+
+  <button class="btn secondary" id="openConnectBtn" type="button">
+    ＋ Exchange Contact
+  </button>
+
+</div>
+
+<section class="section" aria-labelledby="connect-heading">
+
+  <div class="section-head">
+    <h2 id="connect-heading">Connect with me</h2>
+    <span class="section-note">Find me online</span>
+  </div>
+
+  <nav class="social-grid" aria-label="Contact and social links">
+
+    <a class="social" href="tel:+639761236057" aria-label="Call or text">
+      <svg viewBox="0 0 24 24">
+        <path d="M6.6 10.8a15 15 0 006.6 6.6l2.2-2.2a1 1 0 011-.2c1.1.4 2.3.6 3.6.6a1 1 0 011 1V20a1 1 0 01-1 1C10.1 21 3 13.9 3 5a1 1 0 011-1h3.5a1 1 0 011 1c0 1.2.2 2.5.6 3.6a1 1 0 01-.3 1z"/>
+      </svg>
+      <span>Call / SMS</span>
+    </a>
+
+    <a class="social" href="mailto:andrianallones.official@gmail.com">
+      <svg viewBox="0 0 24 24">
+        <path d="M20 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V6a2 2 0 00-2-2zm0 4.2l-8 4.8-8-4.8V6l8 4.8L20 6z"/>
+      </svg>
+      <span>Email</span>
+    </a>
+
+    <a class="social" href="viber://chat?number=%2B639761236057">
+      <svg viewBox="0 0 24 24">
+        <path d="M19.4 3.6C17.6 2.1 14.9 1.5 11.9 1.5 7.4 1.5 3.6 4.4 3.1 8.8c-.3 2.5.4 5 2 6.8l-1.1 3.5c-.1.4.3.7.7.5l3.8-1.4c1.1.3 2.2.5 3.4.5 5.4 0 9.6-3.7 10-8.6.3-2.9-.8-5.7-2.5-7.4z"/>
+      </svg>
+      <span>Viber</span>
+    </a>
+
+    <a class="social" href="https://t.me/andy" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 24 24">
+        <path d="M21.5 3.5L2.8 10.7c-1.3.5-1.3 1.2-.2 1.6l4.8 1.5 11.1-7c.5-.3 1-.1.6.2l-9 8.1-.3 4.9c.5 0 .7-.2 1-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.2-1.8z"/>
+      </svg>
+      <span>Telegram</span>
+    </a>
+
+    <a class="social" href="https://www.facebook.com/andrian.allones" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 24 24">
+        <path d="M14 13.5h2.5l1-4H14v-2c0-1 0-2 2-2h1.5V2.1c-.3 0-1.6-.1-2.9-.1C11.9 2 10 3.7 10 6.7v2.8H7v4h3V22h4z"/>
+      </svg>
+      <span>Facebook</span>
+    </a>
+
+    <a class="social" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 24 24">
+        <path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 01-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 017.8 2zm-.2 2A3.6 3.6 0 004 7.6v8.8C4 18.4 5.6 20 7.6 20h8.8a3.6 3.6 0 003.6-3.6V7.6A3.6 3.6 0 0016.4 4zM12 7a5 5 0 110 10 5 5 0 010-10z"/>
+      </svg>
+      <span>Instagram</span>
+    </a>
+
+    <a class="social" href="https://www.linkedin.com/in/andrian-allones/" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 24 24">
+        <path d="M6.9 5a2 2 0 11-4 0 2 2 0 014 0zM3 8.5h4V21H3zm6.3 0h3.8v1.7h.1c.5-1 1.8-2 3.7-2 4 0 4.8 2.6 4.8 6V21h-4v-6c0-1.4 0-3.2-2-3.2s-2.3 1.5-2.3 3.1V21h-4z"/>
+      </svg>
+      <span>LinkedIn</span>
+    </a>
+
+    <a class="social" href="https://discord.com/users/1335681000923070476" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 24 24">
+        <path d="M19.3 5.3A19 19 0 0015 4l-.5 1.1a16 16 0 00-4.8 0L9.2 4a19 19 0 00-4.3 1.3c-2.7 4.1-3.5 8-3.1 12 1.8 1.3 3.5 2.1 5.2 2.6l1.1-1.7-1.6-.8.4-.3a12 12 0 0010.6 0l.4.3-1.6.8 1.1 1.7c1.7-.5 3.5-1.3 5.2-2.6.4-4.5-.7-8.5-3.1-12z"/>
+      </svg>
+      <span>Discord</span>
+    </a>
+
+    <a class="social" href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 24 24">
+        <path d="M16.6 5.8A4.3 4.3 0 0115.5 3h-3.1v12.4a2.6 2.6 0 11-2.6-2.6c.3 0 .6 0 .8.1V9.7a5.7 5.7 0 105.7 5.7V9a7.4 7.4 0 004.3 1.4V7.3a4.6 4.6 0 01-4-1.5z"/>
+      </svg>
+      <span>TikTok</span>
+    </a>
+
+  </nav>
+</section>
+
+<section class="section" aria-labelledby="work-heading">
+
+  <div class="section-head">
+    <h2 id="work-heading">Selected work</h2>
+    <span class="section-note">Projects & interests</span>
+  </div>
+
+  <div class="projects">
+
+    <div class="project">
+      <div class="project-title">
+        TikTok UGC Brand Trust Study
+        <span class="arrow">↗</span>
+      </div>
+      <p class="project-desc">
+        Marketing research exploring consumer trust and checkout behavior on TikTok.
+      </p>
+    </div>
+
+    <div class="project">
+      <div class="project-title">
+        TapCard NFC Digital Card System
+        <span class="arrow">↗</span>
+      </div>
+      <p class="project-desc">
+        An interactive NFC digital business card and personal portal workflow built for easy sharing.
+      </p>
+    </div>
+
+  </div>
+</section>
+
+<div class="toast" id="toastMsg" role="status" aria-live="polite"></div>
+
+<footer class="footer">
+  Thanks for connecting · Andrian P. Allones
+</footer>
+
+</main>
+
+<!-- CONTACT EXCHANGE MODAL -->
+
+<div class="backdrop" id="connectModal">
+
+  <section
+    class="dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="dialogTitle"
+    aria-describedby="dialogDescription"
+  >
+
+    <div class="dialog-head">
+      <h2 id="dialogTitle">Exchange contact details</h2>
+      <button class="close" id="closeConnectBtn" type="button" aria-label="Close dialog">
+        ×
+      </button>
+    </div>
+
+    <p class="dialog-sub" id="dialogDescription">
+      Share your details so Andrian can get back to you.
+    </p>
+
+    <form id="leadForm">
+
+      <div class="field">
+        <label for="leadName">Your name *</label>
+        <input
+          id="leadName"
+          name="name"
+          autocomplete="name"
+          required
+          maxlength="100"
+          placeholder="Juan Dela Cruz"
+        >
+      </div>
+
+      <div class="field">
+        <label for="leadContact">Phone or email *</label>
+        <input
+          id="leadContact"
+          name="contact"
+          autocomplete="email"
+          required
+          maxlength="160"
+          placeholder="+63917… or name@email.com"
+        >
+      </div>
+
+      <div class="field">
+        <label for="leadNote">Message (optional)</label>
+        <textarea
+          id="leadNote"
+          name="note"
+          rows="3"
+          maxlength="500"
+          placeholder="Great meeting you!"
+        ></textarea>
+      </div>
+
+      <button class="btn primary submit" id="submitLeadBtn" type="submit">
+        Send contact details
+      </button>
+
+    </form>
+
+  </section>
+</div>
+
+<script>
+const PROFILE = {
+  slug: "allonesandrian",
+  fullName: "Andrian P. Allones",
+  firstName: "Andrian",
+  lastName: "Allones",
+  organization: "Concentrix Philippines",
+  role: "Customer Service Representative",
+  phone: "+639761236057",
+  email: "andrianallones.official@gmail.com",
+
+  // Configure these before publishing.
+  // Never put private API secrets in frontend JavaScript.
+  leadsScriptUrl: "REPLACE_WITH_YOUR_GOOGLE_APPS_SCRIPT_URL",
+  web3formsAccessKey: "REPLACE_WITH_YOUR_WEB3FORMS_PUBLIC_ACCESS_KEY"
+};
+
+const $ = (id) => document.getElementById(id);
+
+const modal = $("connectModal");
+const openBtn = $("openConnectBtn");
+const closeBtn = $("closeConnectBtn");
+const form = $("leadForm");
+
+let previousFocus = null;
+
+function showToast(message) {
+  $("toastMsg").textContent = message;
+}
+
+function openModal() {
+  previousFocus = document.activeElement;
+  modal.classList.add("open");
+  $("leadName").focus();
+}
+
+function closeModal() {
+  modal.classList.remove("open");
+
+  if (previousFocus) {
+    previousFocus.focus();
+  }
+}
+
+openBtn.addEventListener("click", openModal);
+closeBtn.addEventListener("click", closeModal);
+
+modal.addEventListener("click", (event) => {
+  if (event.target === modal) {
+    closeModal();
+  }
+});
+
+// Keyboard accessibility
+document.addEventListener("keydown", (event) => {
+
+  if (event.key === "Escape" && modal.classList.contains("open")) {
+    closeModal();
+  }
+
+  if (event.key === "Tab" && modal.classList.contains("open")) {
+
+    const items = [
+      ...modal.querySelectorAll("button,input,textarea")
+    ].filter(el => !el.disabled);
+
+    const first = items[0];
+    const last = items[items.length - 1];
+
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+});
+
+// vCard escaping
+function escapeVCard(value) {
+  return String(value || "")
+    .replace(/\\/g, "\\\\")
+    .replace(/\n/g, "\\n")
+    .replace(/,/g, "\\,")
+    .replace(/;/g, "\\;");
+}
+
+// DOWNLOAD CONTACT
+$("saveVcfBtn").addEventListener("click", () => {
+
+  const lines = [
+    "BEGIN:VCARD",
+    "VERSION:3.0",
+    `N:${escapeVCard(PROFILE.lastName)};${escapeVCard(PROFILE.firstName)};;;`,
+    `FN:${escapeVCard(PROFILE.fullName)}`,
+    `ORG:${escapeVCard(PROFILE.organization)}`,
+    `TITLE:${escapeVCard(PROFILE.role)}`,
+    `TEL;TYPE=CELL:${PROFILE.phone}`,
+    `EMAIL:${PROFILE.email}`,
+    "END:VCARD"
+  ];
+
+  const blob = new Blob(
+    [lines.join("\r\n")],
+    { type: "text/vcard;charset=utf-8" }
+  );
+
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "Andrian_Allones.vcf";
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+  showToast("Contact file downloaded. Open it to save the contact.");
+
+});
+
+// CONTACT SUBMISSION
+form.addEventListener("submit", async (event) => {
+
+  event.preventDefault();
+
+  const button = $("submitLeadBtn");
+
+  const name = $("leadName").value.trim();
+  const contact = $("leadContact").value.trim();
+  const note = $("leadNote").value.trim();
+
+  if (!name || !contact) return;
+
+  const hasGoogle = PROFILE.leadsScriptUrl.startsWith(
+    "https://script.google.com/"
+  );
+
+  const hasWeb3 = PROFILE.web3formsAccessKey.startsWith("REPLACE_") === false;
+
+  if (!hasGoogle && !hasWeb3) {
+    showToast("Contact form needs to be configured before it can send.");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Sending…";
+
+  try {
+
+    const tasks = [];
+
+    if (hasGoogle) {
+
+      const params = new URLSearchParams({
+        action: "addLead",
+        slug: PROFILE.slug,
+        name,
+        contact,
+        note
+      });
+
+      tasks.push(
+        fetch(`${PROFILE.leadsScriptUrl}?${params.toString()}`, {
+          method: "GET"
+        }).then(response => {
+          if (!response.ok) {
+            throw new Error("Lead endpoint failed");
+          }
+          return response;
+        })
+      );
     }
 
-    const modal = document.getElementById("connectModal");
-    document.getElementById("openConnectBtn").addEventListener("click", () => modal.classList.add("open"));
-    document.getElementById("closeConnectBtn").addEventListener("click", () => modal.classList.remove("open"));
-    modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
+    if (hasWeb3) {
 
-    document.getElementById("leadForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById("submitLeadBtn");
-      const name = document.getElementById("leadName").value.trim();
-      const contact = document.getElementById("leadContact").value.trim();
-      const note = document.getElementById("leadNote").value.trim();
+      tasks.push(
+        fetch("https://api.web3forms.com/submit", {
 
-      btn.disabled = true;
-      btn.textContent = "Sending...";
+          method: "POST",
 
-      try {
-        await Promise.allSettled([
-          fetch(`${PROFILE.leadsScriptUrl}?action=addLead&slug=${encodeURIComponent(PROFILE.slug)}&name=${encodeURIComponent(name)}&contact=${encodeURIComponent(contact)}&note=${encodeURIComponent(note)}`),
-          fetch("https://api.web3forms.com/submit", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "Accept": "application/json" },
-            body: JSON.stringify({
-              access_key: PROFILE.leadNotifyKey,
-              subject: `[TapCard Lead] ${name} shared contact with ${PROFILE.fullName}`,
-              Card_ID: PROFILE.slug,
-              Visitor_Name: name,
-              Visitor_Contact: contact,
-              Note: note || "—"
-            })
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+
+          body: JSON.stringify({
+            access_key: PROFILE.web3formsAccessKey,
+            subject: `[TapCard Lead] ${name} shared contact with ${PROFILE.fullName}`,
+            Card_ID: PROFILE.slug,
+            Visitor_Name: name,
+            Visitor_Contact: contact,
+            Note: note || "—"
           })
-        ]);
-        modal.classList.remove("open");
-        e.target.reset();
-        showToast("Contact shared with Andrian!");
-      } catch (_) {
-        showToast("Could not send right now—please try again.");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Send Contact Info";
-      }
-    });
-  </script>
+
+        }).then(async response => {
+
+          const data = await response.json();
+
+          if (!response.ok || data.success !== true) {
+            throw new Error("Notification failed");
+          }
+
+          return data;
+
+        })
+      );
+    }
+
+    const results = await Promise.allSettled(tasks);
+
+    if (!results.some(result => result.status === "fulfilled")) {
+      throw new Error("All contact services failed");
+    }
+
+    form.reset();
+    closeModal();
+
+    showToast("Your contact details were submitted.");
+
+  } catch (error) {
+
+    showToast(
+      "We couldn't confirm delivery. Please try again or contact Andrian directly."
+    );
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = "Send contact details";
+
+  }
+
+});
+
+// SUBTLE DESKTOP 3D EFFECT
+const card = $("card");
+
+const reduceMotion = window.matchMedia(
+  "(prefers-reduced-motion: reduce)"
+).matches;
+
+if (
+  window.matchMedia("(hover:hover) and (pointer:fine)").matches &&
+  !reduceMotion
+) {
+
+  card.addEventListener("pointermove", (event) => {
+
+    const rect = card.getBoundingClientRect();
+
+    const x = (event.clientX - rect.left) / rect.width - .5;
+    const y = (event.clientY - rect.top) / rect.height - .5;
+
+    card.style.transform =
+      `perspective(1100px) rotateX(${-y * 2.2}deg) rotateY(${x * 2.2}deg)`;
+
+  });
+
+  card.addEventListener("pointerleave", () => {
+    card.style.transform = "";
+  });
+
+}
+</script>
+
 </body>
 </html>
