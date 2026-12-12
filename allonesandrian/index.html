@@ -403,14 +403,14 @@
       </div>
 
       <div class="projects-wrap">
-        <div class="proj-item">
-          <div class="proj-title">TikTok UGC Brand Trust Study</div>
-          <div class="proj-desc">Marketing research exploring consumer trust and checkout behavior on TikTok.</div>
-        </div>
-        <div class="proj-item">
-          <div class="proj-title">TapCard NFC Digital Card System</div>
-          <div class="proj-desc">Interactive NFC digital business card and portal workflow on GitHub Pages.</div>
-        </div>
+        <button type="button" class="proj-btn" onclick="handleProjectClick('TikTok UGC Brand Trust Study', '')">
+          <span class="proj-title">TikTok UGC Brand Trust Study</span>
+          <span class="proj-desc">Marketing research exploring consumer trust and checkout behavior on TikTok.</span>
+        </button>
+        <button type="button" class="proj-btn" onclick="handleProjectClick('TapCard NFC Digital Card System', 'https://tapcard-ph.github.io/nfc-card/')">
+          <span class="proj-title">TapCard NFC Digital Card System</span>
+          <span class="proj-desc">Interactive NFC digital business card and portal workflow on GitHub Pages.</span>
+        </button>
       </div>
 
       <div class="toast-pill" id="toastMsg"></div>
@@ -501,7 +501,15 @@
     function showToast(msg) {
       const toast = document.getElementById("toastMsg");
       toast.textContent = msg;
-      setTimeout(() => { toast.textContent = ""; }, 4000);
+      setTimeout(() => { toast.textContent = ""; }
+
+    function handleProjectClick(title, url) {
+      if (url) {
+        window.open(url, "_blank", "noopener,noreferrer");
+        return;
+      }
+      showToast(`${title} — details ready to link`);
+    }, 4000);
     }
 
     const modal = document.getElementById("connectModal");
