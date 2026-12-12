@@ -1533,9 +1533,8 @@
     }
 
     function generateCardHtml({ rawForm, profile }) {
-      const ltRegex = new RegExp("\\x3c", "g");
-      const safeRawJson = JSON.stringify(rawForm).replace(ltRegex, "\\u003c");
-      const profileJson = JSON.stringify(profile, null, 2).replace(ltRegex, "\\u003c");
+      const safeRawJson = JSON.stringify(rawForm).replace(/</g, "\\u003c");
+      const profileJson = JSON.stringify(profile, null, 2).replace(/</g, "\\u003c");
       const cardSurfaceCss = profile.bgUrl
         ? `linear-gradient(rgba(9, 13, 22, 0.56), rgba(9, 13, 22, 0.74)), url('${profile.bgUrl}') center / cover no-repeat`
         : `linear-gradient(165deg, ${profile.bgColor} 0%, color-mix(in srgb, ${profile.bgColor} 78%, #020617) 100%)`;
@@ -1674,7 +1673,7 @@
     </main>
   </div>
   ${cvModalHtml}
-  <script id="card-data" type="application/json">${safeRawJson}${CLOSE_SCRIPT}
+  <script id="card-data" type="application/json">${safeRawJson}</script>
   <script>
     const PROFILE = ${profileJson};
     const shell = document.getElementById("cardShell");
@@ -1743,7 +1742,7 @@
       closeCvModalBtn.addEventListener("click", () => { cvPreviewModal.style.display = "none"; });
       cvPreviewModal.addEventListener("click", (e) => { if (e.target === cvPreviewModal) cvPreviewModal.style.display = "none"; });
     }
-  ${CLOSE_SCRIPT}
+  </script>
 </body>
 </html>`;
     }
