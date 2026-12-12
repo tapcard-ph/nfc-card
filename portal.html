@@ -269,6 +269,38 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
   </style>
+<style id="portal-login-layout-fix">
+    #loadingScreen.active,
+    #registerScreen.active,
+    #loginScreen.active {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+    }
+    #editorScreen.active {
+      display: block !important;
+    }
+    #loadingScreen:not(.active),
+    #registerScreen:not(.active),
+    #loginScreen:not(.active),
+    #editorScreen:not(.active) {
+      display: none !important;
+    }
+    .auth-card {
+      width: min(440px, calc(100vw - 32px)) !important;
+      box-sizing: border-box !important;
+    }
+    .auth-card .card-tag {
+      display: inline-flex !important;
+      align-items: center !important;
+      height: auto !important;
+      width: auto !important;
+      white-space: nowrap !important;
+    }
+    .auth-card .auth-form {
+      width: 100% !important;
+    }
+  </style>
 </head>
 <body>
   <!-- 0. LOADING SCREEN -->
@@ -2778,7 +2810,8 @@
         startWatcher();
       }
     })();
-  </script><script id="portal-loader-watchdog">
+  </script>
+<script id="portal-loader-watchdog">
     (function () {
       const SCREEN_IDS = ["loadingScreen", "registerScreen", "loginScreen", "editorScreen"];
 
@@ -2789,7 +2822,7 @@
           const isTarget = id === targetId;
           el.classList.toggle("active", isTarget);
           el.hidden = !isTarget;
-          el.style.display = isTarget ? (id === "editorScreen" ? "block" : "flex") : "none";
+          el.style.removeProperty("display");
         });
         document.body.classList.toggle("editor-mode", targetId === "editorScreen");
       }
