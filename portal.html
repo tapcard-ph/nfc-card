@@ -1544,6 +1544,38 @@
         ? `<img src="${escapeHtml(profile.avatarUrl)}" alt="${escapeHtml(profile.fullName)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />`
         : `<span>${escapeHtml(profile.initials)}</span>`;
 
+      const brandIconSvgFor = (platform = "", label = "", url = "") => {
+        const k = (platform + " " + label + " " + url).toLowerCase();
+        if (k.includes("phone") || k.includes("call") || k.includes("text") || k.startsWith("tel:")) {
+          return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.81.32 1.6.59 2.36a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.76.27 1.55.47 2.36.59A2 2 0 0 1 22 16.92z"/></svg>';
+        }
+        if (k.includes("email") || k.includes("mail") || k.startsWith("mailto:")) {
+          return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>';
+        }
+        if (k.includes("viber")) {
+          return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="6"/><path d="M8.5 8.5c0 4.5 2.5 7 7 7l1.5-1.8-2.2-1.2-.9 1.1c-1.5-.6-2.7-1.8-3.3-3.3l1.1-.9L10.3 7 8.5 8.5z"/></svg>';
+        }
+        if (k.includes("telegram") || k.includes("t.me")) {
+          return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>';
+        }
+        if (k.includes("facebook") || k.includes("fb.com")) {
+          return '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.5c0-.9.3-1.6 1.6-1.6h1.7V4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v2.5H7.5v3.2h2.7V22h3.3z"/></svg>';
+        }
+        if (k.includes("instagram")) {
+          return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>';
+        }
+        if (k.includes("linkedin")) {
+          return '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M6.94 8.5H3.56V19.5h3.38V8.5zM5.25 3.5a1.97 1.97 0 1 0 0 3.94 1.97 1.97 0 0 0 0-3.94zM20.44 13.02c0-2.75-1.47-4.03-3.43-4.03-1.58 0-2.29.87-2.68 1.48V8.5h-3.38c.04.96 0 11 0 11h3.38v-6.14c0-.33.02-.66.12-.89.27-.66.87-1.35 1.89-1.35 1.33 0 1.86 1.02 1.86 2.51V19.5h3.38v-6.48z"/></svg>';
+        }
+        if (k.includes("discord")) {
+          return '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M19.7 5.6A16.5 16.5 0 0 0 15.6 4.3l-.2.4a15 15 0 0 1 3.7 1.9 12.6 12.6 0 0 0-14.2 0A15 15 0 0 1 8.6 4.7l-.2-.4A16.5 16.5 0 0 0 4.3 5.6C1.7 9.5 1 13.3 1.3 17.1a16.7 16.7 0 0 0 5 2.5l1.1-1.8a10.6 10.6 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 10.6 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.8a16.7 16.7 0 0 0 5-2.5c.4-4.4-.7-8.2-2.8-11.5zM8.5 14.8c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm7 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z"/></svg>';
+        }
+        if (k.includes("tiktok")) {
+          return '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>';
+        }
+        return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+      };
+
       const brandClassFor = (label = "", url = "") => {
         const s = `${label} ${url}`.toLowerCase();
         if (s.startsWith("tel:") || /phone|call|sms/.test(s)) return "brand-phone";
@@ -1633,17 +1665,20 @@
     .btn-cv { background: rgba(255, 255, 255, 0.12); color: var(--text-main); border: 1px solid var(--border-subtle); }
     .btn-save:hover, .btn-cv:hover { transform: translateY(-2px); filter: brightness(1.07); }
     .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 18px; }
-    .link-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 68px; height: 68px; border-radius: 50%; background: ${profile.buttonColor}; color: #ffffff; text-decoration: none; font-weight: 600; font-size: 0.64rem; text-align: center; padding: 4px; border: 1px solid rgba(255, 255, 255, 0.24); box-shadow: 0 8px 18px rgba(0, 0, 0, 0.34); transition: transform 0.18s ease, filter 0.18s ease; }
-    .link-btn:hover { transform: translateY(-3px) scale(1.05); filter: brightness(1.08); }
-    .brand-phone { background: linear-gradient(145deg, #22c55e, #15803d); }
-    .brand-email { background: linear-gradient(145deg, #ea4335, #b91c1c); }
-    .brand-viber { background: linear-gradient(145deg, #8b5cf6, #665cac); }
-    .brand-telegram { background: linear-gradient(145deg, #29b6f6, #0288d1); }
-    .brand-facebook { background: linear-gradient(145deg, #1877f2, #1256b8); }
-    .brand-instagram { background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%); }
-    .brand-linkedin { background: linear-gradient(145deg, #0a66c2, #004182); }
-    .brand-discord { background: linear-gradient(145deg, #5865f2, #404eed); }
-    .brand-tiktok { background: #010101; border: 1.5px solid rgba(255, 255, 255, 0.35); box-shadow: -2px -1px 0 rgba(37, 244, 238, 0.65), 2px 1px 0 rgba(254, 44, 85, 0.65), 0 8px 18px rgba(0, 0, 0, 0.45); }
+    .link-btn { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 44px; padding: 6px 12px 6px 8px; border-radius: 14px; background: rgba(15, 23, 42, 0.56); color: #f8fafc; text-decoration: none; font-weight: 600; font-size: 0.88rem; text-align: left; border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22); transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease; }
+    .link-btn:hover { transform: translateY(-1px); background: rgba(30, 41, 59, 0.78); border-color: rgba(255, 255, 255, 0.28); }
+    .link-icon { width: 28px; height: 28px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; background: rgba(255, 255, 255, 0.12); color: #ffffff; }
+    .link-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .link-chev { font-size: 1.05rem; opacity: 0.65; line-height: 1; }
+    .brand-phone .link-icon { background: rgba(16, 185, 129, 0.24); color: #6ee7b7; }
+    .brand-email .link-icon { background: rgba(56, 189, 248, 0.24); color: #7dd3fc; }
+    .brand-viber .link-icon { background: rgba(115, 96, 242, 0.28); color: #c4b5fd; }
+    .brand-telegram .link-icon { background: rgba(38, 165, 228, 0.26); color: #7dd3fc; }
+    .brand-facebook .link-icon { background: rgba(24, 119, 242, 0.28); color: #93c5fd; }
+    .brand-instagram .link-icon { background: rgba(225, 48, 108, 0.26); color: #fda4af; }
+    .brand-linkedin .link-icon { background: rgba(10, 102, 194, 0.30); color: #93c5fd; }
+    .brand-discord .link-icon { background: rgba(88, 101, 242, 0.28); color: #a5b4fc; }
+    .brand-tiktok .link-icon { background: rgba(244, 63, 94, 0.24); color: #fda4af; }
     .projects-wrap { margin-top: 6px; text-align: left; display: flex; flex-direction: column; gap: 9px; }
     .proj-btn { display: flex; flex-direction: column; align-items: flex-start; width: 100%; padding: 12px 14px; border-radius: 14px; background: rgba(0, 0, 0, 0.28); color: var(--text-main); border: 1px solid rgba(255, 255, 255, 0.16); cursor: pointer; text-align: left; transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease; }
     .proj-btn:hover { transform: translateY(-2px); border-color: var(--accent); background: rgba(56, 189, 248, 0.12); }
