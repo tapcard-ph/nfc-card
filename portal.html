@@ -521,9 +521,10 @@
 
     <div class="section-title">4. Direct CV &amp; Featured Projects (Optional)</div>
     <div class="field">
-      <label for="cvUrl">Direct Resume / CV Link (View-only PDF URL)</label>
-      <input type="url" id="cvUrl" placeholder="https://drive.google.com/file/d/.../view" />
-      <div class="hint">Adds a "View CV" button next to "Save to Contacts".</div>
+      <label for="cvFileInput">Upload Resume / CV (PDF, DOC, DOCX — max 10MB)</label>
+      <input type="file" id="cvFileInput" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+      <div class="hint" id="cvStatusHint">Opens directly inside your card modal instead of redirecting to Google Drive.</div>
+      <button type="button" class="btn-mini" id="clearCvBtn" style="display:none;margin-top:6px;">Remove CV</button>
     </div>
 
     <div class="project-group">
@@ -666,7 +667,13 @@
       hasExistingBg: false,
       newBgBase64: "",
       hasUploadedMusic: false,
-      newMusicBase64: ""
+      newMusicBase64: "",
+      hasUploadedCv: false,
+      cvFileName: "",
+      cvExt: "",
+      newCvBase64: "",
+      newCvExt: "",
+      newCvFileName: ""
     };
 
     let waitInterval = null;
@@ -1161,7 +1168,7 @@
       document.getElementById("education").value = saved.education || "";
       document.getElementById("skills").value = saved.skills || "";
       document.getElementById("bio").value = saved.bio || "";
-      document.getElementById("cvUrl").value = saved.cvUrl || "";
+      
 
       const projs = saved.projects || [];
       [1, 2, 3].forEach((num, idx) => {
@@ -1204,6 +1211,14 @@
         if (state.hasUploadedMusic) {
           document.getElementById("musicStatusHint").textContent = "Uploaded audio track active on your card (upload a new file to replace or click Remove Music).";
         }
+      }
+
+      state.hasUploadedCv = Boolean(saved.hasUploadedCv && saved.cvExt);
+      state.cvExt = saved.cvExt || "";
+      state.cvFileName = saved.cvFileName || (state.hasUploadedCv ? `cv.${state.cvExt}` : "");
+      if (state.hasUploadedCv) {
+        document.getElementById("clearCvBtn").style.display = "inline-block";
+        document.getElementById("cvStatusHint").textContent = `Uploaded CV active: ${state.cvFileName} (choose a new PDF/Word file to replace or click Remove CV).`;
       }
     }
 
@@ -1346,6 +1361,44 @@
       document.getElementById("musicStatusHint").textContent = "Music removed. Save & Publish to update your card.";
     });
 
+    document.getElementById("cvFileInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const extMatch = file.name.toLowerCase().match(/\.(pdf|docx|doc)$/);
+      if (!extMatch) {
+        alert("Please choose a PDF (.pdf) or Word (.doc / .docx) file.");
+        e.target.value = "";
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        alert("Please choose a CV file smaller than 10 MB.");
+        e.target.value = "";
+        return;
+      }
+      const ext = extMatch[1];
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        state.newCvBase64 = ev.target.result.split(",")[1];
+        state.newCvExt = ext;
+        state.newCvFileName = file.name;
+        document.getElementById("clearCvBtn").style.display = "inline-block";
+        document.getElementById("cvStatusHint").textContent = `Ready to upload: ${file.name}`;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("clearCvBtn").addEventListener("click", () => {
+      state.newCvBase64 = "";
+      state.newCvExt = "";
+      state.newCvFileName = "";
+      state.hasUploadedCv = false;
+      state.cvExt = "";
+      state.cvFileName = "";
+      document.getElementById("cvFileInput").value = "";
+      document.getElementById("clearCvBtn").style.display = "none";
+      document.getElementById("cvStatusHint").textContent = "CV removed. Save & Publish to update your card.";
+    });
+
     function collectCardData() {
       const phone = document.getElementById("phone").value.trim();
       const email = document.getElementById("email").value.trim();
@@ -1365,6 +1418,10 @@
       const hasUploadedMusic = Boolean(state.newMusicBase64 || state.hasUploadedMusic);
       const musicUrlInput = document.getElementById("musicUrl").value.trim();
       const musicSrc = hasUploadedMusic ? `music.mp3?v=${Date.now()}` : musicUrlInput;
+      const hasUploadedCv = Boolean(state.newCvBase64 || (state.hasUploadedCv && state.cvExt));
+      const cvExt = state.newCvBase64 ? state.newCvExt : state.cvExt;
+      const cvFileName = state.newCvBase64 ? state.newCvFileName : (state.cvFileName || (cvExt ? `cv.${cvExt}` : ""));
+      const cvPreviewUrl = hasUploadedCv && cvExt ? `cv.${cvExt}?v=${Date.now()}` : "";
       const musicTitle = document.getElementById("musicTitle").value.trim() || "Playing Music";
 
       const projects = [1, 2, 3]
@@ -1403,6 +1460,9 @@
         bgColor,
         hasBgImage,
         hasUploadedMusic,
+        hasUploadedCv,
+        cvExt,
+        cvFileName,
         musicTitle,
         musicUrl: musicUrlInput,
         firstName: firstInput.value.trim() || "Friend",
@@ -1416,7 +1476,9 @@
         education: document.getElementById("education").value.trim(),
         skills: skillsRaw,
         bio: document.getElementById("bio").value.trim(),
-        cvUrl: document.getElementById("cvUrl").value.trim(),
+        cvPreviewUrl,
+        cvFileName,
+        cvExt,
         projects,
         phone, email, viber: viberRaw, telegram: telegramRaw,
         websiteLabel, website,
@@ -1450,7 +1512,9 @@
         education: rawForm.education,
         skillList,
         bio: rawForm.bio,
-        cvUrl: rawForm.cvUrl,
+        cvPreviewUrl: rawForm.cvPreviewUrl,
+        cvFileName: rawForm.cvFileName,
+        cvExt: rawForm.cvExt,
         projects,
         phone: rawForm.phone,
         email: rawForm.email,
@@ -1599,7 +1663,7 @@
     ${skillsMarkup}
     <div class="cta-row">
       <button type="button" class="btn-save" id="saveVcfBtn">Save to Contacts</button>
-      ${profile.cvUrl ? `<a class="btn-cv" href="${escapeHtml(profile.cvUrl)}" target="_blank" rel="noopener noreferrer">View CV</a>` : ""}
+      ${profile.cvPreviewUrl ? `<button type="button" class="btn-cv" id="openCvModalBtn">View CV</button>` : ""}
     </div>
     <div class="links">
       ${linksMarkup}
@@ -1609,6 +1673,23 @@
     <div class="toast-pill" id="toastMsg"></div>
   </main>
 
+  
+  ${profile.cvPreviewUrl ? `
+  <div id="cvPreviewModal" style="display:none;position:fixed;inset:0;background:rgba(4,7,15,0.82);backdrop-filter:blur(6px);z-index:80;align-items:center;justify-content:center;padding:16px;">
+    <div style="width:100%;max-width:540px;max-height:88vh;background:#0f172a;color:#f8fafc;border:1px solid rgba(255,255,255,0.18);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,0.75);">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <strong style="font-size:0.95rem;">${escapeHtml(profile.cvFileName || "Curriculum Vitae")}</strong>
+        <button type="button" id="closeCvModalBtn" style="background:none;border:none;color:#94a3b8;font-size:1.4rem;cursor:pointer;line-height:1;">&times;</button>
+      </div>
+      ${profile.cvExt === "pdf"
+        ? `<iframe src="${escapeHtml(profile.cvPreviewUrl)}" title="CV Preview" style="width:100%;height:65vh;border:none;border-radius:12px;background:#fff;"></iframe>`
+        : `<div style="padding:18px;border-radius:12px;background:rgba(255,255,255,0.06);text-align:center;">
+            <p style="font-size:0.88rem;margin-bottom:12px;">Word document (${escapeHtml(profile.cvFileName || "CV")}) is ready to download.</p>
+            <a href="${escapeHtml(profile.cvPreviewUrl)}" download="${escapeHtml(profile.cvFileName || "CV")}" style="display:inline-block;padding:10px 16px;border-radius:10px;background:#38bdf8;color:#090d16;font-weight:700;text-decoration:none;">Download CV</a>
+          </div>`
+      }
+    </div>
+  </div>` : ""}
   <script id="card-data" type="application/json">${safeRawJson}${CLOSE_SCRIPT}
   <script>
     const PROFILE = ${profileJson};
@@ -1643,6 +1724,23 @@
       toast.textContent = "Contact card downloaded — tap to open & save.";
       setTimeout(() => { toast.textContent = ""; }, 3500);
     });
+
+    const openCvModalBtn = document.getElementById("openCvModalBtn");
+    const cvPreviewModal = document.getElementById("cvPreviewModal");
+    const closeCvModalBtn = document.getElementById("closeCvModalBtn");
+    if (openCvModalBtn && cvPreviewModal) {
+      openCvModalBtn.addEventListener("click", () => {
+        cvPreviewModal.style.display = "flex";
+      });
+    }
+    if (closeCvModalBtn && cvPreviewModal) {
+      closeCvModalBtn.addEventListener("click", () => {
+        cvPreviewModal.style.display = "none";
+      });
+      cvPreviewModal.addEventListener("click", (e) => {
+        if (e.target === cvPreviewModal) cvPreviewModal.style.display = "none";
+      });
+    }
   ${CLOSE_SCRIPT}
 </body>
 </html>`;
@@ -1704,6 +1802,23 @@
           });
           state.hasUploadedMusic = true;
           state.newMusicBase64 = "";
+        }
+
+        if (state.newCvBase64 && state.newCvExt) {
+          await pushFileToGitHub({
+            owner: state.owner,
+            repo: state.repo,
+            token: state.token,
+            path: `${state.slug}/cv.${state.newCvExt}`,
+            base64Content: state.newCvBase64,
+            message: `Update CV (${state.newCvFileName || "cv." + state.newCvExt}) for ${state.slug}`
+          });
+          state.hasUploadedCv = true;
+          state.cvExt = state.newCvExt;
+          state.cvFileName = state.newCvFileName || `cv.${state.newCvExt}`;
+          state.newCvBase64 = "";
+          state.newCvExt = "";
+          state.newCvFileName = "";
         }
 
         const cardHtml = generateCardHtml(data);
