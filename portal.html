@@ -1533,6 +1533,7 @@
     }
 
     function generateCardHtml({ rawForm, profile }) {
+      const endScriptTag = "\x3c/script>";
       const safeRawJson = JSON.stringify(rawForm).replace(/</g, "\\u003c");
       const profileJson = JSON.stringify(profile, null, 2).replace(/</g, "\\u003c");
       const cardSurfaceCss = profile.bgUrl
@@ -1673,7 +1674,7 @@
     </main>
   </div>
   ${cvModalHtml}
-  <script id="card-data" type="application/json">${safeRawJson}</script>
+  <script id="card-data" type="application/json">${safeRawJson}${endScriptTag}
   <script>
     const PROFILE = ${profileJson};
     const shell = document.getElementById("cardShell");
@@ -1742,7 +1743,7 @@
       closeCvModalBtn.addEventListener("click", () => { cvPreviewModal.style.display = "none"; });
       cvPreviewModal.addEventListener("click", (e) => { if (e.target === cvPreviewModal) cvPreviewModal.style.display = "none"; });
     }
-  </script>
+  ${endScriptTag}
 </body>
 </html>`;
     }
