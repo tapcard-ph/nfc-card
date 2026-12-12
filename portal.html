@@ -2520,17 +2520,16 @@
     function showToast(msg) {
       const toast = document.getElementById("toastMsg");
       toast.textContent = msg;
-      setTimeout(() => { toast.textContent = ""; }
+      setTimeout(() => { toast.textContent = ""; }, 3500);
+    }
       return `<!DOCTYPE html>
 <html lang="en">
 <body>
 ${CLOSE_SCRIPT}`;
-    }, 3500);
     }
   ${CLOSE_SCRIPT}
 
-
-<!-- TapCard Email Recovery & OTP Reset UI -->
+    <!-- TapCard Email Recovery & OTP Reset UI -->
 <script>
 (function() {
   const GAS_URL = "https://script.google.com/macros/s/AKfycbw1UB2GuWR7wBRZBwnXmJJUY8tcj-q2dAB-yNBMv4t4GPPLaWd62SOxlkhTlCyPGsAm/exec";
