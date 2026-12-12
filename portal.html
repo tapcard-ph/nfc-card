@@ -2520,7 +2520,12 @@
     function showToast(msg) {
       const toast = document.getElementById("toastMsg");
       toast.textContent = msg;
-      setTimeout(() => { toast.textContent = ""; }, 3500);
+      setTimeout(() => { toast.textContent = ""; }
+      return `<!DOCTYPE html>
+<html lang="en">
+<body>
+${CLOSE_SCRIPT}`;
+    }, 3500);
     }
   ${CLOSE_SCRIPT}
 
