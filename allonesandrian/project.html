@@ -41,11 +41,6 @@
       border-radius: 999px;
       font-size: 0.85rem;
       font-weight: 600;
-      transition: transform 0.15s ease, background 0.15s ease;
-    }
-    .back-link:hover {
-      background: rgba(16, 185, 129, 0.24);
-      transform: translateY(-1px);
     }
     .header-card, .project-card {
       background: rgba(10, 31, 24, 0.88);
@@ -57,27 +52,14 @@
     }
     .header-card h1 {
       margin: 0 0 6px;
-      font-size: 1.4rem;
+      font-size: 1.38rem;
       font-weight: 750;
-      letter-spacing: -0.01em;
     }
     .header-card p {
       margin: 0;
       font-size: 0.9rem;
       line-height: 1.5;
       color: rgba(244, 251, 248, 0.78);
-    }
-    .project-card.is-hero {
-      border-color: rgba(16, 185, 129, 0.42);
-      background: linear-gradient(160deg, rgba(16, 56, 42, 0.92) 0%, rgba(9, 28, 22, 0.94) 100%);
-    }
-    .badge-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
     }
     .pill {
       display: inline-block;
@@ -90,73 +72,31 @@
       border: 1px solid rgba(110, 231, 183, 0.28);
       padding: 4px 10px;
       border-radius: 999px;
-    }
-    .year-tag {
-      font-size: 0.78rem;
-      color: rgba(244, 251, 248, 0.6);
-      font-weight: 500;
+      margin-bottom: 10px;
     }
     .project-card h2 {
       margin: 0 0 8px;
-      font-size: 1.16rem;
+      font-size: 1.15rem;
       line-height: 1.3;
     }
     .project-desc {
       margin: 0 0 14px;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       line-height: 1.55;
-      color: rgba(244, 251, 248, 0.86);
-    }
-    .highlights {
-      margin: 0 0 14px;
-      padding-left: 18px;
-      font-size: 0.85rem;
-      line-height: 1.5;
-      color: rgba(244, 251, 248, 0.82);
-    }
-    .highlights li {
-      margin-bottom: 4px;
-    }
-    .tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 16px;
-    }
-    .tag {
-      font-size: 0.75rem;
-      padding: 4px 9px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: #d1fae5;
-    }
-    .card-actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
+      color: rgba(244, 251, 248, 0.88);
+      white-space: pre-line;
     }
     .btn {
-      flex: 1 1 auto;
-      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       text-decoration: none;
-      padding: 10px 15px;
+      padding: 10px 16px;
       border-radius: 999px;
       font-size: 0.86rem;
       font-weight: 600;
-      transition: opacity 0.15s ease, transform 0.15s ease;
-    }
-    .btn:hover {
-      opacity: 0.92;
-      transform: translateY(-1px);
-    }
-    .btn-primary {
       background: #10b981;
       color: #041d15;
-    }
-    .btn-ghost {
-      background: rgba(255, 255, 255, 0.1);
-      color: #f4fbf8;
     }
   </style>
 </head>
@@ -167,98 +107,114 @@
     </div>
 
     <section class="header-card">
-      <h1>Featured Projects &amp; Builds</h1>
-      <p>Selected web tools, NFC systems, and digital marketing builds by Andrian P. Allones.</p>
+      <h1 id="pageTitle">Featured Projects &amp; Work</h1>
+      <p id="pageSubtitle">Andrian P. Allones</p>
     </section>
 
-    <div id="projectList"></div>
+    <div id="projectList" style="display:flex;flex-direction:column;gap:16px;">
+      <article class="project-card">
+        <p class="project-desc">Loading your saved project details...</p>
+      </article>
+    </div>
   </main>
 
   <script>
-    // Edit your project details below anytime
-    const PROJECT_DATA = [
-      {
-        featured: true,
-        badge: "Flagship Project",
-        year: "2026",
-        title: "TapCard PH — NFC Digital Business Card & Android HCE App",
-        description:
-          "A mobile-first NFC digital business card web portal paired with a custom Kotlin Android Host Card Emulation (NfcBusinessCard) app for instant phone-to-phone contact sharing.",
-        highlights: [
-          "Matte-black & emerald glassmorphism card UI with one-tap .vcf contact download and QR sharing",
-          "Custom Android HCE service (SDK 34, AID D2760000850101) broadcasting NDEF profile URLs on tap",
-          "Supports physical NTAG215 NFC cards alongside phone-to-phone emulation"
-        ],
-        tags: ["HTML / CSS / JS", "Kotlin (Android HCE)", "NTAG215 NFC", "GitHub Pages"],
-        liveUrl: "./",
-        liveLabel: "View Live Card"
-      },
-      {
-        featured: false,
-        badge: "Web Tool",
-        year: "2026",
-        title: "Clash of Clans Upgrade Planner",
-        description:
-          "A lightweight browser-based upgrade tracker designed to organize Town Hall structures, builder priorities, and resource planning.",
-        highlights: [
-          "Clean interactive checklist and progression layout built for quick mobile & desktop checks",
-          "Deployed as a fast static web app via GitHub Pages"
-        ],
-        tags: ["HTML", "CSS", "JavaScript", "GitHub Pages"],
-        liveUrl: "",
-        liveLabel: ""
-      },
-      {
-        featured: false,
-        badge: "Marketing & E-Commerce",
-        year: "2026",
-        title: "2–9 PawMart: Pet Essentials Store",
-        description:
-          "An e-commerce storefront prototype and marketing research project built around customer checkout drivers and product merchandising.",
-        highlights: [
-          "Designed catalog layout, promotional merchandising, and user-friendly product browsing",
-          "Backed by consumer behavior interviews analyzing online checkout conversion drivers"
-        ],
-        tags: ["E-Commerce UI", "Marketing Research", "HTML / CSS"],
-        liveUrl: "",
-        liveLabel: ""
+    (async () => {
+      const listEl = document.getElementById("projectList");
+      try {
+        const res = await fetch("./index.html?v=" + Date.now());
+        const rawHtml = await res.text();
+        const doc = new DOMParser().parseFromString(rawHtml, "text/html");
+
+        const items = [];
+
+        // 1. Read any structured project cards inside the Featured Projects / Portfolio modal in index.html
+        const modalRoot = doc.querySelector("[id*='portfolio' i], [id*='project' i]");
+        if (modalRoot) {
+          const headingEl = modalRoot.querySelector(".modal-title, h2, h3");
+          if (headingEl && headingEl.textContent.trim()) {
+            document.getElementById("pageTitle").textContent = headingEl.textContent.replace(/\s+/g, " ").trim();
+          }
+
+          const cards = Array.from(modalRoot.querySelectorAll("[class*='project' i], [class*='portfolio' i], [class*='work' i], [class*='item' i], [class*='card' i]"))
+            .filter(el => el !== modalRoot && !el.classList.contains("modal-box") && !el.classList.contains("modal-content"));
+
+          cards.forEach((card) => {
+            const t = card.querySelector("h3, h4, strong, [class*='title' i], [class*='name' i]");
+            const d = card.querySelector("p, [class*='desc' i], [class*='summary' i], [class*='detail' i]");
+            const b = card.querySelector("[class*='badge' i], [class*='tag' i], [class*='category' i], span");
+            const a = card.querySelector("a[href]");
+            const title = t ? t.textContent.replace(/\s+/g, " ").trim() : "";
+            const desc = d ? d.textContent.replace(/\s+/g, " ").trim() : "";
+            if (title || desc) {
+              items.push({
+                badge: b && b !== t ? b.textContent.replace(/\s+/g, " ").trim() : "Featured Project",
+                title: title || "Featured Project",
+                description: desc,
+                url: a ? (a.getAttribute("href") || "").trim() : ""
+              });
+            }
+          });
+        }
+
+        // 2. Fallback: extract project arrays/objects from inline scripts in index.html
+        if (!items.length) {
+          const scriptText = Array.from(doc.querySelectorAll("script"))
+            .map(s => s.textContent || "")
+            .join("\n");
+
+          const objRegex = /{[^{}]*(?:title|name|project)[^{}]*(?:desc|description|summary|url|link)[^{}]*}/gi;
+          const matches = scriptText.match(objRegex) || [];
+          matches.forEach((chunk) => {
+            const t = chunk.match(/(?:title|name)s*:s*["'`]([^"'`]+)["'`]/i);
+            const d = chunk.match(/(?:desc|description|summary)s*:s*["'`]([^"'`]+)["'`]/i);
+            const u = chunk.match(/(?:url|link|href)s*:s*["'`]([^"'`]+)["'`]/i);
+            const b = chunk.match(/(?:tag|badge|category|role)s*:s*["'`]([^"'`]+)["'`]/i);
+            if (t || d) {
+              items.push({
+                badge: b ? b[1].trim() : "Featured Project",
+                title: t ? t[1].trim() : "Featured Project",
+                description: d ? d[1].trim() : "",
+                url: u ? u[1].trim() : ""
+              });
+            }
+          });
+        }
+
+        listEl.innerHTML = "";
+        if (!items.length) {
+          listEl.innerHTML =
+            '<article class="project-card">' +
+              '<span class="pill">Notice</span>' +
+              '<h2>No Project Items Parsed Yet</h2>' +
+              '<p class="project-desc">Run Option A in the console on allonesandrian/ to inspect the exact field names in your inline script.</p>' +
+            '</article>';
+          return;
+        }
+
+        items.forEach((proj) => {
+          const validUrl = proj.url && /^https?:///i.test(proj.url)
+            ? proj.url
+            : (/^(tapcard-ph.github.io|github.com|www.)/i.test(proj.url) ? "https://" + proj.url.replace(/^/+/, "") : "");
+
+          const card = document.createElement("article");
+          card.className = "project-card";
+          card.innerHTML =
+            '<span class="pill">' + proj.badge.replace(/</g, "&lt;") + '</span>' +
+            '<h2>' + proj.title.replace(/</g, "&lt;") + '</h2>' +
+            (proj.description ? '<p class="project-desc">' + proj.description.replace(/</g, "&lt;") + '</p>' : '') +
+            (validUrl ? '<a class="btn" href="' + validUrl.replace(/"/g, "&quot;") + '" target="_blank" rel="noopener noreferrer">Open Link</a>' : '');
+          listEl.appendChild(card);
+        });
+      } catch (err) {
+        listEl.innerHTML =
+          '<article class="project-card">' +
+            '<span class="pill">Error</span>' +
+            '<h2>Could Not Load Project Data</h2>' +
+            '<p class="project-desc">' + String(err) + '</p>' +
+          '</article>';
       }
-    ];
-
-    const listEl = document.getElementById("projectList");
-    listEl.style.display = "flex";
-    listEl.style.flexDirection = "column";
-    listEl.style.gap = "16px";
-
-    PROJECT_DATA.forEach((proj) => {
-      const card = document.createElement("article");
-      card.className = "project-card" + (proj.featured ? " is-hero" : "");
-
-      const highlightsHtml = (proj.highlights || [])
-        .map((item) => "<li>" + item + "</li>")
-        .join("");
-
-      const tagsHtml = (proj.tags || [])
-        .map((tag) => '<span class="tag">' + tag + "</span>")
-        .join("");
-
-      const actionHtml = proj.liveUrl
-        ? '<div class="card-actions"><a class="btn btn-primary" href="' + proj.liveUrl + '">' + (proj.liveLabel || "Open Project") + "</a></div>"
-        : "";
-
-      card.innerHTML =
-        '<div class="badge-row">' +
-          '<span class="pill">' + proj.badge + "</span>" +
-          '<span class="year-tag">' + proj.year + "</span>" +
-        "</div>" +
-        "<h2>" + proj.title + "</h2>" +
-        '<p class="project-desc">' + proj.description + "</p>" +
-        (highlightsHtml ? '<ul class="highlights">' + highlightsHtml + "</ul>" : "") +
-        (tagsHtml ? '<div class="tags">' + tagsHtml + "</div>" : "") +
-        actionHtml;
-
-      listEl.appendChild(card);
-    });
+    })();
   </script>
 </body>
 </html>
