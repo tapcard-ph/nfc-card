@@ -62,7 +62,7 @@
 <body>
   <div class="card-shell" id="cardShell">
     <main class="card" id="cardSurface">
-      <div class="avatar-ring"><div class="avatar"><img src="profile.jpg?v=1797096641297" alt="Andrian P. Allones" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" /></div></div>
+      <div class="avatar-ring"><div class="avatar"><img src="profile.jpg?v=1797096774791" alt="Andrian P. Allones" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" /></div></div>
       <h1>Andrian P. Allones</h1>
       <div class="role">Customer Service Representative • Concentrix Philippines</div>
       
@@ -72,7 +72,7 @@
       
       <div class="cta-row">
         <button type="button" class="btn-save" id="saveVcfBtn">Save to Contacts</button>
-        <button type="button" class="btn-cv" id="openCvModalBtn">View CV</button>
+        
       </div>
       <div class="links"><a class="link-btn brand-phone" href="tel:+639761236057" aria-label="Call / Text Me"><span>Call / Text Me</span></a>
         <a class="link-btn brand-email" href="mailto:andrianallones.official@gmail.com" aria-label="Send an Email"><span>Send an Email</span></a>
@@ -84,10 +84,6 @@
         <a class="link-btn brand-discord" href="https://discord.com/users/1335681000923070476" target="_blank" rel="noopener noreferrer" aria-label="Discord"><span>Discord</span></a>
         <a class="link-btn brand-tiktok" href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><span>TikTok</span></a></div>
       <div class="projects-wrap">
-            <button type="button" class="proj-btn" onclick="handleProjectClick('TikTok UGC Brand Trust Study', '')">
-              <span class="proj-title">TikTok UGC Brand Trust Study</span>
-              <span class="proj-desc">Marketing research exploring consumer trust and checkout behavior on TikTok.</span>
-            </button>
             <button type="button" class="proj-btn" onclick="handleProjectClick('TapCard NFC Digital Card System', '')">
               <span class="proj-title">TapCard NFC Digital Card System</span>
               <span class="proj-desc">Interactive NFC digital business card and portal workflow on GitHub Pages.</span>
@@ -97,19 +93,7 @@
     </main>
   </div>
   
-  <div id="cvPreviewModal" style="display:none;position:fixed;inset:0;background:rgba(4,7,15,0.82);backdrop-filter:blur(6px);z-index:80;align-items:center;justify-content:center;padding:16px;">
-    <div style="width:100%;max-width:540px;max-height:88vh;background:#0f172a;color:#f8fafc;border:1px solid rgba(255,255,255,0.18);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,0.75);">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-        <strong style="font-size:0.95rem;">Resume.docx</strong>
-        <button type="button" id="closeCvModalBtn" style="background:none;border:none;color:#94a3b8;font-size:1.4rem;cursor:pointer;line-height:1;">&times;</button>
-      </div>
-      <div style="padding:18px;border-radius:12px;background:rgba(255,255,255,0.06);text-align:center;">
-            <p style="font-size:0.88rem;margin-bottom:12px;">Word document (Resume.docx) is ready to download.</p>
-            <a href="cv.docx?v=1797096641297" download="Resume.docx" style="display:inline-block;padding:10px 16px;border-radius:10px;background:#38bdf8;color:#090d16;font-weight:700;text-decoration:none;">Download CV</a>
-          </div>
-    </div>
-  </div>
-  <script id="card-data" type="application/json">{"accentColor":"#38bdf8","buttonColor":"#1d4ed8","bgColor":"#064e3b","hasBgImage":false,"hasUploadedMusic":false,"hasUploadedCv":true,"cvExt":"docx","cvFileName":"Resume.docx","musicTitle":"Playing Music","musicUrl":"","firstName":"Andrian","lastName":"Allones","fullName":"Andrian P. Allones","initials":"AP","role":"Customer Service Representative","organization":"Concentrix Philippines","location":"","availability":"","education":"BSBA Marketing Management - PUP Open University System","skills":"","bio":"Customer care by shift, marketing brain by major—worth a spot in your circle.","cvPreviewUrl":"cv.docx?v=1797096641297","projects":[{"title":"TikTok UGC Brand Trust Study","url":"","desc":"Marketing research exploring consumer trust and checkout behavior on TikTok."},{"title":"TapCard NFC Digital Card System","url":"","desc":"Interactive NFC digital business card and portal workflow on GitHub Pages."}],"phone":"+639761236057","email":"andrianallones.official@gmail.com","viber":"+639761236057","telegram":"@andy","websiteLabel":"Website","website":"","facebook":"https://www.facebook.com/andrian.allones","instagram":"https://www.instagram.com/","linkedin":"https://www.linkedin.com/in/andrian-allones/","discordLabel":"Discord","discordUrl":"https://discord.com/users/1335681000923070476","tiktok":"https://www.tiktok.com/","hasPhoto":true}</script>
+  <script id="card-data" type="application/json">{"accentColor":"#38bdf8","buttonColor":"#1d4ed8","bgColor":"#064e3b","hasBgImage":false,"hasUploadedMusic":false,"hasUploadedCv":false,"cvExt":"","cvFileName":"","musicTitle":"Playing Music","musicUrl":"","firstName":"Andrian","lastName":"Allones","fullName":"Andrian P. Allones","initials":"AP","role":"Customer Service Representative","organization":"Concentrix Philippines","location":"","availability":"","education":"BSBA Marketing Management - PUP Open University System","skills":"","bio":"Customer care by shift, marketing brain by major—worth a spot in your circle.","cvPreviewUrl":"","projects":[{"title":"TapCard NFC Digital Card System","url":"","desc":"Interactive NFC digital business card and portal workflow on GitHub Pages."}],"phone":"+639761236057","email":"andrianallones.official@gmail.com","viber":"+639761236057","telegram":"@andy","websiteLabel":"Website","website":"","facebook":"https://www.facebook.com/andrian.allones","instagram":"https://www.instagram.com/","linkedin":"https://www.linkedin.com/in/andrian-allones/","discordLabel":"Discord","discordUrl":"https://discord.com/users/1335681000923070476","tiktok":"https://www.tiktok.com/","hasPhoto":true}</script>
   <script>
     const PROFILE = {
   "slug": "allonesandrian",
@@ -118,7 +102,7 @@
   "firstName": "Andrian",
   "lastName": "Allones",
   "fullName": "Andrian P. Allones",
-  "avatarUrl": "profile.jpg?v=1797096641297",
+  "avatarUrl": "profile.jpg?v=1797096774791",
   "bgUrl": "",
   "bgColor": "#064e3b",
   "cardTextColor": "#f8fafc",
@@ -136,15 +120,10 @@
   "education": "BSBA Marketing Management - PUP Open University System",
   "skillList": [],
   "bio": "Customer care by shift, marketing brain by major—worth a spot in your circle.",
-  "cvPreviewUrl": "cv.docx?v=1797096641297",
-  "cvFileName": "Resume.docx",
-  "cvExt": "docx",
+  "cvPreviewUrl": "",
+  "cvFileName": "",
+  "cvExt": "",
   "projects": [
-    {
-      "title": "TikTok UGC Brand Trust Study",
-      "url": "",
-      "desc": "Marketing research exploring consumer trust and checkout behavior on TikTok."
-    },
     {
       "title": "TapCard NFC Digital Card System",
       "url": "",
