@@ -62,7 +62,7 @@
 <body>
   <div class="card-shell" id="cardShell">
     <main class="card" id="cardSurface">
-      <div class="avatar-ring"><div class="avatar"><img src="profile.jpg?v=1797148568647" alt="Andrian P. Allones" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" /></div></div>
+      <div class="avatar-ring"><div class="avatar"><img src="profile.jpg?v=1797148673788" alt="Andrian P. Allones" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" /></div></div>
       <h1>Andrian P. Allones</h1>
       <div class="role">Customer Service Representative • Concentrix Philippines</div>
       
@@ -75,6 +75,9 @@
         <button type="button" class="btn-cv" id="openCvModalBtn">View CV</button>
       </div>
       <div class="featured-cta-wrap" style="margin-bottom:14px;"><button type="button" class="btn-featured-proj" id="featuredProjectBtn" style="width:100%;padding:12px 14px;border-radius:14px;font-weight:700;font-size:0.88rem;cursor:pointer;border:1px solid rgba(56,189,248,0.42);background:linear-gradient(135deg,rgba(56,189,248,0.22),rgba(16,185,129,0.20));color:#f8fafc;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 8px 20px rgba(0,0,0,0.25);"><span>🚀 Featured Projects (2)</span><span style="font-size:0.78rem;color:#7dd3fc;">View All</span></button></div>
+      <div style="margin-bottom:10px;">
+        <button type="button" id="openLeadModalBtn" style="width:100%;padding:11px 14px;border-radius:14px;font-weight:700;font-size:0.86rem;cursor:pointer;border:1px solid rgba(16,185,129,0.45);background:rgba(16,185,129,0.16);color:#ecfdf5;display:flex;align-items:center;justify-content:center;gap:8px;">🤝 Share Your Info Back</button>
+      </div>
       <div class="links"><a class="link-btn brand-phone" href="tel:+639761236057" aria-label="Call / Text Me"><span class="link-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.81.32 1.6.59 2.36a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.76.27 1.55.47 2.36.59A2 2 0 0 1 22 16.92z"/></svg></span><span class="link-label">Call / Text Me</span><span class="link-chev" aria-hidden="true">›</span></a>
         <a class="link-btn brand-email" href="mailto:andrianallones.official@gmail.com" aria-label="Send an Email"><span class="link-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span><span class="link-label">Send an Email</span><span class="link-chev" aria-hidden="true">›</span></a>
         <a class="link-btn brand-viber" href="viber://chat?number=%2B639761236057" target="_blank" rel="noopener noreferrer" aria-label="Viber"><span class="link-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="6"/><path d="M8.5 8.5c0 4.5 2.5 7 7 7l1.5-1.8-2.2-1.2-.9 1.1c-1.5-.6-2.7-1.8-3.3-3.3l1.1-.9L10.3 7 8.5 8.5z"/></svg></span><span class="link-label">Viber</span><span class="link-chev" aria-hidden="true">›</span></a>
@@ -117,6 +120,21 @@
       </div>
     </div>
   </div>
+  <div id="leadCaptureModal" style="display:none;position:fixed;inset:0;background:rgba(4,7,15,0.82);backdrop-filter:blur(6px);z-index:88;align-items:center;justify-content:center;padding:16px;">
+    <div style="width:100%;max-width:420px;background:#0f172a;color:#f8fafc;border:1px solid rgba(255,255,255,0.18);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,0.75);text-align:left;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <strong style="font-size:0.96rem;">🤝 Share Your Contact With Andrian</strong>
+        <button type="button" id="closeLeadModalBtn" style="background:none;border:none;color:#94a3b8;font-size:1.4rem;cursor:pointer;line-height:1;">&times;</button>
+      </div>
+      <form id="leadCaptureForm" style="display:flex;flex-direction:column;gap:10px;">
+        <input type="text" id="leadName" required placeholder="Your Full Name *" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#f8fafc;font-size:0.86rem;" />
+        <input type="email" id="leadEmail" placeholder="Email Address" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#f8fafc;font-size:0.86rem;" />
+        <input type="tel" id="leadPhone" placeholder="Phone / Viber / WhatsApp" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#f8fafc;font-size:0.86rem;" />
+        <textarea id="leadNote" rows="2" placeholder="Company, social handle, or quick note..." style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#f8fafc;font-size:0.86rem;resize:vertical;"></textarea>
+        <button type="submit" id="submitLeadBtn" style="width:100%;padding:11px 14px;border-radius:12px;border:none;background:linear-gradient(135deg,#38bdf8,#10b981);color:#06101d;font-weight:800;font-size:0.88rem;cursor:pointer;">Send My Contact Info</button>
+      </form>
+    </div>
+  </div>
   
   <div id="cvPreviewModal" style="display:none;position:fixed;inset:0;background:rgba(4,7,15,0.82);backdrop-filter:blur(6px);z-index:80;align-items:center;justify-content:center;padding:16px;">
     <div style="width:100%;max-width:540px;max-height:88vh;background:#0f172a;color:#f8fafc;border:1px solid rgba(255,255,255,0.18);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,0.75);">
@@ -124,12 +142,12 @@
         <strong style="font-size:0.95rem;">Resume.pdf</strong>
         <button type="button" id="closeCvModalBtn" style="background:none;border:none;color:#94a3b8;font-size:1.4rem;cursor:pointer;line-height:1;">&times;</button>
       </div>
-      <iframe src="cv.pdf?v=1797148568646" title="CV Preview" style="width:100%;height:65vh;border:none;border-radius:12px;background:#fff;"></iframe>
+      <iframe src="cv.pdf?v=1797148673788" title="CV Preview" style="width:100%;height:65vh;border:none;border-radius:12px;background:#fff;"></iframe>
     </div>
   </div>
-  <script id="card-data" type="application/json">{"accentColor":"#38bdf8","buttonColor":"#1d4ed8","bgColor":"#064e3b","hasBgImage":false,"hasUploadedMusic":false,"hasUploadedCv":true,"cvExt":"pdf","cvFileName":"Resume.pdf","musicTitle":"Playing Music","musicUrl":"","firstName":"Andrian","lastName":"Allones","fullName":"Andrian P. Allones","initials":"AP","role":"Customer Service Representative","organization":"Concentrix Philippines","location":"","availability":"","education":"BSBA Marketing Management - PUP Open University System","skills":"","bio":"Customer care by shift, marketing brain by major—worth a spot in your circle.","cvPreviewUrl":"cv.pdf?v=1797148568646","projects":[{"title":"TapCard NFC Digital Card System","url":"","desc":"Interactive NFC digital business card and portal workflow on GitHub Pages."},{"title":"The Influence of TikTok User-Generated Product Reviews on Brand Trust Among Filipino Gen Z Consumers","url":"https://drive.google.com/file/d/14OohHnMhCk-55J6ZEkjfiDNHwEwMg7RF/view?usp=sharing","desc":"A Marketista's study on the UGC effect of Gen-Z purchase behaviour"}],"phone":"+639761236057","email":"andrianallones.official@gmail.com","viber":"+639761236057","telegram":"@AndyMownNyo","websiteLabel":"Website","website":"https://www.facebook.com/andrian.allones","facebook":"https://www.facebook.com/andrian.allones","instagram":"https://www.instagram.com/","linkedin":"https://www.linkedin.com/in/andrian-allones/","discordLabel":"Discord","discordUrl":"https://discord.com/users/1335681000923070476","tiktok":"https://www.tiktok.com/","hasPhoto":true}</script>
+  <script id="card-data" type="application/json">{"accentColor":"#38bdf8","buttonColor":"#1d4ed8","bgColor":"#064e3b","hasBgImage":false,"hasUploadedMusic":false,"hasUploadedCv":true,"cvExt":"pdf","cvFileName":"Resume.pdf","musicTitle":"Playing Music","musicUrl":"","firstName":"Andrian","lastName":"Allones","fullName":"Andrian P. Allones","initials":"AP","role":"Customer Service Representative","organization":"Concentrix Philippines","location":"","availability":"","education":"BSBA Marketing Management - PUP Open University System","skills":"","bio":"Customer care by shift, marketing brain by major—worth a spot in your circle.","cvPreviewUrl":"cv.pdf?v=1797148673788","projects":[{"title":"TapCard NFC Digital Card System","url":"","desc":"Interactive NFC digital business card and portal workflow on GitHub Pages."},{"title":"The Influence of TikTok User-Generated Product Reviews on Brand Trust Among Filipino Gen Z Consumers","url":"https://drive.google.com/file/d/14OohHnMhCk-55J6ZEkjfiDNHwEwMg7RF/view?usp=sharing","desc":"A Marketista's study on the UGC effect of Gen-Z purchase behaviour"}],"phone":"+639761236057","email":"andrianallones.official@gmail.com","viber":"+639761236057","telegram":"@AndyMownNyo","websiteLabel":"Website","website":"https://www.facebook.com/andrian.allones","facebook":"https://www.facebook.com/andrian.allones","instagram":"https://www.instagram.com/","linkedin":"https://www.linkedin.com/in/andrian-allones/","discordLabel":"Discord","discordUrl":"https://discord.com/users/1335681000923070476","tiktok":"https://www.tiktok.com/","hasPhoto":true}</script>
   <script>
-    const PROFILE = {"slug":"allonesandrian","leadNotifyKey":"970751d8-e8d6-4c73-ba1d-310383c43ae6","leadsScriptUrl":"https://script.google.com/macros/s/AKfycbw1UB2GuWR7wBRZBwnXmJJUY8tcj-q2dAB-yNBMv4t4GPPLaWd62SOxlkhTlCyPGsAm/exec","firstName":"Andrian","lastName":"Allones","fullName":"Andrian P. Allones","avatarUrl":"profile.jpg?v=1797148568647","bgUrl":"","bgColor":"#064e3b","cardTextColor":"#f8fafc","cardMutedColor":"#94a3b8","cardBorderColor":"rgba(255, 255, 255, 0.14)","buttonColor":"#1d4ed8","buttonTextColor":"#f8fafc","musicSrc":"","musicTitle":"Playing Music","initials":"AP","role":"Customer Service Representative","organization":"Concentrix Philippines","location":"","availability":"","education":"BSBA Marketing Management - PUP Open University System","skillList":[],"bio":"Customer care by shift, marketing brain by major—worth a spot in your circle.","cvPreviewUrl":"cv.pdf?v=1797148568646","cvFileName":"Resume.pdf","cvExt":"pdf","projects":[{"title":"TapCard NFC Digital Card System","url":"","desc":"Interactive NFC digital business card and portal workflow on GitHub Pages."},{"title":"The Influence of TikTok User-Generated Product Reviews on Brand Trust Among Filipino Gen Z Consumers","url":"https://drive.google.com/file/d/14OohHnMhCk-55J6ZEkjfiDNHwEwMg7RF/view?usp=sharing","desc":"A Marketista's study on the UGC effect of Gen-Z purchase behaviour"}],"phone":"+639761236057","email":"andrianallones.official@gmail.com","links":[{"label":"Call / Text Me","action":"phone-menu","platform":"phone"},{"label":"Send an Email","url":"mailto:andrianallones.official@gmail.com","platform":"email"},{"label":"Viber","url":"viber://chat?number=%2B639761236057","platform":"viber"},{"label":"Telegram","url":"https://t.me/AndyMownNyo","platform":"telegram"},{"label":"Website","url":"https://www.facebook.com/andrian.allones","platform":"website"},{"label":"Facebook","url":"https://www.facebook.com/andrian.allones","platform":"facebook"},{"label":"Instagram","url":"https://www.instagram.com/","platform":"instagram"},{"label":"LinkedIn","url":"https://www.linkedin.com/in/andrian-allones/","platform":"linkedin"},{"label":"Discord","url":"https://discord.com/users/1335681000923070476","platform":"discord"},{"label":"TikTok","url":"https://www.tiktok.com/","platform":"tiktok"}]};
+    const PROFILE = {"slug":"allonesandrian","leadNotifyKey":"970751d8-e8d6-4c73-ba1d-310383c43ae6","leadsScriptUrl":"https://script.google.com/macros/s/AKfycbw1UB2GuWR7wBRZBwnXmJJUY8tcj-q2dAB-yNBMv4t4GPPLaWd62SOxlkhTlCyPGsAm/exec","firstName":"Andrian","lastName":"Allones","fullName":"Andrian P. Allones","avatarUrl":"profile.jpg?v=1797148673788","bgUrl":"","bgColor":"#064e3b","cardTextColor":"#f8fafc","cardMutedColor":"#94a3b8","cardBorderColor":"rgba(255, 255, 255, 0.14)","buttonColor":"#1d4ed8","buttonTextColor":"#f8fafc","musicSrc":"","musicTitle":"Playing Music","initials":"AP","role":"Customer Service Representative","organization":"Concentrix Philippines","location":"","availability":"","education":"BSBA Marketing Management - PUP Open University System","skillList":[],"bio":"Customer care by shift, marketing brain by major—worth a spot in your circle.","cvPreviewUrl":"cv.pdf?v=1797148673788","cvFileName":"Resume.pdf","cvExt":"pdf","projects":[{"title":"TapCard NFC Digital Card System","url":"","desc":"Interactive NFC digital business card and portal workflow on GitHub Pages."},{"title":"The Influence of TikTok User-Generated Product Reviews on Brand Trust Among Filipino Gen Z Consumers","url":"https://drive.google.com/file/d/14OohHnMhCk-55J6ZEkjfiDNHwEwMg7RF/view?usp=sharing","desc":"A Marketista's study on the UGC effect of Gen-Z purchase behaviour"}],"phone":"+639761236057","email":"andrianallones.official@gmail.com","links":[{"label":"Call / Text Me","action":"phone-menu","platform":"phone"},{"label":"Send an Email","url":"mailto:andrianallones.official@gmail.com","platform":"email"},{"label":"Viber","url":"viber://chat?number=%2B639761236057","platform":"viber"},{"label":"Telegram","url":"https://t.me/AndyMownNyo","platform":"telegram"},{"label":"Website","url":"https://www.facebook.com/andrian.allones","platform":"website"},{"label":"Facebook","url":"https://www.facebook.com/andrian.allones","platform":"facebook"},{"label":"Instagram","url":"https://www.instagram.com/","platform":"instagram"},{"label":"LinkedIn","url":"https://www.linkedin.com/in/andrian-allones/","platform":"linkedin"},{"label":"Discord","url":"https://discord.com/users/1335681000923070476","platform":"discord"},{"label":"TikTok","url":"https://www.tiktok.com/","platform":"tiktok"}]};
     const shell = document.getElementById("cardShell");
     const surface = document.getElementById("cardSurface");
     if (shell && surface) {
@@ -202,6 +220,88 @@
       URL.revokeObjectURL(url);
       showToast("Contact card downloaded — tap to open & save.");
     });
+    const openLeadModalBtn = document.getElementById("openLeadModalBtn");
+    const leadCaptureModal = document.getElementById("leadCaptureModal");
+    const closeLeadModalBtn = document.getElementById("closeLeadModalBtn");
+    const leadCaptureForm = document.getElementById("leadCaptureForm");
+    if (openLeadModalBtn && leadCaptureModal) {
+      openLeadModalBtn.addEventListener("click", () => {
+        leadCaptureModal.style.display = "flex";
+      });
+    }
+    if (closeLeadModalBtn && leadCaptureModal) {
+      closeLeadModalBtn.addEventListener("click", () => {
+        leadCaptureModal.style.display = "none";
+      });
+      leadCaptureModal.addEventListener("click", (e) => {
+        if (e.target === leadCaptureModal) leadCaptureModal.style.display = "none";
+      });
+    }
+    if (leadCaptureForm) {
+      leadCaptureForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const submitBtn = document.getElementById("submitLeadBtn");
+        const name = (document.getElementById("leadName")?.value || "").trim();
+        const email = (document.getElementById("leadEmail")?.value || "").trim();
+        const phone = (document.getElementById("leadPhone")?.value || "").trim();
+        const note = (document.getElementById("leadNote")?.value || "").trim();
+        if (!name) return;
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Sending...";
+        }
+
+        const payload = {
+          cardSlug: PROFILE.slug || "",
+          cardOwner: PROFILE.fullName || "",
+          name,
+          email,
+          phone,
+          note,
+          submittedAt: new Date().toISOString()
+        };
+
+        try {
+          const tasks = [];
+          if (PROFILE.leadsScriptUrl) {
+            tasks.push(fetch(PROFILE.leadsScriptUrl, {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify(payload)
+            }));
+          }
+          if (PROFILE.leadNotifyKey) {
+            tasks.push(fetch("https://api.web3forms.com/submit", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Accept: "application/json" },
+              body: JSON.stringify({
+                access_key: PROFILE.leadNotifyKey,
+                subject: "New TapCard Lead for " + (PROFILE.fullName || PROFILE.slug),
+                from_name: name,
+                email: email || "noreply@tapcard.ph",
+                message: "Name: " + name + "
+Email: " + email + "
+Phone: " + phone + "
+Note: " + note
+              })
+            }));
+          }
+          await Promise.allSettled(tasks);
+          leadCaptureForm.reset();
+          leadCaptureModal.style.display = "none";
+          showToast("Thanks! Your contact info was shared.");
+        } catch (_) {
+          showToast("Could not send right now. Please try again.");
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Send My Contact Info";
+          }
+        }
+      });
+    }
     const openCvModalBtn = document.getElementById("openCvModalBtn");
     const cvPreviewModal = document.getElementById("cvPreviewModal");
     const closeCvModalBtn = document.getElementById("closeCvModalBtn");
