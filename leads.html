@@ -142,7 +142,7 @@
     <p class="sub">Log in with the same username and password you use to edit your digital card.</p>
 
     <form class="auth-form" id="loginForm">
-      <div class="field" id="cardIdWrap" style="display:none;">
+      <div class="field" id="cardIdWrap" style="display:block;">
         <label for="cardIdInput">Card ID</label>
         <input type="text" id="cardIdInput" placeholder="e.g. azlesjoicemorales" />
       </div>
@@ -202,7 +202,7 @@
     const initialSlug = (params.get("id") || "").trim().toLowerCase().replace(/[^a-z0-9-_]/g, "");
     if (initialSlug) {
       currentSlug = initialSlug;
-      document.getElementById("cardBadge").textContent = `
+      document.getElementById("cardBadge").textContent = "Card: " + initialSlug;
       syncChangePasswordLink(initialSlug);
     } else {
       document.getElementById("cardBadge").style.display = "none";
@@ -352,7 +352,12 @@
 
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const slug = currentSlug || document.getElementById("cardIdInput").value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, "");
+      const cardIdEl = document.getElementById("cardIdInput");
+      const typedSlug = cardIdEl ? cardIdEl.value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, "") : "";
+      const qParams = new URLSearchParams(window.location.search);
+      const querySlug = (qParams.get("id") || qParams.get("slug") || "").trim().toLowerCase().replace(/[^a-z0-9-_]/g, "");
+      const slug = typedSlug || querySlug || (typeof currentSlug === "string" ? currentSlug : "");
+
       const username = document.getElementById("userInput").value.trim().toLowerCase();
       const pass = document.getElementById("passInput").value;
       const errEl = document.getElementById("errorMsg");
@@ -368,9 +373,22 @@
       btn.textContent = "Checking...";
 
       try {
-        const res = await fetch(`./${slug}/auth.json?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error("Card account not found.");
-        const authObj = await res.json();
+        let authObj = null;
+        try {
+          const authRes = await fetch("./" + encodeURIComponent(slug) + "/auth.json?t=" + Date.now(), { cache: "no-store" });
+          if (authRes.ok) {
+            authObj = await authRes.json();
+          }
+        } catch (_) {}
+
+        if (!authObj) {
+          const pendingRaw = localStorage.getItem("nfc_pending_auth_" + slug);
+          if (pendingRaw) {
+            try { authObj = JSON.parse(pendingRaw); } catch (_) {}
+          }
+        }
+
+        if (!authObj) throw new Error("Card account not found.");
 
         const enteredHash = await sha256Hex(username);
         if (enteredHash !== authObj.usernameHash) {
@@ -384,8 +402,9 @@
         }
 
         currentSlug = slug;
+        if (cardIdEl && !cardIdEl.value.trim()) cardIdEl.value = slug;
         syncChangePasswordLink(slug);
-        document.getElementById("editCardLink").href = `./portal.html?id=${encodeURIComponent(slug)}`;
+        document.getElementById("editCardLink").href = "./portal.html?id=" + encodeURIComponent(slug);
         document.getElementById("loginPanel").classList.remove("active");
         document.getElementById("leadsPanel").classList.add("active");
         document.body.classList.add("list-mode");
@@ -398,6 +417,18 @@
         btn.textContent = "View Captured Contacts";
       }
     });
+
+    (function initCardIdField() {
+      const cardIdEl = document.getElementById("cardIdInput");
+      if (!cardIdEl) return;
+      const qParams = new URLSearchParams(window.location.search);
+      const qSlug = (qParams.get("id") || qParams.get("slug") || "").trim().toLowerCase().replace(/[^a-z0-9-_]/g, "");
+      if (qSlug) {
+        cardIdEl.value = qSlug;
+      } else if (typeof currentSlug === "string" && currentSlug && !cardIdEl.value.trim()) {
+        cardIdEl.value = currentSlug;
+      }
+    })();
 
     document.getElementById("refreshBtn").addEventListener("click", fetchAndRenderLeads);
 
