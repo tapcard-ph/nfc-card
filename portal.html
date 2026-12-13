@@ -1703,7 +1703,10 @@
         <button type="button" class="btn-save" id="saveVcfBtn">Save to Contacts</button>
         ${profile.cvPreviewUrl ? `<button type="button" class="btn-cv" id="openCvModalBtn">View CV</button>` : ""}
       </div>
-      ${profile.projects && profile.projects.length ? `<div class="featured-cta-wrap" style="margin-bottom:14px;"><button type="button" class="btn-featured-proj" id="featuredProjectBtn" style="width:100%;padding:12px 14px;border-radius:14px;font-weight:700;font-size:0.88rem;cursor:pointer;border:1px solid rgba(56,189,248,0.42);background:linear-gradient(135deg,rgba(56,189,248,0.22),rgba(16,185,129,0.20));color:#f8fafc;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 8px 20px rgba(0,0,0,0.25);"><span>🚀 Featured Projects (${profile.projects.length})</span><span style="font-size:0.78rem;color:#7dd3fc;">View All</span></button></div>` : ""}
+      ${profile.projects && profile.projects.length ? `<div class="featured-cta-wrap" style="margin-bottom:14px;"><button type="button" class="btn-featured-proj" id="featuredProjectBtn" style="width:100%;padding:12px 14px;border-radius:14px;font-weight:700;font-size:0.88rem;cursor:pointer;border:1px solid rgba(56,189,248,0.42);background:linear-gradient(135deg,rgba(56,189,248,0.22),rgba(16,185,129,0.20));color:#f8fafc;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 8px 20px rgba(0,0,0,0.25);"><span>🚀 Featured Projects (${profile.projects.length})</span><span style="font-size:0.78rem;color:#7dd3fc;">View All</span></button></div>
+      <div style="margin-bottom:10px;">
+        <button type="button" id="openLeadModalBtn" style="width:100%;padding:11px 14px;border-radius:14px;font-weight:700;font-size:0.86rem;cursor:pointer;border:1px solid rgba(16,185,129,0.45);background:rgba(16,185,129,0.16);color:#ecfdf5;display:flex;align-items:center;justify-content:center;gap:8px;">🤝 Share Your Info Back</button>
+      </div>` : ""}
       <div class="links">${linksMarkup}</div>
       ${profile.musicSrc ? `<audio id="cardAudio" src="${escapeHtml(profile.musicSrc)}" loop preload="auto"></audio>` : ""}
       <div class="toast-pill" id="toastMsg"></div>
@@ -1729,6 +1732,21 @@
       </div>
     </div>
   </div>` : ""}
+  <div id="leadCaptureModal" style="display:none;position:fixed;inset:0;background:rgba(4,7,15,0.82);backdrop-filter:blur(6px);z-index:88;align-items:center;justify-content:center;padding:16px;">
+    <div style="width:100%;max-width:420px;background:#0f172a;color:#f8fafc;border:1px solid rgba(255,255,255,0.18);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,0.75);text-align:left;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <strong style="font-size:0.96rem;">🤝 Share Your Contact With ${escapeHtml(profile.firstName || "Me")}</strong>
+        <button type="button" id="closeLeadModalBtn" style="background:none;border:none;color:#94a3b8;font-size:1.4rem;cursor:pointer;line-height:1;">&times;</button>
+      </div>
+      <form id="leadCaptureForm" style="display:flex;flex-direction:column;gap:10px;">
+        <input type="text" id="leadName" required placeholder="Your Full Name *" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#f8fafc;font-size:0.86rem;" />
+        <input type="email" id="leadEmail" placeholder="Email Address" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#f8fafc;font-size:0.86rem;" />
+        <input type="tel" id="leadPhone" placeholder="Phone / Viber / WhatsApp" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#f8fafc;font-size:0.86rem;" />
+        <textarea id="leadNote" rows="2" placeholder="Company, social handle, or quick note..." style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#f8fafc;font-size:0.86rem;resize:vertical;"></textarea>
+        <button type="submit" id="submitLeadBtn" style="width:100%;padding:11px 14px;border-radius:12px;border:none;background:linear-gradient(135deg,#38bdf8,#10b981);color:#06101d;font-weight:800;font-size:0.88rem;cursor:pointer;">Send My Contact Info</button>
+      </form>
+    </div>
+  </div>
   ${cvModalHtml}
   <script id="card-data" type="application/json">${safeRawJson}${endScriptTag}
   <script>
@@ -1805,6 +1823,85 @@
       URL.revokeObjectURL(url);
       showToast("Contact card downloaded — tap to open & save.");
     });
+    const openLeadModalBtn = document.getElementById("openLeadModalBtn");
+    const leadCaptureModal = document.getElementById("leadCaptureModal");
+    const closeLeadModalBtn = document.getElementById("closeLeadModalBtn");
+    const leadCaptureForm = document.getElementById("leadCaptureForm");
+    if (openLeadModalBtn && leadCaptureModal) {
+      openLeadModalBtn.addEventListener("click", () => {
+        leadCaptureModal.style.display = "flex";
+      });
+    }
+    if (closeLeadModalBtn && leadCaptureModal) {
+      closeLeadModalBtn.addEventListener("click", () => {
+        leadCaptureModal.style.display = "none";
+      });
+      leadCaptureModal.addEventListener("click", (e) => {
+        if (e.target === leadCaptureModal) leadCaptureModal.style.display = "none";
+      });
+    }
+    if (leadCaptureForm) {
+      leadCaptureForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const submitBtn = document.getElementById("submitLeadBtn");
+        const name = (document.getElementById("leadName")?.value || "").trim();
+        const email = (document.getElementById("leadEmail")?.value || "").trim();
+        const phone = (document.getElementById("leadPhone")?.value || "").trim();
+        const note = (document.getElementById("leadNote")?.value || "").trim();
+        if (!name) return;
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Sending...";
+        }
+
+        const payload = {
+          cardSlug: PROFILE.slug || "",
+          cardOwner: PROFILE.fullName || "",
+          name,
+          email,
+          phone,
+          note,
+          submittedAt: new Date().toISOString()
+        };
+
+        try {
+          const tasks = [];
+          if (PROFILE.leadsScriptUrl) {
+            tasks.push(fetch(PROFILE.leadsScriptUrl, {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify(payload)
+            }));
+          }
+          if (PROFILE.leadNotifyKey) {
+            tasks.push(fetch("https://api.web3forms.com/submit", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Accept: "application/json" },
+              body: JSON.stringify({
+                access_key: PROFILE.leadNotifyKey,
+                subject: "New TapCard Lead for " + (PROFILE.fullName || PROFILE.slug),
+                from_name: name,
+                email: email || "noreply@tapcard.ph",
+                message: "Name: " + name + "\nEmail: " + email + "\nPhone: " + phone + "\nNote: " + note
+              })
+            }));
+          }
+          await Promise.allSettled(tasks);
+          leadCaptureForm.reset();
+          leadCaptureModal.style.display = "none";
+          showToast("Thanks! Your contact info was shared.");
+        } catch (_) {
+          showToast("Could not send right now. Please try again.");
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Send My Contact Info";
+          }
+        }
+      });
+    }
     const openCvModalBtn = document.getElementById("openCvModalBtn");
     const cvPreviewModal = document.getElementById("cvPreviewModal");
     const closeCvModalBtn = document.getElementById("closeCvModalBtn");
