@@ -418,7 +418,7 @@
       }
     });
     /* === TAPCARD_LEADS_AUTO_SSO === */
-    (async function autoLoginFromPortalSession() {
+    async function autoLoginFromPortalSession() {
       try {
         const raw = localStorage.getItem("tapcard_portal_session");
         if (!raw) return;
@@ -427,8 +427,9 @@
 
         const qParams = new URLSearchParams(window.location.search);
         const urlSlug = (qParams.get("id") || qParams.get("slug") || "").trim().toLowerCase().replace(/[^a-z0-9-_]/g, "");
-        const targetSlug = urlSlug || sess.slug.trim().toLowerCase().replace(/[^a-z0-9-_]/g, "");
-        if (!targetSlug || targetSlug !== sess.slug) return;
+        const sessSlug = sess.slug.trim().toLowerCase().replace(/[^a-z0-9-_]/g, "");
+        const targetSlug = urlSlug || sessSlug;
+        if (!targetSlug || targetSlug !== sessSlug) return;
 
         let authObj = null;
         try {
@@ -448,15 +449,33 @@
         currentSlug = targetSlug;
         const cardIdEl = document.getElementById("cardIdInput");
         if (cardIdEl) cardIdEl.value = targetSlug;
-        syncChangePasswordLink(targetSlug);
+        if (typeof syncChangePasswordLink === "function") syncChangePasswordLink(targetSlug);
+
         const editLink = document.getElementById("editCardLink");
         if (editLink) editLink.href = "./portal.html?id=" + encodeURIComponent(targetSlug);
-        document.getElementById("loginPanel").classList.remove("active");
-        document.getElementById("leadsPanel").classList.add("active");
+
+        const loginBox = document.getElementById("loginPanel") || document.getElementById("loginScreen") || document.getElementById("loginForm")?.closest("section, div");
+        const leadsBox = document.getElementById("leadsPanel") || document.getElementById("leadsScreen");
+
+        if (loginBox) {
+          loginBox.classList.remove("active");
+          loginBox.style.display = "none";
+        }
+        if (leadsBox) {
+          leadsBox.classList.add("active");
+          leadsBox.style.display = "block";
+        }
         document.body.classList.add("list-mode");
         await fetchAndRenderLeads();
-      } catch (_) {}
-    })();
+      } catch (err) {
+        console.error("TapCard SSO auto-login error:", err);
+      }
+    }
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", autoLoginFromPortalSession);
+    } else {
+      autoLoginFromPortalSession();
+    }
 
     (function clearSessionOnLeadsLogout() {
       const loBtn = document.getElementById("logoutBtn");
