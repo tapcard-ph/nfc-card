@@ -417,6 +417,55 @@
         btn.textContent = "View Captured Contacts";
       }
     });
+    /* === TAPCARD_LEADS_AUTO_SSO === */
+    (async function autoLoginFromPortalSession() {
+      try {
+        const raw = localStorage.getItem("tapcard_portal_session");
+        if (!raw) return;
+        const sess = JSON.parse(raw);
+        if (!sess || !sess.slug || !sess.usernameHash) return;
+
+        const qParams = new URLSearchParams(window.location.search);
+        const urlSlug = (qParams.get("id") || qParams.get("slug") || "").trim().toLowerCase().replace(/[^a-z0-9-_]/g, "");
+        const targetSlug = urlSlug || sess.slug.trim().toLowerCase().replace(/[^a-z0-9-_]/g, "");
+        if (!targetSlug || targetSlug !== sess.slug) return;
+
+        let authObj = null;
+        try {
+          const aRes = await fetch("./" + encodeURIComponent(targetSlug) + "/auth.json?t=" + Date.now(), { cache: "no-store" });
+          if (aRes.ok) authObj = await aRes.json();
+        } catch (_) {}
+
+        if (!authObj) {
+          const pendingRaw = localStorage.getItem("nfc_pending_auth_" + targetSlug);
+          if (pendingRaw) {
+            try { authObj = JSON.parse(pendingRaw); } catch (_) {}
+          }
+        }
+
+        if (!authObj || authObj.usernameHash !== sess.usernameHash) return;
+
+        currentSlug = targetSlug;
+        const cardIdEl = document.getElementById("cardIdInput");
+        if (cardIdEl) cardIdEl.value = targetSlug;
+        syncChangePasswordLink(targetSlug);
+        const editLink = document.getElementById("editCardLink");
+        if (editLink) editLink.href = "./portal.html?id=" + encodeURIComponent(targetSlug);
+        document.getElementById("loginPanel").classList.remove("active");
+        document.getElementById("leadsPanel").classList.add("active");
+        document.body.classList.add("list-mode");
+        await fetchAndRenderLeads();
+      } catch (_) {}
+    })();
+
+    (function clearSessionOnLeadsLogout() {
+      const loBtn = document.getElementById("logoutBtn");
+      if (loBtn) {
+        loBtn.addEventListener("click", () => {
+          try { localStorage.removeItem("tapcard_portal_session"); } catch (_) {}
+        });
+      }
+    })();
 
     (function initCardIdField() {
       const cardIdEl = document.getElementById("cardIdInput");
