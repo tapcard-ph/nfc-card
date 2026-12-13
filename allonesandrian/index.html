@@ -398,6 +398,23 @@
     .links .link-btn.brand-tiktok { background: rgba(24, 24, 27, 0.74) !important; }
     .link-icon { width: 32px; height: 32px; background: transparent !important; }
 /* === TAPCARD_DIRECT_CARD_POLISH_END === */
+  
+/* === TAPCARD_CURVE_POPUPS_START === */
+    #featuredProjectsModal > div,
+    #leadCaptureModal > div,
+    #qrShareModal > div {
+      border-radius: 22px !important;
+      overflow: hidden;
+    }
+    #featuredProjectsModal [style*="border-radius"],
+    #leadCaptureModal input,
+    #leadCaptureModal textarea,
+    #leadCaptureModal button,
+    #qrShareModal button,
+    #qrShareModal > div > div:nth-child(2) {
+      border-radius: 12px !important;
+    }
+/* === TAPCARD_CURVE_POPUPS_END === */
   </style>
 </head>
 <body>
@@ -435,25 +452,25 @@
   </div>
   
   <div id="featuredProjectsModal" style="display:none;position:fixed;inset:0;background:rgba(4,7,15,0.82);backdrop-filter:blur(6px);z-index:85;align-items:center;justify-content:center;padding:16px;">
-    <div style="width:100%;max-width:480px;max-height:84vh;overflow-y:auto;background:#0f172a;color:#f8fafc;border:1px solid rgba(255,255,255,0.18);border-radius:0;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,0.75);">
+    <div style="width:100%;max-width:480px;max-height:84vh;overflow-y:auto;background:#0f172a;color:#f8fafc;border:1px solid rgba(255,255,255,0.18);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,0.75);">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
         <strong style="font-size:0.98rem;">🚀 Featured Projects (2)</strong>
         <button type="button" id="closeFeaturedProjectsBtn" style="background:none;border:none;color:#94a3b8;font-size:1.4rem;cursor:pointer;line-height:1;">&times;</button>
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;">
         
-          <div style="padding:13px 14px;border-radius:0;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);text-align:left;display:flex;flex-direction:column;gap:6px;">
+          <div style="padding:13px 14px;border-radius:14px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);text-align:left;display:flex;flex-direction:column;gap:6px;">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
               <span style="font-size:0.9rem;font-weight:700;color:#7dd3fc;">1. TapCard NFC Digital Card System</span>
-              <span style="font-size:0.72rem;padding:3px 8px;border-radius:0;background:rgba(255,255,255,0.08);color:#94a3b8;white-space:nowrap;">Featured</span>
+              <span style="font-size:0.72rem;padding:3px 8px;border-radius:14px;background:rgba(255,255,255,0.08);color:#94a3b8;white-space:nowrap;">Featured</span>
             </div>
             <p style="font-size:0.8rem;color:#cbd5e1;line-height:1.45;margin:0;">Interactive NFC digital business card and portal workflow on GitHub Pages.</p>
           </div>
         
-          <div style="padding:13px 14px;border-radius:0;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);text-align:left;display:flex;flex-direction:column;gap:6px;">
+          <div style="padding:13px 14px;border-radius:14px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);text-align:left;display:flex;flex-direction:column;gap:6px;">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
               <span style="font-size:0.9rem;font-weight:700;color:#7dd3fc;">2. The Influence of TikTok User-Generated Product Reviews on Brand Trust Among Filipino Gen Z Consumers</span>
-              <a href="https://drive.google.com/file/d/14OohHnMhCk-55J6ZEkjfiDNHwEwMg7RF/view?usp=sharing" target="_blank" rel="noopener noreferrer" style="font-size:0.75rem;font-weight:700;padding:4px 9px;border-radius:0;background:rgba(56,189,248,0.2);color:#7dd3fc;text-decoration:none;white-space:nowrap;">Open ↗</a>
+              <a href="https://drive.google.com/file/d/14OohHnMhCk-55J6ZEkjfiDNHwEwMg7RF/view?usp=sharing" target="_blank" rel="noopener noreferrer" style="font-size:0.75rem;font-weight:700;padding:4px 9px;border-radius:14px;background:rgba(56,189,248,0.2);color:#7dd3fc;text-decoration:none;white-space:nowrap;">Open ↗</a>
             </div>
             <p style="font-size:0.8rem;color:#cbd5e1;line-height:1.45;margin:0;">A Marketista's study on the UGC effect of Gen-Z purchase behaviour</p>
           </div>
@@ -462,30 +479,30 @@
     </div>
   </div>
   <div id="qrShareModal" style="display:none;position:fixed;inset:0;background:rgba(4,7,15,0.82);backdrop-filter:blur(6px);z-index:89;align-items:center;justify-content:center;padding:16px;">
-    <div style="width:100%;max-width:360px;background:#0f172a;color:#f8fafc;border:1px solid rgba(255,255,255,0.18);border-radius:0;padding:20px;display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:0 24px 60px rgba(0,0,0,0.75);text-align:center;">
+    <div style="width:100%;max-width:360px;background:#0f172a;color:#f8fafc;border:1px solid rgba(255,255,255,0.18);border-radius:14px;padding:20px;display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:0 24px 60px rgba(0,0,0,0.75);border-radius:22px;text-align:center;">
       <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
         <strong style="font-size:0.95rem;">📲 Scan to Open Card</strong>
         <button type="button" id="closeQrModalBtn" style="background:none;border:none;color:#94a3b8;font-size:1.4rem;cursor:pointer;line-height:1;">&times;</button>
       </div>
-      <div style="background:#ffffff;padding:12px;border-radius:0;box-shadow:0 10px 26px rgba(0,0,0,0.35);">
+      <div style="background:#ffffff;padding:12px;border-radius:14px;box-shadow:0 10px 26px rgba(0,0,0,0.35);">
         <img id="qrCodeImg" alt="Card QR Code" style="width:210px;height:210px;display:block;" />
       </div>
       <div id="qrCardUrlText" style="font-size:0.75rem;color:#94a3b8;word-break:break-all;"></div>
-      <button type="button" id="copyQrLinkBtn" style="width:100%;padding:10px 14px;border-radius:0;border:1px solid rgba(56,189,248,0.4);background:rgba(56,189,248,0.16);color:#e0f2fe;font-weight:700;font-size:0.84rem;cursor:pointer;">Copy Card Link</button>
+      <button type="button" id="copyQrLinkBtn" style="width:100%;padding:10px 14px;border-radius:14px;border:1px solid rgba(56,189,248,0.4);background:rgba(56,189,248,0.16);color:#e0f2fe;font-weight:700;font-size:0.84rem;cursor:pointer;">Copy Card Link</button>
     </div>
   </div>
   <div id="leadCaptureModal" style="display:none;position:fixed;inset:0;background:rgba(4,7,15,0.82);backdrop-filter:blur(6px);z-index:88;align-items:center;justify-content:center;padding:16px;">
-    <div style="width:100%;max-width:420px;background:#0f172a;color:#f8fafc;border:1px solid rgba(255,255,255,0.18);border-radius:0;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,0.75);text-align:left;">
+    <div style="width:100%;max-width:420px;background:#0f172a;color:#f8fafc;border:1px solid rgba(255,255,255,0.18);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,0.75);text-align:left;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
         <strong style="font-size:0.96rem;">🤝 Share Your Contact With Andrian</strong>
         <button type="button" id="closeLeadModalBtn" style="background:none;border:none;color:#94a3b8;font-size:1.4rem;cursor:pointer;line-height:1;">&times;</button>
       </div>
       <form id="leadCaptureForm" style="display:flex;flex-direction:column;gap:10px;">
-        <input type="text" id="leadName" required placeholder="Your Full Name *" style="width:100%;padding:10px 12px;border-radius:0;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#f8fafc;font-size:0.86rem;" />
-        <input type="email" id="leadEmail" placeholder="Email Address" style="width:100%;padding:10px 12px;border-radius:0;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#f8fafc;font-size:0.86rem;" />
-        <input type="tel" id="leadPhone" placeholder="Phone / Viber / WhatsApp" style="width:100%;padding:10px 12px;border-radius:0;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#f8fafc;font-size:0.86rem;" />
-        <textarea id="leadNote" rows="2" placeholder="Company, social handle, or quick note..." style="width:100%;padding:10px 12px;border-radius:0;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#f8fafc;font-size:0.86rem;resize:vertical;"></textarea>
-        <button type="submit" id="submitLeadBtn" style="width:100%;padding:11px 14px;border-radius:0;border:none;background:linear-gradient(135deg,#38bdf8,#10b981);color:#06101d;font-weight:800;font-size:0.88rem;cursor:pointer;">Send My Contact Info</button>
+        <input type="text" id="leadName" required placeholder="Your Full Name *" style="width:100%;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#f8fafc;font-size:0.86rem;" />
+        <input type="email" id="leadEmail" placeholder="Email Address" style="width:100%;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#f8fafc;font-size:0.86rem;" />
+        <input type="tel" id="leadPhone" placeholder="Phone / Viber / WhatsApp" style="width:100%;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#f8fafc;font-size:0.86rem;" />
+        <textarea id="leadNote" rows="2" placeholder="Company, social handle, or quick note..." style="width:100%;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#f8fafc;font-size:0.86rem;resize:vertical;"></textarea>
+        <button type="submit" id="submitLeadBtn" style="width:100%;padding:11px 14px;border-radius:14px;border:none;background:linear-gradient(135deg,#38bdf8,#10b981);color:#06101d;font-weight:800;font-size:0.88rem;cursor:pointer;">Send My Contact Info</button>
       </form>
     </div>
   </div>
