@@ -3,19 +3,307 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="robots" content="noindex, nofollow" />
-  <title>TapCard PH</title>
+  <title>TapCard — NFC Digital Identity Ecosystem</title>
   <style>
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #090d16; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
-    .card { text-align: center; padding: 32px; border-radius: 16px; background: #0f172a; border: 1px solid rgba(148,163,184,0.2); max-width: 360px; }
-    h1 { margin: 0 0 8px; font-size: 1.4rem; }
-    p { margin: 0; color: #94a3b8; font-size: 0.92rem; }
+    :root {
+      --bg-base: #070b14;
+      --surface: rgba(15, 23, 42, 0.74);
+      --surface-hover: rgba(30, 41, 59, 0.88);
+      --border: rgba(255, 255, 255, 0.14);
+      --border-strong: rgba(56, 189, 248, 0.45);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 12%, rgba(56, 189, 248, 0.16), transparent 45%),
+        radial-gradient(circle at 85% 88%, rgba(16, 185, 129, 0.16), transparent 48%),
+        var(--bg-base);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 36px;
+    }
+    .container {
+      width: 100%;
+      max-width: 860px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: -0.01em;
+      color: var(--text-main);
+      text-decoration: none;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nav-link {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-decoration: none;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      transition: color 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+    .nav-link:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.06);
+      border-color: var(--border);
+    }
+    .hero {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 36px 28px;
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: clamp(1.85rem, 4.5vw, 2.6rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+      margin-bottom: 12px;
+    }
+    .subtitle {
+      font-size: 0.98rem;
+      color: var(--text-muted);
+      line-height: 1.62;
+      max-width: 640px;
+      margin-bottom: 24px;
+    }
+    .cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 20px;
+      border-radius: 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.16s ease, filter 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+    .btn:hover { transform: translateY(-2px); filter: brightness(1.06); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06101d;
+      box-shadow: 0 10px 26px rgba(56, 189, 248, 0.28);
+    }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+    .section-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #7dd3fc;
+      margin-bottom: 10px;
+      padding-left: 4px;
+    }
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    .step-card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .step-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+    }
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      color: #7dd3fc;
+      font-size: 0.82rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+    .step-card h2 {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .step-card p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.52;
+    }
+    .showcase-bar {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .showcase-copy h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .showcase-copy p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+    .footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding-top: 6px;
+    }
+    .footer a {
+      color: #7dd3fc;
+      text-decoration: none;
+    }
+    .footer a:hover { text-decoration: underline; }
+    @media (max-width: 540px) {
+      .hero { padding: 26px 20px; }
+      .topbar { padding: 10px 14px; }
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>TapCard PH</h1>
-    <p>Tap an NFC business card to view a profile.</p>
+  <div class="container">
+    <header class="topbar">
+      <a class="brand" href="./">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>TapCard</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a class="nav-link" href="./allonesandrian/">Live Card</a>
+        <a class="nav-link" href="./portal.html">Editor Portal</a>
+      </nav>
+    </header>
+
+    <main class="hero">
+      <div class="badge">TapCard • NFC Digital Identity Ecosystem</div>
+      <h1>One Tap. Instant Connection.</h1>
+      <p class="subtitle">
+        Built for matte-black NTAG215 smart cards and Android NFC—delivering instant vCard contact saves, interactive CV previews, and featured project showcases with zero app installs.
+      </p>
+      <div class="cta-group">
+        <a class="btn btn-primary" href="./allonesandrian/">View Live Demo Card</a>
+        <a class="btn btn-secondary" href="./portal.html">Open Editor Portal</a>
+      </div>
+    </main>
+
+    <section aria-labelledby="howItWorksHeading">
+      <div class="section-title" id="howItWorksHeading">How TapCard Works</div>
+      <div class="steps-grid">
+        <article class="step-card">
+          <div class="step-num">1</div>
+          <h2>Tap or Scan</h2>
+          <p>Triggered via physical NTAG215 NFC card, Android Host Card Emulation, or a direct profile link on any smartphone.</p>
+        </article>
+
+        <article class="step-card">
+          <div class="step-num">2</div>
+          <h2>Save &amp; Explore</h2>
+          <p>Visitors save your .vcf contact in one tap, inspect your CV modal, and browse all featured projects in one place.</p>
+        </article>
+
+        <article class="step-card">
+          <div class="step-num">3</div>
+          <h2>Edit Anytime</h2>
+          <p>Update links, photos, audio, or projects in the editor portal and publish live to GitHub Pages without re-encoding your tag.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="showcase-bar" aria-label="Featured Profile">
+      <div class="showcase-copy">
+        <h3>Flagship Profile: Andrian P. Allones</h3>
+        <p>Live interactive card with one-tap contact download, Resume.pdf modal preview, and featured projects showcase.</p>
+      </div>
+      <a class="btn btn-secondary" href="./allonesandrian/">Open /allonesandrian →</a>
+    </section>
+
+    <footer class="footer">
+      TapCard Digital Business Card System • Hosted on GitHub Pages • <a href="./allonesandrian/">allonesandrian</a>
+    </footer>
   </div>
 </body>
 </html>
