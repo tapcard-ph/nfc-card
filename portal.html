@@ -1067,20 +1067,43 @@
     // STEP 2 HANDLER: Login Verification
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const slug = (state.slug || DEFAULT_SLUG).trim().toLowerCase();
-      const username = document.getElementById("loginUser").value.trim().toLowerCase();
-      const pass = document.getElementById("loginPass").value;
+      const slugInput = document.getElementById("loginSlug") || document.querySelector("#loginForm [name='slug']");
+      const urlParams = new URLSearchParams(window.location.search);
+      const querySlug = (urlParams.get("id") || urlParams.get("slug") || "").trim().toLowerCase();
+      const slug = (
+        (slugInput && slugInput.value) ||
+        querySlug ||
+        state.slug ||
+        DEFAULT_SLUG
+      ).trim().toLowerCase();
+
+      const userInput = document.getElementById("loginUser") || document.querySelector("#loginForm [name='username']");
+      const passInput = document.getElementById("loginPass") || document.querySelector("#loginForm [name='password']");
+      const username = (userInput ? userInput.value : "").trim().toLowerCase();
+      const pass = passInput ? passInput.value : "";
       const errEl = document.getElementById("loginError");
       const btn = document.getElementById("loginBtn");
 
-      errEl.textContent = "";
-      btn.disabled = true;
-      btn.textContent = "Verifying...";
+      if (errEl) errEl.textContent = "";
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Verifying...";
+      }
 
       try {
-        const authObj = state.authRecord || await loadExistingAuth(slug);
+        if (!slug) {
+          throw new Error("Enter a valid card slug.");
+        }
+        if (!username || !pass) {
+          throw new Error("Enter both username and password.");
+        }
+
+        if (state.authRecord && state.slug && state.slug !== slug) {
+          state.authRecord = null;
+        }
+        const authObj = await loadExistingAuth(slug);
         if (!authObj) {
-          throw new Error("Account setup not found.");
+          throw new Error(`Account setup not found for "${slug}". Register or publish this slug first.`);
         }
 
         const enteredUserHash = await sha256Hex(username);
@@ -1104,7 +1127,10 @@
         state.notifyKey = authObj.notifyKey || DEFAULT_WEB3FORMS_KEY;
 
         syncChangePasswordLink(slug);
-        document.getElementById("viewLeadsLink").href = `./leads.html?id=${encodeURIComponent(slug)}`;
+        const viewLeadsLink = document.getElementById("viewLeadsLink");
+        if (viewLeadsLink) {
+          viewLeadsLink.href = `./leads.html?id=${encodeURIComponent(slug)}`;
+        }
 
         const htmlText = await fetchLatestCardHtml({
           owner: authObj.owner,
@@ -1120,14 +1146,20 @@
           if (dataScript) {
             populateEditorForm(JSON.parse(dataScript.textContent), slug);
           }
+        } else {
+          state.hasExistingCard = false;
         }
 
         showScreen("editorScreen");
       } catch (err) {
-        errEl.textContent = err.message;
+        if (errEl) {
+          errEl.textContent = (err && err.message) ? err.message : "Login failed.";
+        }
       } finally {
-        btn.disabled = false;
-        btn.textContent = "Log In & Edit Card";
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "Log In & Edit Card";
+        }
       }
     });
 
