@@ -1833,6 +1833,32 @@
         border-radius: 14px !important;
       }
       /* === TAPCARD_BTN_SHAPE_CURVED_END === */
+    
+/* === TAPCARD_EQUAL_BTN_SPACING_START === */
+      :root { --tapcard-btn-gap: 10px; }
+      .cta-row,
+      .secondary-cta-row,
+      .links {
+        gap: var(--tapcard-btn-gap) !important;
+      }
+      .cta-row,
+      .secondary-cta-row,
+      #featuredProjectBtn {
+        margin-bottom: var(--tapcard-btn-gap) !important;
+      }
+      .links {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        margin-top: 0 !important;
+      }
+      .links .link-btn {
+        margin: 0 !important;
+        min-width: 0;
+        padding: 9px 8px;
+        gap: 6px;
+        font-size: 0.74rem;
+      }
+      /* === TAPCARD_EQUAL_BTN_SPACING_END === */
     </style>
 </head>
 <body>
