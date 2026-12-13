@@ -20,7 +20,7 @@
       display: flex; justify-content: center; align-items: center; padding: 24px 14px; color: var(--text-main); perspective: 1100px;
     }
     .card-shell { width: 100%; max-width: 420px; transform-style: preserve-3d; transition: transform 0.18s ease-out; }
-    .card { position: relative; width: 100%; background: linear-gradient(rgba(9, 13, 22, 0.56), rgba(9, 13, 22, 0.74)), url('bg.jpg?v=1797171248529') center / cover no-repeat; border: 1px solid var(--border-subtle);  padding: 30px 22px 26px; text-align: center; box-shadow: 0 28px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18); overflow: hidden; }
+    .card { position: relative; width: 100%; background: linear-gradient(rgba(9, 13, 22, 0.56), rgba(9, 13, 22, 0.74)), url('bg.jpg?v=1797171408089') center / cover no-repeat; border: 1px solid var(--border-subtle);  padding: 30px 22px 26px; text-align: center; box-shadow: 0 28px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18); overflow: hidden; }
     .card::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle 240px at var(--mx) var(--my), rgba(255, 255, 255, 0.13), transparent 75%); pointer-events: none; opacity: 0; transition: opacity 0.25s ease; }
     .card:hover::before { opacity: 1; }
     .avatar-ring { width: 102px; height: 102px; border-radius: 50%; margin: 0 auto 14px; padding: 3px; background: linear-gradient(135deg, var(--accent), #34d399, var(--accent)); box-shadow: 0 0 24px rgba(56, 189, 248, 0.35); }
@@ -281,12 +281,37 @@
       .links .link-btn.brand-discord { background: rgba(88, 101, 242, 0.74) !important; }
       .links .link-btn.brand-tiktok { background: rgba(24, 24, 27, 0.74) !important; }
 /* === TAPCARD_SEMI_TRANSPARENT_BUTTONS_END === */
+    
+/* === TAPCARD_CURVED_SURFACE_AND_META_START === */
+      .card, #cardSurface {
+        border-radius: 26px !important;
+        overflow: hidden;
+      }
+      .card .meta, #cardSurface .meta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        margin: 6px auto 0;
+        padding: 7px 14px;
+        border-radius: 16px !important;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+      }
+      .card .skill-pill, #cardSurface .skill-pill {
+        border-radius: 999px !important;
+      }
+      #cardSurface [style*="border-radius:0"],
+      #cardSurface [style*="border-radius: 0"] {
+        border-radius: 14px !important;
+      }
+/* === TAPCARD_CURVED_SURFACE_AND_META_END === */
     </style>
 </head>
 <body>
   <div class="card-shell" id="cardShell">
     <main class="card" id="cardSurface">
-      <div class="avatar-ring"><div class="avatar"><img src="profile.jpg?v=1797171248529" alt="Andrian P. Allones" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" /></div></div>
+      <div class="avatar-ring"><div class="avatar"><img src="profile.jpg?v=1797171408089" alt="Andrian P. Allones" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" /></div></div>
       <h1>Andrian P. Allones</h1>
       <div class="role">Customer Service Representative • Concentrix Philippines</div>
       
@@ -379,12 +404,12 @@
         <strong style="font-size:0.95rem;">Resume.pdf</strong>
         <button type="button" id="closeCvModalBtn" style="background:none;border:none;color:#94a3b8;font-size:1.4rem;cursor:pointer;line-height:1;">&times;</button>
       </div>
-      <iframe src="cv.pdf?v=1797171248529" title="CV Preview" style="width:100%;height:65vh;border:none;background:#fff;"></iframe>
+      <iframe src="cv.pdf?v=1797171408089" title="CV Preview" style="width:100%;height:65vh;border:none;background:#fff;"></iframe>
     </div>
   </div>
-  <script id="card-data" type="application/json">{"accentColor":"#38bdf8","buttonColor":"#1d4ed8","bgColor":"#064e3b","hasBgImage":true,"hasUploadedMusic":false,"hasUploadedCv":true,"cvExt":"pdf","cvFileName":"Resume.pdf","musicTitle":"Playing Music","musicUrl":"","firstName":"Andrian","lastName":"Allones","fullName":"Andrian P. Allones","initials":"AP","role":"Customer Service Representative","organization":"Concentrix Philippines","location":"","availability":"","education":"BSBA Marketing Management - PUP Open University System","skills":"","bio":"Customer care by shift, marketing brain by major—worth a spot in your circle.","cvPreviewUrl":"cv.pdf?v=1797171248529","projects":[{"title":"TapCard NFC Digital Card System","url":"","desc":"Interactive NFC digital business card and portal workflow on GitHub Pages."},{"title":"The Influence of TikTok User-Generated Product Reviews on Brand Trust Among Filipino Gen Z Consumers","url":"https://drive.google.com/file/d/14OohHnMhCk-55J6ZEkjfiDNHwEwMg7RF/view?usp=sharing","desc":"A Marketista's study on the UGC effect of Gen-Z purchase behaviour"}],"phone":"+639761236057","email":"andrianallones.official@gmail.com","viber":"+639761236057","telegram":"@AndyMownNyo","websiteLabel":"Website","website":"","facebook":"https://www.facebook.com/andrian.allones","instagram":"https://www.instagram.com/","linkedin":"https://www.linkedin.com/in/andrian-allones/","discordLabel":"Discord","discordUrl":"https://discord.com/users/1335681000923070476","tiktok":"https://www.tiktok.com/","hasPhoto":true}</script>
+  <script id="card-data" type="application/json">{"accentColor":"#38bdf8","buttonColor":"#1d4ed8","bgColor":"#064e3b","hasBgImage":true,"hasUploadedMusic":false,"hasUploadedCv":true,"cvExt":"pdf","cvFileName":"Resume.pdf","musicTitle":"Playing Music","musicUrl":"","firstName":"Andrian","lastName":"Allones","fullName":"Andrian P. Allones","initials":"AP","role":"Customer Service Representative","organization":"Concentrix Philippines","location":"","availability":"","education":"BSBA Marketing Management - PUP Open University System","skills":"","bio":"Customer care by shift, marketing brain by major—worth a spot in your circle.","cvPreviewUrl":"cv.pdf?v=1797171408089","projects":[{"title":"TapCard NFC Digital Card System","url":"","desc":"Interactive NFC digital business card and portal workflow on GitHub Pages."},{"title":"The Influence of TikTok User-Generated Product Reviews on Brand Trust Among Filipino Gen Z Consumers","url":"https://drive.google.com/file/d/14OohHnMhCk-55J6ZEkjfiDNHwEwMg7RF/view?usp=sharing","desc":"A Marketista's study on the UGC effect of Gen-Z purchase behaviour"}],"phone":"+639761236057","email":"andrianallones.official@gmail.com","viber":"+639761236057","telegram":"@AndyMownNyo","websiteLabel":"Website","website":"","facebook":"https://www.facebook.com/andrian.allones","instagram":"https://www.instagram.com/","linkedin":"https://www.linkedin.com/in/andrian-allones/","discordLabel":"Discord","discordUrl":"https://discord.com/users/1335681000923070476","tiktok":"https://www.tiktok.com/","hasPhoto":true}</script>
   <script>
-    const PROFILE = {"slug":"allonesandrian","leadNotifyKey":"970751d8-e8d6-4c73-ba1d-310383c43ae6","leadsScriptUrl":"https://script.google.com/macros/s/AKfycbw1UB2GuWR7wBRZBwnXmJJUY8tcj-q2dAB-yNBMv4t4GPPLaWd62SOxlkhTlCyPGsAm/exec","firstName":"Andrian","lastName":"Allones","fullName":"Andrian P. Allones","avatarUrl":"profile.jpg?v=1797171248529","bgUrl":"bg.jpg?v=1797171248529","bgColor":"#064e3b","cardTextColor":"#f8fafc","cardMutedColor":"#94a3b8","cardBorderColor":"rgba(255, 255, 255, 0.14)","buttonColor":"#1d4ed8","buttonTextColor":"#f8fafc","musicSrc":"","musicTitle":"Playing Music","initials":"AP","role":"Customer Service Representative","organization":"Concentrix Philippines","location":"","availability":"","education":"BSBA Marketing Management - PUP Open University System","skillList":[],"bio":"Customer care by shift, marketing brain by major—worth a spot in your circle.","cvPreviewUrl":"cv.pdf?v=1797171248529","cvFileName":"Resume.pdf","cvExt":"pdf","projects":[{"title":"TapCard NFC Digital Card System","url":"","desc":"Interactive NFC digital business card and portal workflow on GitHub Pages."},{"title":"The Influence of TikTok User-Generated Product Reviews on Brand Trust Among Filipino Gen Z Consumers","url":"https://drive.google.com/file/d/14OohHnMhCk-55J6ZEkjfiDNHwEwMg7RF/view?usp=sharing","desc":"A Marketista's study on the UGC effect of Gen-Z purchase behaviour"}],"phone":"+639761236057","email":"andrianallones.official@gmail.com","links":[{"label":"Call / Text Me","action":"phone-menu","platform":"phone"},{"label":"Send an Email","url":"mailto:andrianallones.official@gmail.com","platform":"email"},{"label":"Viber","url":"viber://chat?number=%2B639761236057","platform":"viber"},{"label":"Telegram","url":"https://t.me/AndyMownNyo","platform":"telegram"},{"label":"Facebook","url":"https://www.facebook.com/andrian.allones","platform":"facebook"},{"label":"Instagram","url":"https://www.instagram.com/","platform":"instagram"},{"label":"LinkedIn","url":"https://www.linkedin.com/in/andrian-allones/","platform":"linkedin"},{"label":"Discord","url":"https://discord.com/users/1335681000923070476","platform":"discord"},{"label":"TikTok","url":"https://www.tiktok.com/","platform":"tiktok"}]};
+    const PROFILE = {"slug":"allonesandrian","leadNotifyKey":"970751d8-e8d6-4c73-ba1d-310383c43ae6","leadsScriptUrl":"https://script.google.com/macros/s/AKfycbw1UB2GuWR7wBRZBwnXmJJUY8tcj-q2dAB-yNBMv4t4GPPLaWd62SOxlkhTlCyPGsAm/exec","firstName":"Andrian","lastName":"Allones","fullName":"Andrian P. Allones","avatarUrl":"profile.jpg?v=1797171408089","bgUrl":"bg.jpg?v=1797171408089","bgColor":"#064e3b","cardTextColor":"#f8fafc","cardMutedColor":"#94a3b8","cardBorderColor":"rgba(255, 255, 255, 0.14)","buttonColor":"#1d4ed8","buttonTextColor":"#f8fafc","musicSrc":"","musicTitle":"Playing Music","initials":"AP","role":"Customer Service Representative","organization":"Concentrix Philippines","location":"","availability":"","education":"BSBA Marketing Management - PUP Open University System","skillList":[],"bio":"Customer care by shift, marketing brain by major—worth a spot in your circle.","cvPreviewUrl":"cv.pdf?v=1797171408089","cvFileName":"Resume.pdf","cvExt":"pdf","projects":[{"title":"TapCard NFC Digital Card System","url":"","desc":"Interactive NFC digital business card and portal workflow on GitHub Pages."},{"title":"The Influence of TikTok User-Generated Product Reviews on Brand Trust Among Filipino Gen Z Consumers","url":"https://drive.google.com/file/d/14OohHnMhCk-55J6ZEkjfiDNHwEwMg7RF/view?usp=sharing","desc":"A Marketista's study on the UGC effect of Gen-Z purchase behaviour"}],"phone":"+639761236057","email":"andrianallones.official@gmail.com","links":[{"label":"Call / Text Me","action":"phone-menu","platform":"phone"},{"label":"Send an Email","url":"mailto:andrianallones.official@gmail.com","platform":"email"},{"label":"Viber","url":"viber://chat?number=%2B639761236057","platform":"viber"},{"label":"Telegram","url":"https://t.me/AndyMownNyo","platform":"telegram"},{"label":"Facebook","url":"https://www.facebook.com/andrian.allones","platform":"facebook"},{"label":"Instagram","url":"https://www.instagram.com/","platform":"instagram"},{"label":"LinkedIn","url":"https://www.linkedin.com/in/andrian-allones/","platform":"linkedin"},{"label":"Discord","url":"https://discord.com/users/1335681000923070476","platform":"discord"},{"label":"TikTok","url":"https://www.tiktok.com/","platform":"tiktok"}]};
     const shell = document.getElementById("cardShell");
     const surface = document.getElementById("cardSurface");
     if (shell && surface) {
