@@ -1161,6 +1161,14 @@
           state.hasExistingCard = false;
         }
 
+        /* === TAPCARD_SSO_SESSION_BRIDGE === */
+        try {
+          localStorage.setItem("tapcard_portal_session", JSON.stringify({
+            slug: slug,
+            usernameHash: authObj.usernameHash,
+            loggedInAt: Date.now()
+          }));
+        } catch (_) {}
         showScreen("editorScreen");
       } catch (err) {
         if (errEl) {
@@ -2482,6 +2490,15 @@
     if (document.readyState !== "loading") mountRecoveryUI();
     else document.addEventListener("DOMContentLoaded", mountRecoveryUI);
   })();
+  
+    (function bindSsoLogoutClear() {
+      const loBtn = document.getElementById("logoutBtn");
+      if (loBtn) {
+        loBtn.addEventListener("click", () => {
+          try { localStorage.removeItem("tapcard_portal_session"); } catch (_) {}
+        });
+      }
+    })();
   </script>
 </body>
 </html>
