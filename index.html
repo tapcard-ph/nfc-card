@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TapCard — NFC Digital Identity Ecosystem</title>
+  <title>TapCard — Interactive NFC Digital Identity Hub</title>
   <style>
     :root {
       --bg-base: #070b14;
-      --surface: rgba(15, 23, 42, 0.74);
-      --surface-hover: rgba(30, 41, 59, 0.88);
+      --surface: rgba(15, 23, 42, 0.76);
+      --surface-hover: rgba(30, 41, 59, 0.9);
       --border: rgba(255, 255, 255, 0.14);
-      --border-strong: rgba(56, 189, 248, 0.45);
+      --border-strong: rgba(56, 189, 248, 0.48);
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
       --accent: #38bdf8;
@@ -20,18 +20,18 @@
     body {
       min-height: 100vh;
       background:
-        radial-gradient(circle at 15% 12%, rgba(56, 189, 248, 0.16), transparent 45%),
-        radial-gradient(circle at 85% 88%, rgba(16, 185, 129, 0.16), transparent 48%),
+        radial-gradient(circle at 15% 12%, rgba(56, 189, 248, 0.18), transparent 45%),
+        radial-gradient(circle at 85% 88%, rgba(16, 185, 129, 0.18), transparent 48%),
         var(--bg-base);
       color: var(--text-main);
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 20px 16px 36px;
+      padding: 20px 16px 40px;
     }
     .container {
       width: 100%;
-      max-width: 860px;
+      max-width: 900px;
       display: flex;
       flex-direction: column;
       gap: 22px;
@@ -53,21 +53,33 @@
       gap: 10px;
       font-weight: 800;
       font-size: 1rem;
-      letter-spacing: -0.01em;
       color: var(--text-main);
       text-decoration: none;
     }
-    .brand-dot {
-      width: 10px;
-      height: 10px;
+    .pulse-ring {
+      position: relative;
+      width: 12px;
+      height: 12px;
       border-radius: 50%;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+    }
+    .pulse-ring::after {
+      content: "";
+      position: absolute;
+      inset: -5px;
+      border-radius: 50%;
+      border: 2px solid rgba(56, 189, 248, 0.55);
+      animation: ping 1.8s infinite;
+    }
+    @keyframes ping {
+      0% { transform: scale(0.75); opacity: 0.95; }
+      100% { transform: scale(1.65); opacity: 0; }
     }
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
     .nav-link {
       font-size: 0.84rem;
@@ -77,81 +89,204 @@
       padding: 7px 12px;
       border-radius: 10px;
       border: 1px solid transparent;
-      transition: color 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+      transition: all 0.16s ease;
     }
     .nav-link:hover {
       color: var(--text-main);
       background: rgba(255, 255, 255, 0.06);
       border-color: var(--border);
     }
-    .hero {
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+    .hero, .sim-box {
       background: var(--surface);
       backdrop-filter: blur(16px);
       border: 1px solid var(--border);
-      border-radius: 28px;
-      padding: 36px 28px;
-      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      border-radius: 26px;
+      padding: 28px 24px;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.14);
     }
     .badge {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
       letter-spacing: 0.04em;
       text-transform: uppercase;
       color: #7dd3fc;
       background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.3);
+      border: 1px solid rgba(56, 189, 248, 0.32);
       padding: 6px 12px;
       border-radius: 999px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     h1 {
-      font-size: clamp(1.85rem, 4.5vw, 2.6rem);
+      font-size: clamp(1.75rem, 4vw, 2.4rem);
       font-weight: 800;
       letter-spacing: -0.025em;
       line-height: 1.12;
       margin-bottom: 12px;
     }
     .subtitle {
-      font-size: 0.98rem;
+      font-size: 0.94rem;
       color: var(--text-muted);
-      line-height: 1.62;
-      max-width: 640px;
-      margin-bottom: 24px;
+      line-height: 1.6;
+      margin-bottom: 22px;
     }
     .cta-group {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
     }
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 13px 20px;
+      padding: 12px 18px;
       border-radius: 14px;
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       font-weight: 700;
       text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
       transition: transform 0.16s ease, filter 0.16s ease, background 0.16s ease, border-color 0.16s ease;
     }
     .btn:hover { transform: translateY(-2px); filter: brightness(1.06); }
     .btn-primary {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       color: #06101d;
-      box-shadow: 0 10px 26px rgba(56, 189, 248, 0.28);
+      box-shadow: 0 10px 24px rgba(56, 189, 248, 0.25);
     }
     .btn-secondary {
       background: rgba(255, 255, 255, 0.08);
       color: var(--text-main);
-      border: 1px solid var(--border);
+      border-color: var(--border);
     }
     .btn-secondary:hover {
       background: var(--surface-hover);
       border-color: var(--border-strong);
+    }
+    .sim-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .sim-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sim-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #7dd3fc;
+    }
+    .gif-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .tap-stage {
+      position: relative;
+      border-radius: 18px;
+      padding: 18px;
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.14), rgba(56, 189, 248, 0.12));
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+      min-height: 158px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .tap-stage.tapped {
+      transform: scale(0.985);
+      border-color: var(--accent);
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.25);
+    }
+    .wave-anim {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+    .bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 14px;
+    }
+    .bars span {
+      width: 3px;
+      border-radius: 999px;
+      background: var(--accent);
+      animation: bounceBar 1.1s infinite ease-in-out;
+    }
+    .bars span:nth-child(1) { height: 6px; animation-delay: 0s; }
+    .bars span:nth-child(2) { height: 12px; animation-delay: 0.18s; }
+    .bars span:nth-child(3) { height: 9px; animation-delay: 0.36s; }
+    @keyframes bounceBar {
+      0%, 100% { transform: scaleY(0.55); opacity: 0.65; }
+      50% { transform: scaleY(1.25); opacity: 1; }
+    }
+    .sim-output-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .sim-output-desc {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+    .mode-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .mode-btn {
+      padding: 8px 10px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mode-btn:hover, .mode-btn.active {
+      color: #06101d;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-color: transparent;
+    }
+    .sim-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .copy-feedback {
+      font-size: 0.78rem;
+      color: #6ee7b7;
+      min-height: 18px;
+      font-weight: 600;
     }
     .section-title {
       font-size: 0.8rem;
@@ -197,36 +332,14 @@
       margin-bottom: 4px;
     }
     .step-card h2 {
-      font-size: 1.02rem;
+      font-size: 1rem;
       font-weight: 700;
       color: var(--text-main);
     }
     .step-card p {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      line-height: 1.52;
-    }
-    .showcase-bar {
-      background: var(--surface);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 20px 24px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-    .showcase-copy h3 {
-      font-size: 1rem;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-    .showcase-copy p {
       font-size: 0.84rem;
       color: var(--text-muted);
-      line-height: 1.45;
+      line-height: 1.5;
     }
     .footer {
       text-align: center;
@@ -234,14 +347,10 @@
       color: var(--text-muted);
       padding-top: 6px;
     }
-    .footer a {
-      color: #7dd3fc;
-      text-decoration: none;
-    }
+    .footer a { color: #7dd3fc; text-decoration: none; }
     .footer a:hover { text-decoration: underline; }
-    @media (max-width: 540px) {
-      .hero { padding: 26px 20px; }
-      .topbar { padding: 10px 14px; }
+    @media (max-width: 780px) {
+      .hero-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -249,7 +358,7 @@
   <div class="container">
     <header class="topbar">
       <a class="brand" href="./">
-        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="pulse-ring" aria-hidden="true"></span>
         <span>TapCard</span>
       </a>
       <nav class="nav-links" aria-label="Primary Navigation">
@@ -258,52 +367,148 @@
       </nav>
     </header>
 
-    <main class="hero">
-      <div class="badge">TapCard • NFC Digital Identity Ecosystem</div>
-      <h1>One Tap. Instant Connection.</h1>
-      <p class="subtitle">
-        Built for matte-black NTAG215 smart cards and Android NFC—delivering instant vCard contact saves, interactive CV previews, and featured project showcases with zero app installs.
-      </p>
-      <div class="cta-group">
-        <a class="btn btn-primary" href="./allonesandrian/">View Live Demo Card</a>
-        <a class="btn btn-secondary" href="./portal.html">Open Editor Portal</a>
-      </div>
-    </main>
+    <section class="hero-grid">
+      <main class="hero">
+        <div class="badge">TapCard • Interactive NFC Cards &amp; Gifts</div>
+        <h1>Tap once. Share your profile, CV, and projects instantly.</h1>
+        <p class="subtitle">
+          Built for matte-black NTAG215 cards, Android NFC sharing, and personalized digital gifts for friends—complete with instant .vcf contact saves, CV previews, and featured project modals.
+        </p>
+        <div class="cta-group">
+          <a class="btn btn-primary" href="./allonesandrian/">Open Andrian's Card</a>
+          <a class="btn btn-secondary" href="./portal.html">Open Editor Portal</a>
+        </div>
+      </main>
+
+      <aside class="sim-box" aria-label="Interactive Tap Simulator">
+        <div>
+          <div class="sim-header">
+            <span class="sim-title">Interactive Tap Preview</span>
+            <span class="gif-pill">LIVE ANIMATION</span>
+          </div>
+        </div>
+
+        <div class="tap-stage" id="tapStage">
+          <div class="wave-anim" id="waveLabel">
+            <span class="bars" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span id="tapModeBadge">NTAG215 Smart Card Ready</span>
+          </div>
+          <div>
+            <div class="sim-output-title" id="simTitle">Andrian P. Allones</div>
+            <div class="sim-output-desc" id="simDesc">Tapping opens /allonesandrian/ with one-tap Save to Contacts (.vcf), View CV modal, and Featured Projects (2).</div>
+          </div>
+        </div>
+
+        <div class="mode-pills" role="tablist" aria-label="Tap Scenarios">
+          <button type="button" class="mode-btn active" data-mode="ntag">NTAG215 Tap</button>
+          <button type="button" class="mode-btn" data-mode="hce">Android NFC</button>
+          <button type="button" class="mode-btn" data-mode="gift">Friend Gift</button>
+        </div>
+
+        <div class="sim-actions">
+          <button type="button" class="btn btn-secondary" id="simulateTapBtn" style="padding:9px 14px;font-size:0.8rem;">Simulate Tap</button>
+          <button type="button" class="btn btn-secondary" id="copyCardUrlBtn" style="padding:9px 14px;font-size:0.8rem;">Copy Card Link</button>
+        </div>
+        <div class="copy-feedback" id="copyFeedback" role="status" aria-live="polite"></div>
+      </aside>
+    </section>
 
     <section aria-labelledby="howItWorksHeading">
-      <div class="section-title" id="howItWorksHeading">How TapCard Works</div>
+      <div class="section-title" id="howItWorksHeading">How It Works</div>
       <div class="steps-grid">
         <article class="step-card">
           <div class="step-num">1</div>
           <h2>Tap or Scan</h2>
-          <p>Triggered via physical NTAG215 NFC card, Android Host Card Emulation, or a direct profile link on any smartphone.</p>
+          <p>Tap a matte-black NTAG215 card, use Android NFC emulation, or open a personalized profile link straight in the browser.</p>
         </article>
-
         <article class="step-card">
           <div class="step-num">2</div>
           <h2>Save &amp; Explore</h2>
-          <p>Visitors save your .vcf contact in one tap, inspect your CV modal, and browse all featured projects in one place.</p>
+          <p>Save .vcf contact info in one tap, preview Resume.pdf inside the CV modal, and browse all featured projects.</p>
         </article>
-
         <article class="step-card">
           <div class="step-num">3</div>
-          <h2>Edit Anytime</h2>
-          <p>Update links, photos, audio, or projects in the editor portal and publish live to GitHub Pages without re-encoding your tag.</p>
+          <h2>Customize &amp; Gift</h2>
+          <p>Edit details in the portal and publish to GitHub Pages—great for keeping your card fresh or gifting custom cards to friends.</p>
         </article>
       </div>
-    </section>
-
-    <section class="showcase-bar" aria-label="Featured Profile">
-      <div class="showcase-copy">
-        <h3>Flagship Profile: Andrian P. Allones</h3>
-        <p>Live interactive card with one-tap contact download, Resume.pdf modal preview, and featured projects showcase.</p>
-      </div>
-      <a class="btn btn-secondary" href="./allonesandrian/">Open /allonesandrian →</a>
     </section>
 
     <footer class="footer">
-      TapCard Digital Business Card System • Hosted on GitHub Pages • <a href="./allonesandrian/">allonesandrian</a>
+      TapCard Ecosystem • Hosted on GitHub Pages • <a href="./allonesandrian/">allonesandrian</a>
     </footer>
   </div>
+
+  <script>
+    (() => {
+      const modes = {
+        ntag: {
+          badge: "NTAG215 Smart Card Ready",
+          title: "Andrian P. Allones",
+          desc: "Tapping opens /allonesandrian/ with one-tap Save to Contacts (.vcf), View CV modal, and Featured Projects (2)."
+        },
+        hce: {
+          badge: "Android NFC HCE Stream",
+          title: "Instant Phone-to-Phone Share",
+          desc: "Broadcasts your live card URL directly to nearby phones so anyone can save your contact and view your profile immediately."
+        },
+        gift: {
+          badge: "Personalized Friend Card Idea",
+          title: "Custom Card Slug via Portal",
+          desc: "Set up a tailored theme, bio, links, and projects for a friend—publishable to its own GitHub Pages folder."
+        }
+      };
+
+      const tapStage = document.getElementById("tapStage");
+      const tapModeBadge = document.getElementById("tapModeBadge");
+      const simTitle = document.getElementById("simTitle");
+      const simDesc = document.getElementById("simDesc");
+      const modeButtons = [...document.querySelectorAll(".mode-btn")];
+      const simulateTapBtn = document.getElementById("simulateTapBtn");
+      const copyCardUrlBtn = document.getElementById("copyCardUrlBtn");
+      const copyFeedback = document.getElementById("copyFeedback");
+
+      let activeMode = "ntag";
+
+      function applyMode(modeKey, pulse = true) {
+        const m = modes[modeKey] || modes.ntag;
+        activeMode = modeKey;
+        tapModeBadge.textContent = m.badge;
+        simTitle.textContent = m.title;
+        simDesc.textContent = m.desc;
+        modeButtons.forEach((b) => b.classList.toggle("active", b.dataset.mode === modeKey));
+        if (pulse && tapStage) {
+          tapStage.classList.remove("tapped");
+          void tapStage.offsetWidth;
+          tapStage.classList.add("tapped");
+          setTimeout(() => tapStage.classList.remove("tapped"), 360);
+        }
+      }
+
+      modeButtons.forEach((btn) => {
+        btn.addEventListener("click", () => applyMode(btn.dataset.mode, true));
+      });
+
+      if (simulateTapBtn) {
+        simulateTapBtn.addEventListener("click", () => {
+          const order = ["ntag", "hce", "gift"];
+          const next = order[(order.indexOf(activeMode) + 1) % order.length];
+          applyMode(next, true);
+        });
+      }
+
+      if (copyCardUrlBtn) {
+        copyCardUrlBtn.addEventListener("click", async () => {
+          const targetUrl = new URL("./allonesandrian/", window.location.href).href;
+          try {
+            await navigator.clipboard.writeText(targetUrl);
+            copyFeedback.textContent = "Copied: " + targetUrl;
+          } catch (_) {
+            copyFeedback.textContent = targetUrl;
+          }
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
