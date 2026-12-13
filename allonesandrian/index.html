@@ -20,7 +20,7 @@
       display: flex; justify-content: center; align-items: center; padding: 24px 14px; color: var(--text-main); perspective: 1100px;
     }
     .card-shell { width: 100%; max-width: 420px; transform-style: preserve-3d; transition: transform 0.18s ease-out; }
-    .card { position: relative; width: 100%; background: linear-gradient(rgba(9, 13, 22, 0.56), rgba(9, 13, 22, 0.74)), url('bg.jpg?v=1797171883823') center / cover no-repeat; border: 1px solid var(--border-subtle);  padding: 30px 22px 26px; text-align: center; box-shadow: 0 28px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18); overflow: hidden; }
+    .card { position: relative; width: 100%; background: linear-gradient(rgba(9, 13, 22, 0.56), rgba(9, 13, 22, 0.74)), url('bg.jpg?v=1797173919931') center / cover no-repeat; border: 1px solid var(--border-subtle);  padding: 30px 22px 26px; text-align: center; box-shadow: 0 28px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18); overflow: hidden; }
     .card::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle 240px at var(--mx) var(--my), rgba(255, 255, 255, 0.13), transparent 75%); pointer-events: none; opacity: 0; transition: opacity 0.25s ease; }
     .card:hover::before { opacity: 1; }
     .avatar-ring { width: 102px; height: 102px; border-radius: 50%; margin: 0 auto 14px; padding: 3px; background: linear-gradient(135deg, var(--accent), #34d399, var(--accent)); box-shadow: 0 0 24px rgba(56, 189, 248, 0.35); }
@@ -337,41 +337,12 @@
         }
       }
 /* === TAPCARD_CENTER_VIEWPORT_END === */
-    
-
-  
-
-  
-/* === TAPCARD_DIRECT_CARD_POLISH_START === */
-    html, body { width: 100%; min-height: 100vh; min-height: 100dvh; margin: 0 auto !important; box-sizing: border-box; overflow-x: hidden; }
-    body { display: flex !important; flex-direction: column; justify-content: center !important; align-items: center !important; }
-    .card-shell, #cardShell { width: 100%; max-width: 420px; margin-left: auto !important; margin-right: auto !important; }
-    @media (max-width: 640px) { body { padding: 18px 12px !important; } .card-shell, #cardShell { max-width: 100% !important; } }
-    .card, #cardSurface { border-radius: 26px !important; overflow: hidden; }
-    .card .meta, #cardSurface .meta { display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin: 6px auto 0; padding: 7px 14px; border-radius: 16px !important; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); }
-    .card .skill-pill, #cardSurface .skill-pill { border-radius: 999px !important; }
-    #cardSurface [style*="border-radius:0"], #cardSurface [style*="border-radius: 0"] { border-radius: 14px !important; }
-    #featuredProjectsModal > div, #leadCaptureModal > div, #qrShareModal > div { border-radius: 22px !important; overflow: hidden; }
-    #featuredProjectsModal [style*="border-radius"], #leadCaptureModal input, #leadCaptureModal textarea, #leadCaptureModal button, #qrShareModal button, #qrShareModal > div > div:nth-child(2) { border-radius: 12px !important; }
-    .links .link-btn, .link-btn, .action-btn { opacity: 0.78; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transition: opacity 0.18s ease, transform 0.18s ease, filter 0.18s ease; }
-    .links .link-btn:hover, .link-btn:hover, .action-btn:hover { opacity: 0.94; }
-    .links .link-btn.brand-phone { background: rgba(16, 185, 129, 0.72) !important; }
-    .links .link-btn.brand-email { background: rgba(56, 189, 248, 0.72) !important; }
-    .links .link-btn.brand-viber { background: rgba(115, 96, 242, 0.74) !important; }
-    .links .link-btn.brand-telegram { background: rgba(38, 165, 228, 0.74) !important; }
-    .links .link-btn.brand-facebook { background: rgba(24, 119, 242, 0.74) !important; }
-    .links .link-btn.brand-instagram { background: rgba(225, 48, 108, 0.72) !important; }
-    .links .link-btn.brand-linkedin { background: rgba(10, 102, 194, 0.74) !important; }
-    .links .link-btn.brand-discord { background: rgba(88, 101, 242, 0.74) !important; }
-    .links .link-btn.brand-tiktok { background: rgba(24, 24, 27, 0.74) !important; }
-    .link-icon { width: 32px; height: 32px; background: transparent !important; }
-/* === TAPCARD_DIRECT_CARD_POLISH_END === */
-  </style>
+    </style>
 </head>
 <body>
   <div class="card-shell" id="cardShell">
     <main class="card" id="cardSurface">
-      <div class="avatar-ring"><div class="avatar"><img src="profile.jpg?v=1797171883823" alt="Andrian P. Allones" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" /></div></div>
+      <div class="avatar-ring"><div class="avatar"><img src="profile.jpg?v=1797173919931" alt="Andrian P. Allones" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" /></div></div>
       <h1>Andrian P. Allones</h1>
       <div class="role">Customer Service Representative • Concentrix Philippines</div>
       
@@ -392,6 +363,7 @@
         <a class="link-btn brand-email" href="mailto:andrianallones.official@gmail.com" aria-label="Send an Email"><span class="link-icon"><svg viewBox="0 0 24 24" width="24" height="24" shape-rendering="geometricPrecision" aria-hidden="true" fill="currentColor"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4.24-8 5-8-5V6l8 5 8-5v2.24z"/></svg></span><span class="link-label">Send an Email</span><span class="link-chev" aria-hidden="true">›</span></a>
         <a class="link-btn brand-viber" href="viber://chat?number=%2B639761236057" target="_blank" rel="noopener noreferrer" aria-label="Viber"><span class="link-icon"><svg viewBox="0 0 24 24" width="24" height="24" shape-rendering="geometricPrecision" aria-hidden="true" fill="currentColor"><path d="M11.4 1C6.2 1 2 4.7 2 9.8c0 2.9 1.4 5.4 3.7 7.1V22l4.6-2.5c.4.1.8.1 1.1.1 5.2 0 9.4-3.7 9.4-8.8S16.6 1 11.4 1zm5.3 12.6c-.2.6-1.2 1.2-1.7 1.3-.5.1-1 .2-3.4-.8-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.2-1.6-1.2-3 0-1.4.7-2.1 1-2.4.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5.2.6.8 1.9.8 2 .1.1.1.3 0 .5-.1.2-.2.3-.3.5l-.4.5c-.2.2-.3.4-.1.7.2.3.8 1.4 1.8 2.2 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1l.8-.9c.2-.2.4-.2.6-.1.2.1 1.6.8 1.9.9.3.1.5.2.5.4.1.2.1.8-.1 1.4z"/></svg></span><span class="link-label">Viber</span><span class="link-chev" aria-hidden="true">›</span></a>
         <a class="link-btn brand-telegram" href="https://t.me/AndyMownNyo" target="_blank" rel="noopener noreferrer" aria-label="Telegram"><span class="link-icon"><svg viewBox="0 0 24 24" width="24" height="24" shape-rendering="geometricPrecision" aria-hidden="true" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></span><span class="link-label">Telegram</span><span class="link-chev" aria-hidden="true">›</span></a>
+        <a class="link-btn " href="https://tapcard-ph.github.io/nfc-card/" target="_blank" rel="noopener noreferrer" aria-label="Website"><span class="link-icon"><svg viewBox="0 0 24 24" width="24" height="24" shape-rendering="geometricPrecision" aria-hidden="true" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg></span><span class="link-label">Website</span><span class="link-chev" aria-hidden="true">›</span></a>
         <a class="link-btn brand-facebook" href="https://www.facebook.com/andrian.allones" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><span class="link-icon"><svg viewBox="0 0 24 24" width="24" height="24" shape-rendering="geometricPrecision" aria-hidden="true" fill="currentColor"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/></svg></span><span class="link-label">Facebook</span><span class="link-chev" aria-hidden="true">›</span></a>
         <a class="link-btn brand-instagram" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><span class="link-icon"><svg viewBox="0 0 24 24" width="24" height="24" shape-rendering="geometricPrecision" aria-hidden="true" fill="currentColor"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg></span><span class="link-label">Instagram</span><span class="link-chev" aria-hidden="true">›</span></a>
         <a class="link-btn brand-linkedin" href="https://www.linkedin.com/in/andrian-allones/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><span class="link-icon"><svg viewBox="0 0 24 24" width="24" height="24" shape-rendering="geometricPrecision" aria-hidden="true" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg></span><span class="link-label">LinkedIn</span><span class="link-chev" aria-hidden="true">›</span></a>
@@ -403,25 +375,25 @@
   </div>
   
   <div id="featuredProjectsModal" style="display:none;position:fixed;inset:0;background:rgba(4,7,15,0.82);backdrop-filter:blur(6px);z-index:85;align-items:center;justify-content:center;padding:16px;">
-    <div style="width:100%;max-width:480px;max-height:84vh;overflow-y:auto;background:#0f172a;color:#f8fafc;border:1px solid rgba(255,255,255,0.18);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,0.75);">
+    <div style="width:100%;max-width:480px;max-height:84vh;overflow-y:auto;background:#0f172a;color:#f8fafc;border:1px solid rgba(255,255,255,0.18);border-radius:0;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,0.75);">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
         <strong style="font-size:0.98rem;">🚀 Featured Projects (2)</strong>
         <button type="button" id="closeFeaturedProjectsBtn" style="background:none;border:none;color:#94a3b8;font-size:1.4rem;cursor:pointer;line-height:1;">&times;</button>
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;">
         
-          <div style="padding:13px 14px;border-radius:14px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);text-align:left;display:flex;flex-direction:column;gap:6px;">
+          <div style="padding:13px 14px;border-radius:0;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);text-align:left;display:flex;flex-direction:column;gap:6px;">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
               <span style="font-size:0.9rem;font-weight:700;color:#7dd3fc;">1. TapCard NFC Digital Card System</span>
-              <span style="font-size:0.72rem;padding:3px 8px;border-radius:14px;background:rgba(255,255,255,0.08);color:#94a3b8;white-space:nowrap;">Featured</span>
+              <span style="font-size:0.72rem;padding:3px 8px;border-radius:0;background:rgba(255,255,255,0.08);color:#94a3b8;white-space:nowrap;">Featured</span>
             </div>
             <p style="font-size:0.8rem;color:#cbd5e1;line-height:1.45;margin:0;">Interactive NFC digital business card and portal workflow on GitHub Pages.</p>
           </div>
         
-          <div style="padding:13px 14px;border-radius:14px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);text-align:left;display:flex;flex-direction:column;gap:6px;">
+          <div style="padding:13px 14px;border-radius:0;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);text-align:left;display:flex;flex-direction:column;gap:6px;">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
               <span style="font-size:0.9rem;font-weight:700;color:#7dd3fc;">2. The Influence of TikTok User-Generated Product Reviews on Brand Trust Among Filipino Gen Z Consumers</span>
-              <a href="https://drive.google.com/file/d/14OohHnMhCk-55J6ZEkjfiDNHwEwMg7RF/view?usp=sharing" target="_blank" rel="noopener noreferrer" style="font-size:0.75rem;font-weight:700;padding:4px 9px;border-radius:14px;background:rgba(56,189,248,0.2);color:#7dd3fc;text-decoration:none;white-space:nowrap;">Open ↗</a>
+              <a href="https://drive.google.com/file/d/14OohHnMhCk-55J6ZEkjfiDNHwEwMg7RF/view?usp=sharing" target="_blank" rel="noopener noreferrer" style="font-size:0.75rem;font-weight:700;padding:4px 9px;border-radius:0;background:rgba(56,189,248,0.2);color:#7dd3fc;text-decoration:none;white-space:nowrap;">Open ↗</a>
             </div>
             <p style="font-size:0.8rem;color:#cbd5e1;line-height:1.45;margin:0;">A Marketista's study on the UGC effect of Gen-Z purchase behaviour</p>
           </div>
@@ -430,30 +402,30 @@
     </div>
   </div>
   <div id="qrShareModal" style="display:none;position:fixed;inset:0;background:rgba(4,7,15,0.82);backdrop-filter:blur(6px);z-index:89;align-items:center;justify-content:center;padding:16px;">
-    <div style="width:100%;max-width:360px;background:#0f172a;color:#f8fafc;border:1px solid rgba(255,255,255,0.18);border-radius:14px;padding:20px;display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:0 24px 60px rgba(0,0,0,0.75);border-radius:22px;border-radius:22px;text-align:center;">
+    <div style="width:100%;max-width:360px;background:#0f172a;color:#f8fafc;border:1px solid rgba(255,255,255,0.18);border-radius:0;padding:20px;display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:0 24px 60px rgba(0,0,0,0.75);text-align:center;">
       <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
         <strong style="font-size:0.95rem;">📲 Scan to Open Card</strong>
         <button type="button" id="closeQrModalBtn" style="background:none;border:none;color:#94a3b8;font-size:1.4rem;cursor:pointer;line-height:1;">&times;</button>
       </div>
-      <div style="background:#ffffff;padding:12px;border-radius:14px;box-shadow:0 10px 26px rgba(0,0,0,0.35);">
+      <div style="background:#ffffff;padding:12px;border-radius:0;box-shadow:0 10px 26px rgba(0,0,0,0.35);">
         <img id="qrCodeImg" alt="Card QR Code" style="width:210px;height:210px;display:block;" />
       </div>
       <div id="qrCardUrlText" style="font-size:0.75rem;color:#94a3b8;word-break:break-all;"></div>
-      <button type="button" id="copyQrLinkBtn" style="width:100%;padding:10px 14px;border-radius:14px;border:1px solid rgba(56,189,248,0.4);background:rgba(56,189,248,0.16);color:#e0f2fe;font-weight:700;font-size:0.84rem;cursor:pointer;">Copy Card Link</button>
+      <button type="button" id="copyQrLinkBtn" style="width:100%;padding:10px 14px;border-radius:0;border:1px solid rgba(56,189,248,0.4);background:rgba(56,189,248,0.16);color:#e0f2fe;font-weight:700;font-size:0.84rem;cursor:pointer;">Copy Card Link</button>
     </div>
   </div>
   <div id="leadCaptureModal" style="display:none;position:fixed;inset:0;background:rgba(4,7,15,0.82);backdrop-filter:blur(6px);z-index:88;align-items:center;justify-content:center;padding:16px;">
-    <div style="width:100%;max-width:420px;background:#0f172a;color:#f8fafc;border:1px solid rgba(255,255,255,0.18);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,0.75);text-align:left;">
+    <div style="width:100%;max-width:420px;background:#0f172a;color:#f8fafc;border:1px solid rgba(255,255,255,0.18);border-radius:0;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,0.75);text-align:left;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
         <strong style="font-size:0.96rem;">🤝 Share Your Contact With Andrian</strong>
         <button type="button" id="closeLeadModalBtn" style="background:none;border:none;color:#94a3b8;font-size:1.4rem;cursor:pointer;line-height:1;">&times;</button>
       </div>
       <form id="leadCaptureForm" style="display:flex;flex-direction:column;gap:10px;">
-        <input type="text" id="leadName" required placeholder="Your Full Name *" style="width:100%;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#f8fafc;font-size:0.86rem;" />
-        <input type="email" id="leadEmail" placeholder="Email Address" style="width:100%;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#f8fafc;font-size:0.86rem;" />
-        <input type="tel" id="leadPhone" placeholder="Phone / Viber / WhatsApp" style="width:100%;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#f8fafc;font-size:0.86rem;" />
-        <textarea id="leadNote" rows="2" placeholder="Company, social handle, or quick note..." style="width:100%;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#f8fafc;font-size:0.86rem;resize:vertical;"></textarea>
-        <button type="submit" id="submitLeadBtn" style="width:100%;padding:11px 14px;border-radius:14px;border:none;background:linear-gradient(135deg,#38bdf8,#10b981);color:#06101d;font-weight:800;font-size:0.88rem;cursor:pointer;">Send My Contact Info</button>
+        <input type="text" id="leadName" required placeholder="Your Full Name *" style="width:100%;padding:10px 12px;border-radius:0;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#f8fafc;font-size:0.86rem;" />
+        <input type="email" id="leadEmail" placeholder="Email Address" style="width:100%;padding:10px 12px;border-radius:0;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#f8fafc;font-size:0.86rem;" />
+        <input type="tel" id="leadPhone" placeholder="Phone / Viber / WhatsApp" style="width:100%;padding:10px 12px;border-radius:0;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#f8fafc;font-size:0.86rem;" />
+        <textarea id="leadNote" rows="2" placeholder="Company, social handle, or quick note..." style="width:100%;padding:10px 12px;border-radius:0;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#f8fafc;font-size:0.86rem;resize:vertical;"></textarea>
+        <button type="submit" id="submitLeadBtn" style="width:100%;padding:11px 14px;border-radius:0;border:none;background:linear-gradient(135deg,#38bdf8,#10b981);color:#06101d;font-weight:800;font-size:0.88rem;cursor:pointer;">Send My Contact Info</button>
       </form>
     </div>
   </div>
@@ -464,12 +436,12 @@
         <strong style="font-size:0.95rem;">Resume.pdf</strong>
         <button type="button" id="closeCvModalBtn" style="background:none;border:none;color:#94a3b8;font-size:1.4rem;cursor:pointer;line-height:1;">&times;</button>
       </div>
-      <iframe src="cv.pdf?v=1797171883823" title="CV Preview" style="width:100%;height:65vh;border:none;background:#fff;"></iframe>
+      <iframe src="cv.pdf?v=1797173919931" title="CV Preview" style="width:100%;height:65vh;border:none;background:#fff;"></iframe>
     </div>
   </div>
-  <script id="card-data" type="application/json">{"accentColor":"#38bdf8","buttonColor":"#1d4ed8","bgColor":"#064e3b","hasBgImage":true,"hasUploadedMusic":false,"hasUploadedCv":true,"cvExt":"pdf","cvFileName":"Resume.pdf","musicTitle":"Playing Music","musicUrl":"","firstName":"Andrian","lastName":"Allones","fullName":"Andrian P. Allones","initials":"AP","role":"Customer Service Representative","organization":"Concentrix Philippines","location":"","availability":"","education":"BSBA Marketing Management - PUP Open University System","skills":"","bio":"Customer care by shift, marketing brain by major—worth a spot in your circle.","cvPreviewUrl":"cv.pdf?v=1797171883823","projects":[{"title":"TapCard NFC Digital Card System","url":"","desc":"Interactive NFC digital business card and portal workflow on GitHub Pages."},{"title":"The Influence of TikTok User-Generated Product Reviews on Brand Trust Among Filipino Gen Z Consumers","url":"https://drive.google.com/file/d/14OohHnMhCk-55J6ZEkjfiDNHwEwMg7RF/view?usp=sharing","desc":"A Marketista's study on the UGC effect of Gen-Z purchase behaviour"}],"phone":"+639761236057","email":"andrianallones.official@gmail.com","viber":"+639761236057","telegram":"@AndyMownNyo","websiteLabel":"Website","website":"","facebook":"https://www.facebook.com/andrian.allones","instagram":"https://www.instagram.com/","linkedin":"https://www.linkedin.com/in/andrian-allones/","discordLabel":"Discord","discordUrl":"https://discord.com/users/1335681000923070476","tiktok":"https://www.tiktok.com/","hasPhoto":true}</script>
+  <script id="card-data" type="application/json">{"accentColor":"#38bdf8","buttonColor":"#1d4ed8","bgColor":"#064e3b","hasBgImage":true,"hasUploadedMusic":false,"hasUploadedCv":true,"cvExt":"pdf","cvFileName":"Resume.pdf","musicTitle":"Playing Music","musicUrl":"","firstName":"Andrian","lastName":"Allones","fullName":"Andrian P. Allones","initials":"AP","role":"Customer Service Representative","organization":"Concentrix Philippines","location":"","availability":"","education":"BSBA Marketing Management - PUP Open University System","skills":"","bio":"Customer care by shift, marketing brain by major—worth a spot in your circle.","cvPreviewUrl":"cv.pdf?v=1797173919931","projects":[{"title":"TapCard NFC Digital Card System","url":"","desc":"Interactive NFC digital business card and portal workflow on GitHub Pages."},{"title":"The Influence of TikTok User-Generated Product Reviews on Brand Trust Among Filipino Gen Z Consumers","url":"https://drive.google.com/file/d/14OohHnMhCk-55J6ZEkjfiDNHwEwMg7RF/view?usp=sharing","desc":"A Marketista's study on the UGC effect of Gen-Z purchase behaviour"}],"phone":"+639761236057","email":"andrianallones.official@gmail.com","viber":"+639761236057","telegram":"@AndyMownNyo","websiteLabel":"Website","website":"https://tapcard-ph.github.io/nfc-card/","facebook":"https://www.facebook.com/andrian.allones","instagram":"https://www.instagram.com/","linkedin":"https://www.linkedin.com/in/andrian-allones/","discordLabel":"Discord","discordUrl":"https://discord.com/users/1335681000923070476","tiktok":"https://www.tiktok.com/","hasPhoto":true}</script>
   <script>
-    const PROFILE = {"slug":"allonesandrian","leadNotifyKey":"970751d8-e8d6-4c73-ba1d-310383c43ae6","leadsScriptUrl":"https://script.google.com/macros/s/AKfycbw1UB2GuWR7wBRZBwnXmJJUY8tcj-q2dAB-yNBMv4t4GPPLaWd62SOxlkhTlCyPGsAm/exec","firstName":"Andrian","lastName":"Allones","fullName":"Andrian P. Allones","avatarUrl":"profile.jpg?v=1797171883823","bgUrl":"bg.jpg?v=1797171883823","bgColor":"#064e3b","cardTextColor":"#f8fafc","cardMutedColor":"#94a3b8","cardBorderColor":"rgba(255, 255, 255, 0.14)","buttonColor":"#1d4ed8","buttonTextColor":"#f8fafc","musicSrc":"","musicTitle":"Playing Music","initials":"AP","role":"Customer Service Representative","organization":"Concentrix Philippines","location":"","availability":"","education":"BSBA Marketing Management - PUP Open University System","skillList":[],"bio":"Customer care by shift, marketing brain by major—worth a spot in your circle.","cvPreviewUrl":"cv.pdf?v=1797171883823","cvFileName":"Resume.pdf","cvExt":"pdf","projects":[{"title":"TapCard NFC Digital Card System","url":"","desc":"Interactive NFC digital business card and portal workflow on GitHub Pages."},{"title":"The Influence of TikTok User-Generated Product Reviews on Brand Trust Among Filipino Gen Z Consumers","url":"https://drive.google.com/file/d/14OohHnMhCk-55J6ZEkjfiDNHwEwMg7RF/view?usp=sharing","desc":"A Marketista's study on the UGC effect of Gen-Z purchase behaviour"}],"phone":"+639761236057","email":"andrianallones.official@gmail.com","links":[{"label":"Call / Text Me","action":"phone-menu","platform":"phone"},{"label":"Send an Email","url":"mailto:andrianallones.official@gmail.com","platform":"email"},{"label":"Viber","url":"viber://chat?number=%2B639761236057","platform":"viber"},{"label":"Telegram","url":"https://t.me/AndyMownNyo","platform":"telegram"},{"label":"Facebook","url":"https://www.facebook.com/andrian.allones","platform":"facebook"},{"label":"Instagram","url":"https://www.instagram.com/","platform":"instagram"},{"label":"LinkedIn","url":"https://www.linkedin.com/in/andrian-allones/","platform":"linkedin"},{"label":"Discord","url":"https://discord.com/users/1335681000923070476","platform":"discord"},{"label":"TikTok","url":"https://www.tiktok.com/","platform":"tiktok"}]};
+    const PROFILE = {"slug":"allonesandrian","leadNotifyKey":"970751d8-e8d6-4c73-ba1d-310383c43ae6","leadsScriptUrl":"https://script.google.com/macros/s/AKfycbw1UB2GuWR7wBRZBwnXmJJUY8tcj-q2dAB-yNBMv4t4GPPLaWd62SOxlkhTlCyPGsAm/exec","firstName":"Andrian","lastName":"Allones","fullName":"Andrian P. Allones","avatarUrl":"profile.jpg?v=1797173919931","bgUrl":"bg.jpg?v=1797173919931","bgColor":"#064e3b","cardTextColor":"#f8fafc","cardMutedColor":"#94a3b8","cardBorderColor":"rgba(255, 255, 255, 0.14)","buttonColor":"#1d4ed8","buttonTextColor":"#f8fafc","musicSrc":"","musicTitle":"Playing Music","initials":"AP","role":"Customer Service Representative","organization":"Concentrix Philippines","location":"","availability":"","education":"BSBA Marketing Management - PUP Open University System","skillList":[],"bio":"Customer care by shift, marketing brain by major—worth a spot in your circle.","cvPreviewUrl":"cv.pdf?v=1797173919931","cvFileName":"Resume.pdf","cvExt":"pdf","projects":[{"title":"TapCard NFC Digital Card System","url":"","desc":"Interactive NFC digital business card and portal workflow on GitHub Pages."},{"title":"The Influence of TikTok User-Generated Product Reviews on Brand Trust Among Filipino Gen Z Consumers","url":"https://drive.google.com/file/d/14OohHnMhCk-55J6ZEkjfiDNHwEwMg7RF/view?usp=sharing","desc":"A Marketista's study on the UGC effect of Gen-Z purchase behaviour"}],"phone":"+639761236057","email":"andrianallones.official@gmail.com","links":[{"label":"Call / Text Me","action":"phone-menu","platform":"phone"},{"label":"Send an Email","url":"mailto:andrianallones.official@gmail.com","platform":"email"},{"label":"Viber","url":"viber://chat?number=%2B639761236057","platform":"viber"},{"label":"Telegram","url":"https://t.me/AndyMownNyo","platform":"telegram"},{"label":"Website","url":"https://tapcard-ph.github.io/nfc-card/","platform":"website"},{"label":"Facebook","url":"https://www.facebook.com/andrian.allones","platform":"facebook"},{"label":"Instagram","url":"https://www.instagram.com/","platform":"instagram"},{"label":"LinkedIn","url":"https://www.linkedin.com/in/andrian-allones/","platform":"linkedin"},{"label":"Discord","url":"https://discord.com/users/1335681000923070476","platform":"discord"},{"label":"TikTok","url":"https://www.tiktok.com/","platform":"tiktok"}]};
     const shell = document.getElementById("cardShell");
     const surface = document.getElementById("cardSurface");
     if (shell && surface) {
