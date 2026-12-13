@@ -1976,6 +1976,31 @@
         fill: #ffffff !important;
       }
       /* === TAPCARD_CLEAN_ICON_BG_END === */
+    
+/* === TAPCARD_SEMI_TRANSPARENT_BUTTONS_START === */
+      .links .link-btn,
+      .link-btn,
+      .action-btn {
+        opacity: 0.78;
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        transition: opacity 0.18s ease, transform 0.18s ease, filter 0.18s ease;
+      }
+      .links .link-btn:hover,
+      .link-btn:hover,
+      .action-btn:hover {
+        opacity: 0.94;
+      }
+      .links .link-btn.brand-phone { background: rgba(16, 185, 129, 0.72) !important; }
+      .links .link-btn.brand-email { background: rgba(56, 189, 248, 0.72) !important; }
+      .links .link-btn.brand-viber { background: rgba(115, 96, 242, 0.74) !important; }
+      .links .link-btn.brand-telegram { background: rgba(38, 165, 228, 0.74) !important; }
+      .links .link-btn.brand-facebook { background: rgba(24, 119, 242, 0.74) !important; }
+      .links .link-btn.brand-instagram { background: rgba(225, 48, 108, 0.72) !important; }
+      .links .link-btn.brand-linkedin { background: rgba(10, 102, 194, 0.74) !important; }
+      .links .link-btn.brand-discord { background: rgba(88, 101, 242, 0.74) !important; }
+      .links .link-btn.brand-tiktok { background: rgba(24, 24, 27, 0.74) !important; }
+/* === TAPCARD_SEMI_TRANSPARENT_BUTTONS_END === */
     </style>
 </head>
 <body>
