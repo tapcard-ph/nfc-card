@@ -102,7 +102,7 @@
       gap: 18px;
       align-items: stretch;
     }
-    .hero, .sim-box {
+    .hero, .sim-box, .purpose-panel {
       background: var(--surface);
       backdrop-filter: blur(16px);
       border: 1px solid var(--border);
@@ -297,23 +297,28 @@
       margin-bottom: 10px;
       padding-left: 4px;
     }
-    .steps-grid {
+    .purpose-grid, .steps-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 14px;
     }
-    .step-card {
-      background: var(--surface);
-      backdrop-filter: blur(12px);
+    .purpose-card, .step-card {
+      background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 20px;
+      border-radius: 20px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
       gap: 8px;
       transition: transform 0.16s ease, border-color 0.16s ease;
     }
-    .step-card:hover {
+    .step-card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border-radius: 22px;
+      padding: 20px;
+    }
+    .purpose-card:hover, .step-card:hover {
       transform: translateY(-2px);
       border-color: var(--border-strong);
     }
@@ -331,15 +336,15 @@
       justify-content: center;
       margin-bottom: 4px;
     }
-    .step-card h2 {
+    .purpose-card h3, .step-card h2 {
       font-size: 1rem;
       font-weight: 700;
       color: var(--text-main);
     }
-    .step-card p {
+    .purpose-card p, .step-card p {
       font-size: 0.84rem;
       color: var(--text-muted);
-      line-height: 1.5;
+      line-height: 1.52;
     }
     .footer {
       text-align: center;
@@ -362,6 +367,7 @@
         <span>TapCard</span>
       </a>
       <nav class="nav-links" aria-label="Primary Navigation">
+        <a class="nav-link" href="#what-is-this-for">What It's For</a>
         <a class="nav-link" href="./allonesandrian/">Live Card</a>
         <a class="nav-link" href="./portal.html">Editor Portal</a>
       </nav>
@@ -411,6 +417,24 @@
         </div>
         <div class="copy-feedback" id="copyFeedback" role="status" aria-live="polite"></div>
       </aside>
+    </section>
+
+    <section class="purpose-panel" id="what-is-this-for" aria-labelledby="purposeHeading">
+      <div class="section-title" id="purposeHeading">What Is This Project For?</div>
+      <div class="purpose-grid">
+        <article class="purpose-card">
+          <h3>Personal NFC Identity</h3>
+          <p>Turns an NTAG215 smart card or Android NFC tap into a complete digital card with one-tap .vcf saving, CV viewing, and featured projects.</p>
+        </article>
+        <article class="purpose-card">
+          <h3>Personalized Gifts for Friends</h3>
+          <p>Creates custom, tailored digital cards for friends who want something personal and practical—complete with their own links, bio, and style.</p>
+        </article>
+        <article class="purpose-card">
+          <h3>Live Updates Without Re-Tapping</h3>
+          <p>Lets you edit details in the portal and publish to GitHub Pages anytime so your card stays up to date without re-programming your tag.</p>
+        </article>
+      </div>
     </section>
 
     <section aria-labelledby="howItWorksHeading">
