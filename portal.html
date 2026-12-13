@@ -1757,7 +1757,7 @@
         PROFILE.phone ? "TEL;TYPE=CELL:" + PROFILE.phone : "",
         PROFILE.email ? "EMAIL:" + PROFILE.email : "",
         "END:VCARD"
-      ].filter(Boolean).join("\r\n");
+      ].filter(Boolean).join(String.fromCharCode(13,10));
       const blob = new Blob([lines], { type: "text/vcard;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
