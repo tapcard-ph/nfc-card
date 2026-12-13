@@ -359,7 +359,8 @@
     </form>
 
     <div class="auth-footer-link">
-      <a id="changePwLink" href="./change-password.html?id=allonesandrian">🔑 Change Password</div>
+      <a id="changePwLink" href="./change-password.html?id=allonesandrian">🔑 Change Password</a>
+    </div>
   </section>
 
   <!-- 3. CARD EDITOR SCREEN -->
@@ -1531,351 +1532,81 @@
         .replace(/"/g, "&quot;");
     }
 
-    function generateCardHtml({ rawForm = {}, profile = {} }) {
-      const clean = (v) => String(v || "").replace(/[\u0000-\u001f\u2028\u2029]/g, " ").replace(/\s+/g, " ").trim();
-      const esc = (v) => String(v || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-      const normUrl = (u) => {
-        const s = clean(u);
-        if (!s) return "";
-        if (/^(https?:\/\/|mailto:|tel:|viber:\/\/)/i.test(s)) return s;
-        return "https://" + s;
-      };
+    function generateCardHtml({ rawForm, profile }) {
+      const endScriptTag = "\x3c/script>";
+      const safeRawJson = JSON.stringify(rawForm).replace(/</g, "\\u003c");
+      const profileJson = JSON.stringify(profile).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+      const cardSurfaceCss = profile.bgUrl
+        ? `linear-gradient(rgba(9, 13, 22, 0.56), rgba(9, 13, 22, 0.74)), url('${profile.bgUrl}') center / cover no-repeat`
+        : `linear-gradient(165deg, ${profile.bgColor} 0%, color-mix(in srgb, ${profile.bgColor} 78%, #020617) 100%)`;
 
-      const firstName = clean(profile.firstName || rawForm.firstName) || "First";
-      const lastName = clean(profile.lastName || rawForm.lastName) || "Last";
-      const fullName = clean(profile.fullName || rawForm.fullName) || (firstName + " " + lastName).trim();
-      const role = clean(profile.role || rawForm.role);
-      const organization = clean(profile.organization || rawForm.organization);
-      const location = clean(profile.location || rawForm.location);
-      const education = clean(profile.education || rawForm.education);
-      const bio = clean(profile.bio || rawForm.bio);
-      const phone = clean(profile.phone || rawForm.phone);
-      const email = clean(profile.email || rawForm.email);
+      const avatarMarkup = profile.avatarUrl
+        ? `<img src="${escapeHtml(profile.avatarUrl)}" alt="${escapeHtml(profile.fullName)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />`
+        : `<span>${escapeHtml(profile.initials)}</span>`;
 
-      const bgColor = /^#[0-9a-fA-F]{6}$/.test(clean(profile.bgColor || rawForm.bgColor)) ? clean(profile.bgColor || rawForm.bgColor) : "#064e3b";
-      const accentColor = /^#[0-9a-fA-F]{6}$/.test(clean(profile.buttonColor || rawForm.accentColor)) ? clean(profile.buttonColor || rawForm.accentColor) : "#38bdf8";
-
-      const avatarUrl = clean(profile.avatarUrl) || ((rawForm.hasPhoto) ? "profile.jpg?v=" + Date.now() : "");
-      const bgUrl = clean(profile.bgUrl) || ((rawForm.hasBgImage) ? "bg.jpg?v=" + Date.now() : "");
-      const musicSrc = clean(profile.musicSrc) || (rawForm.hasUploadedMusic ? "music.mp3?v=" + Date.now() : clean(rawForm.musicUrl));
-      const musicTitle = clean(profile.musicTitle || rawForm.musicTitle) || "Background Audio";
-
-      const cvExt = clean(profile.cvExt || rawForm.cvExt).toLowerCase();
-      const cvFileName = clean(profile.cvFileName || rawForm.cvFileName) || (cvExt ? "cv." + cvExt : "");
-      const cvSrc = clean(profile.cvPreviewUrl || rawForm.cvPreviewUrl) || ((rawForm.hasUploadedCv && cvExt) ? "cv." + cvExt + "?v=" + Date.now() : "");
-
-      const websiteRaw = clean(rawForm.website);
-      const websiteHref = normUrl(websiteRaw);
-      const websiteLabel = clean(rawForm.websiteLabel) || "Website";
-
-      const viberRaw = clean(rawForm.viber);
-      const viberHref = viberRaw
-        ? (/^(viber:\/\/|https?:\/\/)/i.test(viberRaw)
-            ? viberRaw
-            : "viber://chat?number=" + encodeURIComponent(viberRaw.startsWith("+") ? viberRaw : "+" + viberRaw))
-        : "";
-
-      const telegramRaw = clean(rawForm.telegram);
-      const telegramHref = telegramRaw
-        ? (/^https?:\/\//i.test(telegramRaw) ? telegramRaw : "https://t.me/" + telegramRaw.replace(/^@/, ""))
-        : "";
-
-      const linkCandidates = [];
-      if (phone) linkCandidates.push({ label: "Call / Text Me", url: "tel:" + phone, platform: "phone" });
-      if (email) linkCandidates.push({ label: "Send an Email", url: "mailto:" + email, platform: "email" });
-      if (websiteHref) linkCandidates.push({ label: websiteLabel, url: websiteHref, platform: "website" });
-      if (viberHref) linkCandidates.push({ label: "Viber", url: viberHref, platform: "viber" });
-      if (telegramHref) linkCandidates.push({ label: "Telegram", url: telegramHref, platform: "telegram" });
-      if (rawForm.facebook) linkCandidates.push({ label: "Facebook", url: normUrl(rawForm.facebook), platform: "facebook" });
-      if (rawForm.instagram) linkCandidates.push({ label: "Instagram", url: normUrl(rawForm.instagram), platform: "instagram" });
-      if (rawForm.linkedin) linkCandidates.push({ label: "LinkedIn", url: normUrl(rawForm.linkedin), platform: "linkedin" });
-      if (rawForm.discordUrl) linkCandidates.push({ label: clean(rawForm.discordLabel) || "Discord", url: normUrl(rawForm.discordUrl), platform: "discord" });
-      if (rawForm.tiktok) linkCandidates.push({ label: "TikTok", url: normUrl(rawForm.tiktok), platform: "tiktok" });
-
-      if (Array.isArray(profile.links)) {
-        profile.links.forEach(item => {
-          if (!item || !item.url) return;
-          const u = normUrl(item.url);
-          const lbl = clean(item.label) || "Link";
-          const exists = linkCandidates.some(x => x.url === u || x.label.toLowerCase() === lbl.toLowerCase());
-          if (!exists && !/^\+?\d+$/.test(clean(item.url))) {
-            linkCandidates.push({ label: lbl, url: u, platform: item.platform || "" });
-          }
-        });
-      }
-
-      const iconFor = (platform = "", label = "", href = "") => {
-        const k = (platform + " " + label + " " + href).toLowerCase();
-        if (k.startsWith("tel:") || /phone|call|text/.test(k)) {
+      const brandIconSvgFor = (platform = "", label = "", url = "") => {
+        const k = (platform + " " + label + " " + url).toLowerCase();
+        if (k.includes("phone") || k.includes("call") || k.includes("text") || k.startsWith("tel:")) {
           return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.81.32 1.6.59 2.36a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.76.27 1.55.47 2.36.59A2 2 0 0 1 22 16.92z"/></svg>';
         }
-        if (k.startsWith("mailto:") || /email|mail/.test(k)) {
+        if (k.includes("email") || k.includes("mail") || k.startsWith("mailto:")) {
           return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>';
         }
-        if (/website|portfolio|globe|web/.test(k)) {
-          return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>';
-        }
-        if (/viber/.test(k)) {
+        if (k.includes("viber")) {
           return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="6"/><path d="M8.5 8.5c0 4.5 2.5 7 7 7l1.5-1.8-2.2-1.2-.9 1.1c-1.5-.6-2.7-1.8-3.3-3.3l1.1-.9L10.3 7 8.5 8.5z"/></svg>';
         }
-        if (/telegram|t\.me/.test(k)) {
+        if (k.includes("telegram") || k.includes("t.me")) {
           return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>';
         }
-        if (/facebook|fb\.com/.test(k)) {
+        if (k.includes("facebook") || k.includes("fb.com")) {
           return '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.5c0-.9.3-1.6 1.6-1.6h1.7V4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v2.5H7.5v3.2h2.7V22h3.3z"/></svg>';
         }
-        if (/instagram/.test(k)) {
+        if (k.includes("instagram")) {
           return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>';
         }
-        if (/linkedin/.test(k)) {
+        if (k.includes("linkedin")) {
           return '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M6.94 8.5H3.56V19.5h3.38V8.5zM5.25 3.5a1.97 1.97 0 1 0 0 3.94 1.97 1.97 0 0 0 0-3.94zM20.44 13.02c0-2.75-1.47-4.03-3.43-4.03-1.58 0-2.29.87-2.68 1.48V8.5h-3.38c.04.96 0 11 0 11h3.38v-6.14c0-.33.02-.66.12-.89.27-.66.87-1.35 1.89-1.35 1.33 0 1.86 1.02 1.86 2.51V19.5h3.38v-6.48z"/></svg>';
         }
-        if (/discord/.test(k)) {
+        if (k.includes("discord")) {
           return '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M19.7 5.6A16.5 16.5 0 0 0 15.6 4.3l-.2.4a15 15 0 0 1 3.7 1.9 12.6 12.6 0 0 0-14.2 0A15 15 0 0 1 8.6 4.7l-.2-.4A16.5 16.5 0 0 0 4.3 5.6C1.7 9.5 1 13.3 1.3 17.1a16.7 16.7 0 0 0 5 2.5l1.1-1.8a10.6 10.6 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 10.6 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.8a16.7 16.7 0 0 0 5-2.5c.4-4.4-.7-8.2-2.8-11.5zM8.5 14.8c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm7 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z"/></svg>';
         }
-        if (/tiktok/.test(k)) {
+        if (k.includes("tiktok")) {
           return '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>';
         }
         return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
       };
 
-      const linksHtml = linkCandidates.map(l => {
-        const label = clean(l.label) || "Link";
-        const href = clean(l.url) || "#";
-        const isDirect = /^(tel:|mailto:|viber:\/\/)/i.test(href);
-        const targetAttr = isDirect ? "" : ' target="_blank" rel="noopener noreferrer"';
-        return '<a class="link-btn" href="' + esc(href) + '"' + targetAttr + '><span class="link-icon">' + iconFor(l.platform, label, href) + '</span><span class="link-label">' + esc(label) + '</span><span class="link-chev" aria-hidden="true">&#8250;</span></a>';
-      }).join("\n      ");
-
-      const rawProjects = Array.isArray(profile.projects) ? profile.projects : (Array.isArray(rawForm.projects) ? rawForm.projects : []);
-      const projects = rawProjects
-        .map(p => ({ title: clean(p.title), desc: clean(p.desc), url: normUrl(p.url) }))
-        .filter(p => p.title);
-
-      const modalProjectsHtml = projects.map(p => {
-        const actionHtml = p.url
-          ? '<a class="proj-open-link" href="' + esc(p.url) + '" target="_blank" rel="noopener noreferrer">Open Project &#8250;</a>'
-          : '<span class="proj-note">Featured Work</span>';
-        return '<div class="proj-item"><div class="proj-item-title">' + esc(p.title) + '</div>' + (p.desc ? '<div class="proj-item-desc">' + esc(p.desc) + '</div>' : '') + actionHtml + '</div>';
-      }).join("\n        ");
-
-      const projectsBtnHtml = projects.length
-        ? '<button type="button" class="btn-secondary" id="openProjectsBtn" aria-haspopup="dialog" aria-controls="projectsModal"><span>Featured Projects</span><span class="btn-badge">' + projects.length + '</span></button>'
-        : '';
-
-      const projectsModalHtml = projects.length
-        ? '<div class="modal-backdrop" id="projectsModal" role="dialog" aria-modal="true" aria-labelledby="projectsModalTitle"><div class="modal-panel"><div class="modal-head"><h2 class="modal-title" id="projectsModalTitle">Featured Projects</h2><button type="button" class="modal-close" id="closeProjectsBtn" aria-label="Close Featured Projects">&times;</button></div><div class="proj-list">' + modalProjectsHtml + '</div></div></div>'
-        : '';
-
-      const cvButtonHtml = cvSrc
-        ? '<button type="button" class="btn-secondary" id="openCvBtn"><span>View CV / Resume</span><span class="btn-badge">' + esc(cvExt.toUpperCase() || "CV") + '</span></button>'
-        : '';
-
-      const cvModalHtml = cvSrc
-        ? '<div class="modal-backdrop" id="cvModal" role="dialog" aria-modal="true" aria-labelledby="cvModalTitle"><div class="modal-panel"><div class="modal-head"><h2 class="modal-title" id="cvModalTitle">Curriculum Vitae (' + esc(cvFileName || "CV") + ')</h2><button type="button" class="modal-close" id="closeCvBtn" aria-label="Close CV">&times;</button></div><div class="cv-body">' +
-          (cvExt === "pdf"
-            ? '<iframe class="cv-frame" data-src="' + esc(cvSrc) + '" title="CV Preview"></iframe>'
-            : '<p class="proj-item-desc">Browser preview is not supported for <strong>.' + esc(cvExt) + '</strong> files on all devices. Use the button below to open or download it directly.</p>') +
-          '<a class="btn-save cv-download-link" href="' + esc(cvSrc) + '" target="_blank" rel="noopener noreferrer" download="' + esc(cvFileName || ("cv." + cvExt)) + '">Open / Download CV</a></div></div></div>'
-        : '';
-
-      const musicBarHtml = musicSrc
-        ? '<div class="music-bar"><button type="button" class="music-btn" id="musicToggleBtn" aria-label="Play or pause music">&#9654;</button><span class="music-title">' + esc(musicTitle) + '</span><audio id="bgAudio" src="' + esc(musicSrc) + '" preload="none"></audio></div>'
-        : '';
-
-      const safeProfileObj = {
-        slug: clean(profile.slug),
-        firstName, lastName, fullName, role, organization, location, education, bio,
-        phone, email, cvSrc, cvFileName, projects
+      const brandClassFor = (label = "", url = "") => {
+        const s = `${label} ${url}`.toLowerCase();
+        if (s.startsWith("tel:") || /phone|call|sms/.test(s)) return "brand-phone";
+        if (s.startsWith("mailto:") || /email|mail/.test(s)) return "brand-email";
+        if (/viber/.test(s)) return "brand-viber";
+        if (/t\.me|telegram/.test(s)) return "brand-telegram";
+        if (/facebook|fb\.com/.test(s)) return "brand-facebook";
+        if (/instagram/.test(s)) return "brand-instagram";
+        if (/linkedin/.test(s)) return "brand-linkedin";
+        if (/discord/.test(s)) return "brand-discord";
+        if (/tiktok/.test(s)) return "brand-tiktok";
+        return "";
       };
 
-      const safeProfileJson = JSON.stringify(safeProfileObj).replace(/</g, "\\u003c").replace(/[\u2028\u2029]/g, " ");
-      const safeSavedJson = JSON.stringify({
-        ...rawForm,
-        firstName, lastName, fullName, role, organization, location, education, bio,
-        phone, email, website: websiteRaw, websiteLabel, cvExt, cvFileName,
-        hasUploadedCv: Boolean(cvSrc), bgColor, accentColor, projects
-      }).replace(/</g, "\\u003c").replace(/[\u2028\u2029]/g, " ");
+      const linksMarkup = profile.links.map(l => {
+        const href = (l.action === "phone-menu" && profile.phone) ? `tel:${profile.phone}` : (l.url || "#");
+        const brandCls = brandClassFor(l.label, href);
+        const targetAttrs = href.startsWith("tel:") || href.startsWith("mailto:") ? "" : ` target="_blank" rel="noopener noreferrer"`;
+        const iconSvg = brandIconSvgFor(l.platform || "", l.label, href);
+        return `<a class="link-btn ${brandCls}" href="${escapeHtml(href)}"${targetAttrs} aria-label="${escapeHtml(l.label)}"><span class="link-icon">${iconSvg}</span><span class="link-label">${escapeHtml(l.label)}</span><span class="link-chev" aria-hidden="true">›</span></a>`;
+      }).join("\n        ");
 
-      const cardBgStyle = bgUrl
-        ? 'background: linear-gradient(rgba(2, 6, 23, 0.72), rgba(2, 6, 23, 0.84)), url(\'' + esc(bgUrl) + '\') center/cover no-repeat;'
-        : 'background: ' + bgColor + ';';
+      const skillsMarkup = profile.skillList.length
+        ? `<div class="skills-row">${profile.skillList.map(s => `<span class="skill-pill">${escapeHtml(s)}</span>`).join("")}</div>`
+        : "";
 
-      return '<!DOCTYPE html>\n' +
-        '<html lang="en">\n<head>\n' +
-        '  <meta charset="UTF-8" />\n' +
-        '  <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n' +
-        '  <title>' + esc(fullName) + ' — Digital Business Card</title>\n' +
-        '  <style>\n' +
-        '    * { box-sizing: border-box; margin: 0; padding: 0; }\n' +
-        '    body { min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 20px 14px 40px; background: #041b14; color: #f8fafc; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }\n' +
-        '    .card { width: 100%; max-width: 420px; ' + cardBgStyle + ' border-radius: 26px; padding: 28px 20px 24px; border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 24px 60px rgba(0,0,0,0.55); text-align: center; }\n' +
-        '    .avatar-wrap { width: 92px; height: 92px; margin: 0 auto 14px; border-radius: 50%; padding: 3px; background: linear-gradient(135deg, ' + accentColor + ', #10b981); }\n' +
-        '    .avatar-wrap img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; background: #0f172a; }\n' +
-        '    h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px; }\n' +
-        '    .role { font-size: 0.9rem; font-weight: 600; color: #7dd3fc; margin-bottom: 8px; }\n' +
-        '    .edu { display: inline-block; font-size: 0.78rem; color: #cbd5e1; background: rgba(0,0,0,0.24); border: 1px solid rgba(255,255,255,0.1); border-radius: 999px; padding: 5px 12px; margin-bottom: 12px; }\n' +
-        '    .bio { font-size: 0.86rem; line-height: 1.45; color: #e2e8f0; margin-bottom: 16px; }\n' +
-        '    .music-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border-radius: 14px; background: rgba(15, 23, 42, 0.56); border: 1px solid rgba(255,255,255,0.12); margin-bottom: 14px; }\n' +
-        '    .music-btn { width: 30px; height: 30px; border-radius: 50%; border: none; background: ' + accentColor + '; color: #06202a; font-weight: 800; cursor: pointer; flex-shrink: 0; }\n' +
-        '    .music-title { font-size: 0.8rem; color: #e2e8f0; flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n' +
-        '    .action-stack { display: flex; flex-direction: column; gap: 9px; margin-bottom: 14px; }\n' +
-        '    .btn-save { width: 100%; min-height: 44px; border: none; border-radius: 14px; background: ' + accentColor + '; color: #06202a; font-weight: 700; font-size: 0.92rem; cursor: pointer; box-shadow: 0 8px 20px rgba(56,189,248,0.25); text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }\n' +
-        '    .btn-save:active { transform: scale(0.99); }\n' +
-        '    .btn-secondary { width: 100%; min-height: 44px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.2); background: rgba(15, 23, 42, 0.52); color: #f8fafc; font-weight: 700; font-size: 0.88rem; cursor: pointer; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; transition: background 0.16s ease, border-color 0.16s ease; }\n' +
-        '    .btn-secondary:hover { background: rgba(30, 41, 59, 0.78); border-color: rgba(125, 211, 252, 0.45); }\n' +
-        '    .btn-badge { font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; background: rgba(56, 189, 248, 0.18); color: #7dd3fc; font-weight: 700; }\n' +
-        '    .links { display: flex; flex-direction: column; gap: 9px; }\n' +
-        '    .link-btn { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 44px; padding: 6px 12px 6px 8px; border-radius: 14px; background: rgba(15, 23, 42, 0.56); color: #f8fafc; text-decoration: none; font-weight: 600; font-size: 0.88rem; text-align: left; border: 1px solid rgba(255, 255, 255, 0.14); }\n' +
-        '    .link-btn:hover { background: rgba(30, 41, 59, 0.78); }\n' +
-        '    .link-icon { width: 28px; height: 28px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; background: rgba(255,255,255,0.12); color: #fff; }\n' +
-        '    .link-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n' +
-        '    .link-chev { font-size: 1.1rem; opacity: 0.65; }\n' +
-        '    .toast { margin-top: 12px; min-height: 18px; font-size: 0.8rem; color: #7dd3fc; }\n' +
-        '    .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 90; background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(6px); align-items: flex-end; justify-content: center; padding: 14px; }\n' +
-        '    @media (min-width: 520px) { .modal-backdrop { align-items: center; } }\n' +
-        '    .modal-backdrop.open { display: flex; }\n' +
-        '    .modal-panel { width: 100%; max-width: 440px; max-height: 84vh; overflow-y: auto; background: #0f172a; color: #f8fafc; border: 1px solid rgba(255,255,255,0.16); border-radius: 22px; padding: 18px; box-shadow: 0 28px 70px rgba(0,0,0,0.75); text-align: left; }\n' +
-        '    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }\n' +
-        '    .modal-title { font-size: 0.96rem; font-weight: 800; color: #f8fafc; }\n' +
-        '    .modal-close { width: 32px; height: 32px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.08); color: #e2e8f0; font-size: 1.2rem; line-height: 1; cursor: pointer; }\n' +
-        '    .proj-list { display: flex; flex-direction: column; gap: 10px; }\n' +
-        '    .proj-item { padding: 13px 14px; border-radius: 14px; background: rgba(30, 41, 59, 0.65); border: 1px solid rgba(255,255,255,0.1); display: flex; flex-direction: column; gap: 6px; }\n' +
-        '    .proj-item-title { font-size: 0.9rem; font-weight: 700; color: #7dd3fc; }\n' +
-        '    .proj-item-desc { font-size: 0.8rem; color: #cbd5e1; line-height: 1.42; }\n' +
-        '    .proj-open-link { align-self: flex-start; margin-top: 2px; font-size: 0.78rem; font-weight: 700; color: #38bdf8; text-decoration: none; }\n' +
-        '    .proj-open-link:hover { text-decoration: underline; }\n' +
-        '    .proj-note { font-size: 0.74rem; color: #94a3b8; }\n' +
-        '    .cv-body { display: flex; flex-direction: column; gap: 12px; }\n' +
-        '    .cv-frame { width: 100%; height: 60vh; border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; background: #1e293b; }\n' +
-        '    .cv-download-link { margin-top: 2px; }\n' +
-        '  </style>\n' +
-        '</head>\n<body>\n' +
-        '  <main class="card">\n' +
-        (avatarUrl ? '    <div class="avatar-wrap"><img src="' + esc(avatarUrl) + '" alt="' + esc(fullName) + '" /></div>\n' : '') +
-        '    <h1>' + esc(fullName) + '</h1>\n' +
-        ((role || organization) ? '    <div class="role">' + esc(role) + (role && organization ? ' &bull; ' : '') + esc(organization) + '</div>\n' : '') +
-        (education ? '    <div class="edu">' + esc(education) + '</div>\n' : '') +
-        (bio ? '    <p class="bio">' + esc(bio) + '</p>\n' : '') +
-        (musicBarHtml ? '    ' + musicBarHtml + '\n' : '') +
-        '    <div class="action-stack">\n' +
-        '      <button type="button" class="btn-save" id="saveVcfBtn">Save to Contacts</button>\n' +
-        (cvButtonHtml ? '      ' + cvButtonHtml + '\n' : '') +
-        (projectsBtnHtml ? '      ' + projectsBtnHtml + '\n' : '') +
-        '    </div>\n' +
-        '    <div class="links">\n      ' + linksHtml + '\n    </div>\n' +
-        '    <div class="toast" id="toastMsg" role="status" aria-live="polite"></div>\n' +
-        '  </main>\n' +
-        projectsModalHtml + '\n' +
-        cvModalHtml + '\n' +
-        '  <script id="card-data" type="application/json">' + safeSavedJson + '<\/script>\n' +
-        '  <script>\n' +
-        '    (function () {\n' +
-        '      const PROFILE = ' + safeProfileJson + ';\n' +
-        '      const toastEl = document.getElementById("toastMsg");\n' +
-        '      function showToast(msg) {\n' +
-        '        if (!toastEl) return;\n' +
-        '        toastEl.textContent = msg;\n' +
-        '        clearTimeout(showToast._t);\n' +
-        '        showToast._t = setTimeout(() => { toastEl.textContent = ""; }, 4000);\n' +
-        '      }\n' +
-        '      const saveBtn = document.getElementById("saveVcfBtn");\n' +
-        '      if (saveBtn) {\n' +
-        '        saveBtn.addEventListener("click", function () {\n' +
-        '          try {\n' +
-        '            const vcardLines = [\n' +
-        '              "BEGIN:VCARD",\n' +
-        '              "VERSION:3.0",\n' +
-        '              "N:" + (PROFILE.lastName || "") + ";" + (PROFILE.firstName || "") + ";;;",\n' +
-        '              "FN:" + (PROFILE.fullName || "Contact"),\n' +
-        '              PROFILE.organization ? "ORG:" + PROFILE.organization : "",\n' +
-        '              PROFILE.role ? "TITLE:" + PROFILE.role : "",\n' +
-        '              PROFILE.phone ? "TEL;TYPE=CELL:" + PROFILE.phone : "",\n' +
-        '              PROFILE.email ? "EMAIL:" + PROFILE.email : "",\n' +
-        '              "END:VCARD"\n' +
-        '            ].filter(Boolean).join("\\r\\n");\n' +
-        '            const blob = new Blob([vcardLines], { type: "text/vcard;charset=utf-8" });\n' +
-        '            const url = URL.createObjectURL(blob);\n' +
-        '            const a = document.createElement("a");\n' +
-        '            a.href = url;\n' +
-        '            const safeBase = ((PROFILE.firstName || "Contact") + "_" + (PROFILE.lastName || "Card")).replace(/[^a-zA-Z0-9_-]+/g, "_");\n' +
-        '            a.download = safeBase + ".vcf";\n' +
-        '            document.body.appendChild(a);\n' +
-        '            a.click();\n' +
-        '            setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1500);\n' +
-        '            showToast("Contact card (.vcf) downloaded — open file to save contact.");\n' +
-        '          } catch (err) {\n' +
-        '            showToast("Unable to download contact card on this device.");\n' +
-        '          }\n' +
-        '        });\n' +
-        '      }\n' +
-        '      function bindModal(openId, modalId, closeId) {\n' +
-        '        const openBtn = document.getElementById(openId);\n' +
-        '        const modal = document.getElementById(modalId);\n' +
-        '        const closeBtn = document.getElementById(closeId);\n' +
-        '        if (!openBtn || !modal) return;\n' +
-        '        const closeFn = () => modal.classList.remove("open");\n' +
-        '        openBtn.addEventListener("click", () => { const f = modal.querySelector("iframe[data-src]"); if (f && !f.getAttribute("src")) f.setAttribute("src", f.getAttribute("data-src")); modal.classList.add("open"); });\n' +
-        '        if (closeBtn) closeBtn.addEventListener("click", closeFn);\n' +
-        '        modal.addEventListener("click", (e) => { if (e.target === modal) closeFn(); });\n' +
-        '        document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeFn(); });\n' +
-        '      }\n' +
-        '      bindModal("openProjectsBtn", "projectsModal", "closeProjectsBtn");\n' +
-        '      bindModal("openCvBtn", "cvModal", "closeCvBtn");\n' +
-        '      const musicBtn = document.getElementById("musicToggleBtn");\n' +
-        '      const bgAudio = document.getElementById("bgAudio");\n' +
-        '      if (musicBtn && bgAudio) {\n' +
-        '        musicBtn.addEventListener("click", () => {\n' +
-        '          if (bgAudio.paused) { bgAudio.play().then(() => { musicBtn.innerHTML = "&#10074;&#10074;"; }).catch(() => {}); }\n' +
-        '          else { bgAudio.pause(); musicBtn.innerHTML = "&#9654;"; }\n' +
-        '        });\n' +
-        '      }\n' +
-        '      document.querySelectorAll(\'a[href^="mailto:"]\').forEach((a) => {\n' +
-        '        a.addEventListener("click", function () {\n' +
-        '          const addr = (a.getAttribute("href") || "").replace(/^mailto:/i, "").split("?")[0].trim();\n' +
-        '          if (addr && navigator.clipboard && navigator.clipboard.writeText) {\n' +
-        '            navigator.clipboard.writeText(addr).catch(() => {});\n' +
-        '          }\n' +
-        '          showToast(addr ? "Opening mail app — copied: " + addr : "Opening mail app...");\n' +
-        '        });\n' +
-        '      });\n' +
-        '    })();\n' +
-        '  <\/script>\n<script>
-    (function enforcePdfOnlyCv() {
-      function isPdfFile(file) {
-        if (!file) return true;
-        const nameOk = /\.pdf$/i.test(file.name || "");
-        const typeOk = (file.type || "").toLowerCase() === "application/pdf";
-        return nameOk || typeOk;
-      }
-      function isCvInput(el) {
-        const meta = ((el.id || "") + " " + (el.name || "") + " " + (el.getAttribute("aria-label") || "") + " " + (el.dataset.field || "")).toLowerCase();
-        if (/cv|resume/.test(meta)) return true;
-        const lbl = el.closest("label") || (el.id ? document.querySelector('label[for="' + el.id + '"]') : null);
-        return Boolean(lbl && /cv|resume/i.test(lbl.textContent || ""));
-      }
-      document.querySelectorAll('input[type="file"]').forEach((inp) => {
-        if (!isCvInput(inp)) return;
-        inp.setAttribute("accept", ".pdf,application/pdf");
-        inp.addEventListener("change", () => {
-          const f = inp.files && inp.files[0];
-          if (f && !isPdfFile(f)) {
-            inp.value = "";
-            alert("Only PDF (.pdf) files are allowed for CV / Resume upload.");
-          }
-        }, true);
-      });
-    })();
-  </script>
-</body>\n</html>';
-    }')">
-              <</span>
-              ${p.desc ? `<span class="proj-desc"></span>` : ""}
+      const projectsMarkup = profile.projects.length
+        ? `<div class="projects-wrap">${profile.projects.map(p => `
+            <button type="button" class="proj-btn" onclick="handleProjectClick('${escapeHtml((p.title || "").replace(/'/g, "\\'"))}', '${escapeHtml((p.url || "").replace(/'/g, "\\'"))}')">
+              <span class="proj-title">${escapeHtml(p.title)}</span>
+              ${p.desc ? `<span class="proj-desc">${escapeHtml(p.desc)}</span>` : ""}
             </button>`).join("")}</div>`
         : "";
 
@@ -1952,7 +1683,7 @@
     .projects-wrap { margin-top: 6px; text-align: left; display: flex; flex-direction: column; gap: 9px; }
     .proj-btn { display: flex; flex-direction: column; align-items: flex-start; width: 100%; padding: 12px 14px; border-radius: 14px; background: rgba(0, 0, 0, 0.28); color: var(--text-main); border: 1px solid rgba(255, 255, 255, 0.16); cursor: pointer; text-align: left; transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease; }
     .proj-btn:hover { transform: translateY(-2px); border-color: var(--accent); background: rgba(56, 189, 248, 0.12); }
-
+    .proj-title { font-size: 0.86rem; font-weight: 700; color: #7dd3fc; }
     .proj-desc { font-size: 0.78rem; color: var(--text-muted); margin-top: 3px; line-height: 1.4; }
     .toast-pill { margin-top: 12px; font-size: 0.8rem; color: #7dd3fc; min-height: 18px; }
   </style>
