@@ -2026,6 +2026,37 @@
         border-radius: 14px !important;
       }
 /* === TAPCARD_CURVED_SURFACE_AND_META_END === */
+    
+/* === TAPCARD_CENTER_VIEWPORT_START === */
+      html, body {
+        width: 100%;
+        min-height: 100vh;
+        min-height: 100dvh;
+        margin: 0 auto !important;
+        box-sizing: border-box;
+        overflow-x: hidden;
+      }
+      body {
+        display: flex !important;
+        flex-direction: column;
+        justify-content: center !important;
+        align-items: center !important;
+      }
+      .card-shell, #cardShell {
+        width: 100%;
+        max-width: 420px;
+        margin-left: auto !important;
+        margin-right: auto !important;
+      }
+      @media (max-width: 640px) {
+        body {
+          padding: 18px 12px !important;
+        }
+        .card-shell, #cardShell {
+          max-width: 100% !important;
+        }
+      }
+/* === TAPCARD_CENTER_VIEWPORT_END === */
     </style>
 </head>
 <body>
