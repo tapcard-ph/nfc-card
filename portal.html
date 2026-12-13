@@ -2586,7 +2586,9 @@
         if (listEl) listEl.innerHTML = '<div style="padding:18px;text-align:center;color:#94a3b8;background:rgba(30,41,59,0.5);border-radius:12px;">Loading captured contacts...</div>';
 
         try {
-          const r = await fetch(INLINE_LEADS_URL + "?cardId=" + encodeURIComponent(slug) + "&t=" + Date.now(), { cache: "no-store" });
+          const ownerName = (typeof state !== "undefined" && state && state.data && state.data.fullName) ? state.data.fullName.trim() : "";
+          const qs = "action=getLeads&cardSlug=" + encodeURIComponent(slug) + "&cardId=" + encodeURIComponent(slug) + (ownerName ? "&cardOwner=" + encodeURIComponent(ownerName) : "") + "&t=" + Date.now();
+          const r = await fetch(INLINE_LEADS_URL + "?" + qs, { cache: "no-store" });
           const data = await r.json();
           portalLeadsCache = Array.isArray(data.leads) ? data.leads : [];
           if (countEl) {
@@ -2603,8 +2605,8 @@
             const email = esc(item.email || "");
             const phone = esc(item.phone || "");
             const company = esc(item.company || "");
-            const notes = esc(item.notes || item.message || "");
-            const ts = esc(item.timestamp || item.date || "");
+            const notes = esc(item.note || item.notes || item.message || "");
+            const ts = esc(item.submittedAt || item.timestamp || item.date || "");
             return [
               '<div style="background:rgba(30,41,59,0.75);border:1px solid rgba(148,163,184,0.18);border-radius:12px;padding:14px;">',
               '  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;">',
