@@ -1688,7 +1688,31 @@
     .proj-title { font-size: 0.86rem; font-weight: 700; color: #7dd3fc; }
     .proj-desc { font-size: 0.78rem; color: var(--text-muted); margin-top: 3px; line-height: 1.4; }
     .toast-pill { margin-top: 12px; font-size: 0.8rem; color: #7dd3fc; min-height: 18px; }
-  </style>
+  
+/* === TAPCARD_LINKS_2COL_START === */
+      .links {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .links .link-btn {
+        min-width: 0;
+        padding: 10px 11px;
+        gap: 8px;
+        font-size: 0.82rem;
+        border-radius: 0;
+      }
+      .links .link-label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .links .link-chev {
+        margin-left: auto;
+        flex-shrink: 0;
+      }
+      /* === TAPCARD_LINKS_2COL_END === */
+    </style>
 </head>
 <body>
   <div class="card-shell" id="cardShell">
