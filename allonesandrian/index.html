@@ -3,176 +3,176 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Andrian P. Allones — Digital Business Card</title>
+  <title>Andrian P. Allones — Digital Card</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 20px 14px 40px; background: #041b14; color: #f8fafc; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    .card { width: 100%; max-width: 420px; background: #064e3b; border-radius: 26px; padding: 28px 20px 24px; border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 24px 60px rgba(0,0,0,0.55); text-align: center; }
-    .avatar-wrap { width: 92px; height: 92px; margin: 0 auto 14px; border-radius: 50%; padding: 3px; background: linear-gradient(135deg, #38bdf8, #10b981); }
-    .avatar-wrap img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; background: #0f172a; }
-    h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px; }
-    .role { font-size: 0.9rem; font-weight: 600; color: #7dd3fc; margin-bottom: 8px; }
-    .edu { display: inline-block; font-size: 0.78rem; color: #cbd5e1; background: rgba(0,0,0,0.24); border: 1px solid rgba(255,255,255,0.1); border-radius: 999px; padding: 5px 12px; margin-bottom: 12px; }
-    .bio { font-size: 0.86rem; line-height: 1.45; color: #e2e8f0; margin-bottom: 16px; }
-    .action-stack { display: flex; flex-direction: column; gap: 9px; margin-bottom: 14px; }
-    .btn-save { width: 100%; min-height: 44px; border: none; border-radius: 14px; background: #38bdf8; color: #06202a; font-weight: 700; font-size: 0.92rem; cursor: pointer; box-shadow: 0 8px 20px rgba(56,189,248,0.25); text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
-    .btn-save:active { transform: scale(0.99); }
-    .btn-secondary { width: 100%; min-height: 44px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.2); background: rgba(15, 23, 42, 0.52); color: #f8fafc; font-weight: 700; font-size: 0.88rem; cursor: pointer; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; transition: background 0.16s ease, border-color 0.16s ease; }
-    .btn-secondary:hover { background: rgba(30, 41, 59, 0.78); border-color: rgba(125, 211, 252, 0.45); }
-    .btn-badge { font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; background: rgba(56, 189, 248, 0.18); color: #7dd3fc; font-weight: 700; }
-    .links { display: flex; flex-direction: column; gap: 9px; }
-    .link-btn { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 44px; padding: 6px 12px 6px 8px; border-radius: 14px; background: rgba(15, 23, 42, 0.56); color: #f8fafc; text-decoration: none; font-weight: 600; font-size: 0.88rem; text-align: left; border: 1px solid rgba(255, 255, 255, 0.14); }
-    .link-btn:hover { background: rgba(30, 41, 59, 0.78); }
-    .link-icon { width: 28px; height: 28px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; background: rgba(255,255,255,0.12); color: #fff; }
-    .link-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .link-chev { font-size: 1.1rem; opacity: 0.65; }
-    .toast { margin-top: 12px; min-height: 18px; font-size: 0.8rem; color: #7dd3fc; }
-    .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 90; background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(6px); align-items: flex-end; justify-content: center; padding: 14px; }
-    @media (min-width: 520px) { .modal-backdrop { align-items: center; } }
-    .modal-backdrop.open { display: flex; }
-    .modal-panel { width: 100%; max-width: 440px; max-height: 84vh; overflow-y: auto; background: #0f172a; color: #f8fafc; border: 1px solid rgba(255,255,255,0.16); border-radius: 22px; padding: 18px; box-shadow: 0 28px 70px rgba(0,0,0,0.75); text-align: left; }
-    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
-    .modal-title { font-size: 0.96rem; font-weight: 800; color: #f8fafc; }
-    .modal-close { width: 32px; height: 32px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.08); color: #e2e8f0; font-size: 1.2rem; line-height: 1; cursor: pointer; }
-    .proj-list { display: flex; flex-direction: column; gap: 10px; }
-    .proj-item { padding: 13px 14px; border-radius: 14px; background: rgba(30, 41, 59, 0.65); border: 1px solid rgba(255,255,255,0.1); display: flex; flex-direction: column; gap: 6px; }
-    .proj-item-title { font-size: 0.9rem; font-weight: 700; color: #7dd3fc; }
-    .proj-item-desc { font-size: 0.8rem; color: #cbd5e1; line-height: 1.42; }
-    .proj-open-link { align-self: flex-start; margin-top: 2px; font-size: 0.78rem; font-weight: 700; color: #38bdf8; text-decoration: none; }
-    .proj-open-link:hover { text-decoration: underline; }
-    .proj-note { font-size: 0.74rem; color: #94a3b8; }
-    .cv-body { display: flex; flex-direction: column; gap: 12px; }
-    .cv-frame { width: 100%; height: 60vh; border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; background: #1e293b; }
-    .cv-download-link { margin-top: 2px; }
+    :root {
+      --accent: #38bdf8;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-subtle: rgba(255, 255, 255, 0.14);
+      --mx: 50%;
+      --my: 50%;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 20% 15%, rgba(56, 189, 248, 0.14), transparent 45%), radial-gradient(circle at 80% 85%, rgba(16, 185, 129, 0.16), transparent 50%), #070b14;
+      display: flex; justify-content: center; align-items: center; padding: 24px 14px; color: var(--text-main); perspective: 1100px;
+    }
+    .card-shell { width: 100%; max-width: 420px; transform-style: preserve-3d; transition: transform 0.18s ease-out; }
+    .card { position: relative; width: 100%; background: linear-gradient(165deg, #064e3b 0%, color-mix(in srgb, #064e3b 78%, #020617) 100%); border: 1px solid var(--border-subtle); border-radius: 30px; padding: 30px 22px 26px; text-align: center; box-shadow: 0 28px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18); overflow: hidden; }
+    .card::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle 240px at var(--mx) var(--my), rgba(255, 255, 255, 0.13), transparent 75%); pointer-events: none; opacity: 0; transition: opacity 0.25s ease; }
+    .card:hover::before { opacity: 1; }
+    .avatar-ring { width: 102px; height: 102px; border-radius: 50%; margin: 0 auto 14px; padding: 3px; background: linear-gradient(135deg, var(--accent), #34d399, var(--accent)); box-shadow: 0 0 24px rgba(56, 189, 248, 0.35); }
+    .avatar { width: 100%; height: 100%; border-radius: 50%; background: #0f172a; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; font-weight: 800; color: var(--accent); overflow: hidden; }
+    h1 { font-size: 1.48rem; font-weight: 800; letter-spacing: -0.01em; margin-bottom: 4px; }
+    .role { font-size: 0.92rem; color: #7dd3fc; font-weight: 600; margin-bottom: 6px; }
+    .meta { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 0.8rem; color: var(--text-muted); background: rgba(0, 0, 0, 0.22); border: 1px solid rgba(255, 255, 255, 0.1); padding: 5px 12px; border-radius: 999px; margin-bottom: 10px; }
+    .bio { font-size: 0.88rem; line-height: 1.52; margin: 6px 0 16px; }
+    .skills-row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 16px; }
+    .skill-pill { font-size: 0.74rem; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border-subtle); background: rgba(255, 255, 255, 0.08); }
+    .cta-row { display: flex; gap: 10px; margin-bottom: 18px; }
+    .btn-save, .btn-cv { flex: 1; padding: 12px 10px; border-radius: 14px; font-weight: 700; font-size: 0.88rem; cursor: pointer; text-decoration: none; border: none; transition: transform 0.16s ease, filter 0.16s ease; }
+    .btn-save { background: var(--accent); color: #090d16; box-shadow: 0 8px 20px rgba(56, 189, 248, 0.28); }
+    .btn-cv { background: rgba(255, 255, 255, 0.12); color: var(--text-main); border: 1px solid var(--border-subtle); }
+    .btn-save:hover, .btn-cv:hover { transform: translateY(-2px); filter: brightness(1.07); }
+    .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 18px; }
+    .link-btn { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 44px; padding: 6px 12px 6px 8px; border-radius: 14px; background: rgba(15, 23, 42, 0.56); color: #f8fafc; text-decoration: none; font-weight: 600; font-size: 0.88rem; text-align: left; border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22); transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease; }
+    .link-btn:hover { transform: translateY(-1px); background: rgba(30, 41, 59, 0.78); border-color: rgba(255, 255, 255, 0.28); }
+    .link-icon { width: 28px; height: 28px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; background: rgba(255, 255, 255, 0.12); color: #ffffff; }
+    .link-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .link-chev { font-size: 1.05rem; opacity: 0.65; line-height: 1; }
+    .brand-phone .link-icon { background: rgba(16, 185, 129, 0.24); color: #6ee7b7; }
+    .brand-email .link-icon { background: rgba(56, 189, 248, 0.24); color: #7dd3fc; }
+    .brand-viber .link-icon { background: rgba(115, 96, 242, 0.28); color: #c4b5fd; }
+    .brand-telegram .link-icon { background: rgba(38, 165, 228, 0.26); color: #7dd3fc; }
+    .brand-facebook .link-icon { background: rgba(24, 119, 242, 0.28); color: #93c5fd; }
+    .brand-instagram .link-icon { background: rgba(225, 48, 108, 0.26); color: #fda4af; }
+    .brand-linkedin .link-icon { background: rgba(10, 102, 194, 0.30); color: #93c5fd; }
+    .brand-discord .link-icon { background: rgba(88, 101, 242, 0.28); color: #a5b4fc; }
+    .brand-tiktok .link-icon { background: rgba(244, 63, 94, 0.24); color: #fda4af; }
+    .projects-wrap { margin-top: 6px; text-align: left; display: flex; flex-direction: column; gap: 9px; }
+    .proj-btn { display: flex; flex-direction: column; align-items: flex-start; width: 100%; padding: 12px 14px; border-radius: 14px; background: rgba(0, 0, 0, 0.28); color: var(--text-main); border: 1px solid rgba(255, 255, 255, 0.16); cursor: pointer; text-align: left; transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease; }
+    .proj-btn:hover { transform: translateY(-2px); border-color: var(--accent); background: rgba(56, 189, 248, 0.12); }
+    .proj-title { font-size: 0.86rem; font-weight: 700; color: #7dd3fc; }
+    .proj-desc { font-size: 0.78rem; color: var(--text-muted); margin-top: 3px; line-height: 1.4; }
+    .toast-pill { margin-top: 12px; font-size: 0.8rem; color: #7dd3fc; min-height: 18px; }
   </style>
 </head>
 <body>
-  <main class="card">
-    <div class="avatar-wrap"><img src="profile.jpg?v=1797140069771" alt="Andrian P. Allones" /></div>
-    <h1>Andrian P. Allones</h1>
-    <div class="role">Customer Service Representative &bull; Concentrix Philippines</div>
-    <div class="edu">BSBA Marketing Management - PUP Open University System</div>
-    <p class="bio">Customer care by shift, marketing brain by major—worth a spot in your circle.</p>
-    <div class="action-stack">
-      <button type="button" class="btn-save" id="saveVcfBtn">Save to Contacts</button>
-      <button type="button" class="btn-secondary" id="openCvBtn"><span>View CV / Resume</span><span class="btn-badge">PDF</span></button>
-      <button type="button" class="btn-secondary" id="openProjectsBtn" aria-haspopup="dialog" aria-controls="projectsModal">
-        <span>Featured Projects</span>
-        <span class="btn-badge">1</span>
-      </button>
-    </div>
-    <div class="links">
-      <a class="link-btn" href="tel:+639761236057"><span class="link-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.81.32 1.6.59 2.36a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.76.27 1.55.47 2.36.59A2 2 0 0 1 22 16.92z"/></svg></span><span class="link-label">Call / Text Me</span><span class="link-chev" aria-hidden="true">&#8250;</span></a>
-      <a class="link-btn" href="mailto:andrianallones.official@gmail.com"><span class="link-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span><span class="link-label">Send an Email</span><span class="link-chev" aria-hidden="true">&#8250;</span></a>
-      <a class="link-btn" href="https://www.facebook.com/andrian.allones" target="_blank" rel="noopener noreferrer"><span class="link-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span><span class="link-label">Website</span><span class="link-chev" aria-hidden="true">&#8250;</span></a>
-      <a class="link-btn" href="viber://chat?number=%2B639761236057"><span class="link-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="6"/><path d="M8.5 8.5c0 4.5 2.5 7 7 7l1.5-1.8-2.2-1.2-.9 1.1c-1.5-.6-2.7-1.8-3.3-3.3l1.1-.9L10.3 7 8.5 8.5z"/></svg></span><span class="link-label">Viber</span><span class="link-chev" aria-hidden="true">&#8250;</span></a>
-      <a class="link-btn" href="https://t.me/AndyMownNyo" target="_blank" rel="noopener noreferrer"><span class="link-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></span><span class="link-label">Telegram</span><span class="link-chev" aria-hidden="true">&#8250;</span></a>
-      <a class="link-btn" href="https://www.facebook.com/andrian.allones" target="_blank" rel="noopener noreferrer"><span class="link-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.5c0-.9.3-1.6 1.6-1.6h1.7V4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v2.5H7.5v3.2h2.7V22h3.3z"/></svg></span><span class="link-label">Facebook</span><span class="link-chev" aria-hidden="true">&#8250;</span></a>
-      <a class="link-btn" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer"><span class="link-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></span><span class="link-label">Instagram</span><span class="link-chev" aria-hidden="true">&#8250;</span></a>
-      <a class="link-btn" href="https://www.linkedin.com/in/andrian-allones/" target="_blank" rel="noopener noreferrer"><span class="link-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M6.94 8.5H3.56V19.5h3.38V8.5zM5.25 3.5a1.97 1.97 0 1 0 0 3.94 1.97 1.97 0 0 0 0-3.94zM20.44 13.02c0-2.75-1.47-4.03-3.43-4.03-1.58 0-2.29.87-2.68 1.48V8.5h-3.38c.04.96 0 11 0 11h3.38v-6.14c0-.33.02-.66.12-.89.27-.66.87-1.35 1.89-1.35 1.33 0 1.86 1.02 1.86 2.51V19.5h3.38v-6.48z"/></svg></span><span class="link-label">LinkedIn</span><span class="link-chev" aria-hidden="true">&#8250;</span></a>
-      <a class="link-btn" href="https://discord.com/users/1335681000923070476" target="_blank" rel="noopener noreferrer"><span class="link-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M19.7 5.6A16.5 16.5 0 0 0 15.6 4.3l-.2.4a15 15 0 0 1 3.7 1.9 12.6 12.6 0 0 0-14.2 0A15 15 0 0 1 8.6 4.7l-.2-.4A16.5 16.5 0 0 0 4.3 5.6C1.7 9.5 1 13.3 1.3 17.1a16.7 16.7 0 0 0 5 2.5l1.1-1.8a10.6 10.6 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 10.6 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.8a16.7 16.7 0 0 0 5-2.5c.4-4.4-.7-8.2-2.8-11.5zM8.5 14.8c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm7 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z"/></svg></span><span class="link-label">Discord</span><span class="link-chev" aria-hidden="true">&#8250;</span></a>
-      <a class="link-btn" href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer"><span class="link-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg></span><span class="link-label">TikTok</span><span class="link-chev" aria-hidden="true">&#8250;</span></a>
-    </div>
-    <div class="toast" id="toastMsg" role="status" aria-live="polite"></div>
-  </main>
-
-  <div class="modal-backdrop" id="projectsModal" role="dialog" aria-modal="true" aria-labelledby="projectsModalTitle">
-    <div class="modal-panel">
-      <div class="modal-head">
-        <h2 class="modal-title" id="projectsModalTitle">Featured Projects</h2>
-        <button type="button" class="modal-close" id="closeProjectsBtn" aria-label="Close Featured Projects">&times;</button>
+  <div class="card-shell" id="cardShell">
+    <main class="card" id="cardSurface">
+      <div class="avatar-ring"><div class="avatar"><img src="profile.jpg?v=1797142830746" alt="Andrian P. Allones" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" /></div></div>
+      <h1>Andrian P. Allones</h1>
+      <div class="role">Customer Service Representative • Concentrix Philippines</div>
+      
+      <div class="meta">🎓 BSBA Marketing Management - PUP Open University System</div>
+      
+      <p class="bio">Customer care by shift, marketing brain by major—worth a spot in your circle.</p>
+      
+      <div class="cta-row">
+        <button type="button" class="btn-save" id="saveVcfBtn">Save to Contacts</button>
+        <button type="button" class="btn-cv" id="openCvModalBtn">View CV</button>
       </div>
-      <div class="proj-list">
-        <div class="proj-item"><div class="proj-item-title">TapCard NFC Digital Card System</div><div class="proj-item-desc">Interactive NFC digital business card and portal workflow on GitHub Pages.</div><span class="proj-note">Research / Case Study</span></div>
+      <div class="links"><a class="link-btn brand-phone" href="tel:+639761236057" aria-label="Call / Text Me"><span class="link-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.81.32 1.6.59 2.36a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.76.27 1.55.47 2.36.59A2 2 0 0 1 22 16.92z"/></svg></span><span class="link-label">Call / Text Me</span><span class="link-chev" aria-hidden="true">›</span></a>
+        <a class="link-btn brand-email" href="mailto:andrianallones.official@gmail.com" aria-label="Send an Email"><span class="link-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span><span class="link-label">Send an Email</span><span class="link-chev" aria-hidden="true">›</span></a>
+        <a class="link-btn brand-viber" href="viber://chat?number=%2B639761236057" target="_blank" rel="noopener noreferrer" aria-label="Viber"><span class="link-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="6"/><path d="M8.5 8.5c0 4.5 2.5 7 7 7l1.5-1.8-2.2-1.2-.9 1.1c-1.5-.6-2.7-1.8-3.3-3.3l1.1-.9L10.3 7 8.5 8.5z"/></svg></span><span class="link-label">Viber</span><span class="link-chev" aria-hidden="true">›</span></a>
+        <a class="link-btn brand-telegram" href="https://t.me/AndyMownNyo" target="_blank" rel="noopener noreferrer" aria-label="Telegram"><span class="link-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></span><span class="link-label">Telegram</span><span class="link-chev" aria-hidden="true">›</span></a>
+        <a class="link-btn brand-facebook" href="https://www.facebook.com/andrian.allones" target="_blank" rel="noopener noreferrer" aria-label="Website"><span class="link-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.5c0-.9.3-1.6 1.6-1.6h1.7V4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v2.5H7.5v3.2h2.7V22h3.3z"/></svg></span><span class="link-label">Website</span><span class="link-chev" aria-hidden="true">›</span></a>
+        <a class="link-btn brand-facebook" href="https://www.facebook.com/andrian.allones" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><span class="link-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.5c0-.9.3-1.6 1.6-1.6h1.7V4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v2.5H7.5v3.2h2.7V22h3.3z"/></svg></span><span class="link-label">Facebook</span><span class="link-chev" aria-hidden="true">›</span></a>
+        <a class="link-btn brand-instagram" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><span class="link-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></span><span class="link-label">Instagram</span><span class="link-chev" aria-hidden="true">›</span></a>
+        <a class="link-btn brand-linkedin" href="https://www.linkedin.com/in/andrian-allones/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><span class="link-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M6.94 8.5H3.56V19.5h3.38V8.5zM5.25 3.5a1.97 1.97 0 1 0 0 3.94 1.97 1.97 0 0 0 0-3.94zM20.44 13.02c0-2.75-1.47-4.03-3.43-4.03-1.58 0-2.29.87-2.68 1.48V8.5h-3.38c.04.96 0 11 0 11h3.38v-6.14c0-.33.02-.66.12-.89.27-.66.87-1.35 1.89-1.35 1.33 0 1.86 1.02 1.86 2.51V19.5h3.38v-6.48z"/></svg></span><span class="link-label">LinkedIn</span><span class="link-chev" aria-hidden="true">›</span></a>
+        <a class="link-btn brand-discord" href="https://discord.com/users/1335681000923070476" target="_blank" rel="noopener noreferrer" aria-label="Discord"><span class="link-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M19.7 5.6A16.5 16.5 0 0 0 15.6 4.3l-.2.4a15 15 0 0 1 3.7 1.9 12.6 12.6 0 0 0-14.2 0A15 15 0 0 1 8.6 4.7l-.2-.4A16.5 16.5 0 0 0 4.3 5.6C1.7 9.5 1 13.3 1.3 17.1a16.7 16.7 0 0 0 5 2.5l1.1-1.8a10.6 10.6 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 10.6 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.8a16.7 16.7 0 0 0 5-2.5c.4-4.4-.7-8.2-2.8-11.5zM8.5 14.8c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm7 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z"/></svg></span><span class="link-label">Discord</span><span class="link-chev" aria-hidden="true">›</span></a>
+        <a class="link-btn brand-tiktok" href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><span class="link-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg></span><span class="link-label">TikTok</span><span class="link-chev" aria-hidden="true">›</span></a></div>
+      <div class="projects-wrap">
+            <button type="button" class="proj-btn" onclick="handleProjectClick('TapCard NFC Digital Card System', '')">
+              <span class="proj-title">TapCard NFC Digital Card System</span>
+              <span class="proj-desc">Interactive NFC digital business card and portal workflow on GitHub Pages.</span>
+            </button></div>
+      
+      <div class="toast-pill" id="toastMsg"></div>
+    </main>
+  </div>
+  
+  <div id="cvPreviewModal" style="display:none;position:fixed;inset:0;background:rgba(4,7,15,0.82);backdrop-filter:blur(6px);z-index:80;align-items:center;justify-content:center;padding:16px;">
+    <div style="width:100%;max-width:540px;max-height:88vh;background:#0f172a;color:#f8fafc;border:1px solid rgba(255,255,255,0.18);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,0.75);">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <strong style="font-size:0.95rem;">Resume.pdf</strong>
+        <button type="button" id="closeCvModalBtn" style="background:none;border:none;color:#94a3b8;font-size:1.4rem;cursor:pointer;line-height:1;">&times;</button>
       </div>
+      <iframe src="cv.pdf?v=1797142830746" title="CV Preview" style="width:100%;height:65vh;border:none;border-radius:12px;background:#fff;"></iframe>
     </div>
   </div>
-
-  <div class="modal-backdrop" id="cvModal" role="dialog" aria-modal="true" aria-labelledby="cvModalTitle">
-    <div class="modal-panel">
-      <div class="modal-head">
-        <h2 class="modal-title" id="cvModalTitle">Curriculum Vitae (Resume.pdf)</h2>
-        <button type="button" class="modal-close" id="closeCvBtn" aria-label="Close CV">&times;</button>
-      </div>
-      <div class="cv-body">
-        <iframe class="cv-frame" src="cv.docx?v=1797140069771" title="CV Preview"></iframe>
-        <a class="btn-save cv-download-link" href="cv.docx?v=1797140069771" target="_blank" rel="noopener noreferrer" download="Resume.pdf">Open / Download CV</a>
-      </div>
-    </div>
-  </div>
-
-  <script id="card-data" type="application/json">{"accentColor":"#38bdf8","buttonColor":"#1d4ed8","bgColor":"#064e3b","hasBgImage":false,"hasUploadedMusic":false,"hasUploadedCv":true,"cvExt":"pdf","cvFileName":"Resume.pdf","musicTitle":"Playing Music","musicUrl":"","firstName":"Andrian","lastName":"Allones","fullName":"Andrian P. Allones","initials":"AP","role":"Customer Service Representative","organization":"Concentrix Philippines","location":"","availability":"","education":"BSBA Marketing Management - PUP Open University System","skills":"","bio":"Customer care by shift, marketing brain by major—worth a spot in your circle.","cvPreviewUrl":"cv.pdf?v=1797139629749","projects":[{"title":"TapCard NFC Digital Card System","url":"","desc":"Interactive NFC digital business card and portal workflow on GitHub Pages."}],"phone":"+639761236057","email":"andrianallones.official@gmail.com","viber":"+639761236057","telegram":"@AndyMownNyo","websiteLabel":"Website","website":"https://www.facebook.com/andrian.allones","facebook":"https://www.facebook.com/andrian.allones","instagram":"https://www.instagram.com/","linkedin":"https://www.linkedin.com/in/andrian-allones/","discordLabel":"Discord","discordUrl":"https://discord.com/users/1335681000923070476","tiktok":"https://www.tiktok.com/","hasPhoto":true}</script>
+  <script id="card-data" type="application/json">{"accentColor":"#38bdf8","buttonColor":"#1d4ed8","bgColor":"#064e3b","hasBgImage":false,"hasUploadedMusic":false,"hasUploadedCv":true,"cvExt":"pdf","cvFileName":"Resume.pdf","musicTitle":"Playing Music","musicUrl":"","firstName":"Andrian","lastName":"Allones","fullName":"Andrian P. Allones","initials":"AP","role":"Customer Service Representative","organization":"Concentrix Philippines","location":"","availability":"","education":"BSBA Marketing Management - PUP Open University System","skills":"","bio":"Customer care by shift, marketing brain by major—worth a spot in your circle.","cvPreviewUrl":"cv.pdf?v=1797142830746","projects":[{"title":"TapCard NFC Digital Card System","url":"","desc":"Interactive NFC digital business card and portal workflow on GitHub Pages."}],"phone":"+639761236057","email":"andrianallones.official@gmail.com","viber":"+639761236057","telegram":"@AndyMownNyo","websiteLabel":"Website","website":"https://www.facebook.com/andrian.allones","facebook":"https://www.facebook.com/andrian.allones","instagram":"https://www.instagram.com/","linkedin":"https://www.linkedin.com/in/andrian-allones/","discordLabel":"Discord","discordUrl":"https://discord.com/users/1335681000923070476","tiktok":"https://www.tiktok.com/","hasPhoto":true}</script>
   <script>
-    (function () {
-      const PROFILE = {"slug":"allonesandrian","firstName":"Andrian","lastName":"Allones","fullName":"Andrian P. Allones","role":"Customer Service Representative","organization":"Concentrix Philippines","education":"BSBA Marketing Management - PUP Open University System","bio":"Customer care by shift, marketing brain by major—worth a spot in your circle.","phone":"+639761236057","email":"andrianallones.official@gmail.com","cvSrc":"cv.docx?v=1797140069771","cvFileName":"Resume.pdf"};
-      const toastEl = document.getElementById("toastMsg");
-      function showToast(msg) {
-        if (!toastEl) return;
-        toastEl.textContent = msg;
-        clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => { toastEl.textContent = ""; }, 4000);
-      }
-
-      const saveBtn = document.getElementById("saveVcfBtn");
-      if (saveBtn) {
-        saveBtn.addEventListener("click", function () {
-          try {
-            const vcardLines = [
-              "BEGIN:VCARD",
-              "VERSION:3.0",
-              "N:" + (PROFILE.lastName || "") + ";" + (PROFILE.firstName || "") + ";;;",
-              "FN:" + (PROFILE.fullName || "Andrian P. Allones"),
-              PROFILE.organization ? "ORG:" + PROFILE.organization : "",
-              PROFILE.role ? "TITLE:" + PROFILE.role : "",
-              PROFILE.phone ? "TEL;TYPE=CELL:" + PROFILE.phone : "",
-              PROFILE.email ? "EMAIL:" + PROFILE.email : "",
-              "END:VCARD"
-            ].filter(Boolean).join("\r\n");
-
-            const blob = new Blob([vcardLines], { type: "text/vcard;charset=utf-8" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            const safeBase = ((PROFILE.firstName || "Andrian") + "_" + (PROFILE.lastName || "Allones")).replace(/[^a-zA-Z0-9_-]+/g, "_");
-            a.download = safeBase + ".vcf";
-            document.body.appendChild(a);
-            a.click();
-            setTimeout(() => {
-              document.body.removeChild(a);
-              URL.revokeObjectURL(url);
-            }, 1500);
-            showToast("Contact card (.vcf) downloaded — open file to save contact.");
-          } catch (err) {
-            showToast("Unable to download contact card on this device.");
-          }
-        });
-      }
-
-      function bindModal(openId, modalId, closeId) {
-        const openBtn = document.getElementById(openId);
-        const modal = document.getElementById(modalId);
-        const closeBtn = document.getElementById(closeId);
-        if (!openBtn || !modal) return;
-        const closeFn = () => modal.classList.remove("open");
-        openBtn.addEventListener("click", () => modal.classList.add("open"));
-        if (closeBtn) closeBtn.addEventListener("click", closeFn);
-        modal.addEventListener("click", (e) => { if (e.target === modal) closeFn(); });
-        document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeFn(); });
-      }
-
-      bindModal("openProjectsBtn", "projectsModal", "closeProjectsBtn");
-      bindModal("openCvBtn", "cvModal", "closeCvBtn");
-
-      document.querySelectorAll('a[href^="mailto:"]').forEach((a) => {
-        a.addEventListener("click", function () {
-          const addr = (a.getAttribute("href") || "").replace(/^mailto:/i, "").split("?")[0].trim();
-          if (addr && navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(addr).catch(() => {});
-          }
-          showToast(addr ? "Opening mail app — copied: " + addr : "Opening mail app...");
-        });
+    const PROFILE = {"slug":"allonesandrian","leadNotifyKey":"970751d8-e8d6-4c73-ba1d-310383c43ae6","leadsScriptUrl":"https://script.google.com/macros/s/AKfycbw1UB2GuWR7wBRZBwnXmJJUY8tcj-q2dAB-yNBMv4t4GPPLaWd62SOxlkhTlCyPGsAm/exec","firstName":"Andrian","lastName":"Allones","fullName":"Andrian P. Allones","avatarUrl":"profile.jpg?v=1797142830746","bgUrl":"","bgColor":"#064e3b","cardTextColor":"#f8fafc","cardMutedColor":"#94a3b8","cardBorderColor":"rgba(255, 255, 255, 0.14)","buttonColor":"#1d4ed8","buttonTextColor":"#f8fafc","musicSrc":"","musicTitle":"Playing Music","initials":"AP","role":"Customer Service Representative","organization":"Concentrix Philippines","location":"","availability":"","education":"BSBA Marketing Management - PUP Open University System","skillList":[],"bio":"Customer care by shift, marketing brain by major—worth a spot in your circle.","cvPreviewUrl":"cv.pdf?v=1797142830746","cvFileName":"Resume.pdf","cvExt":"pdf","projects":[{"title":"TapCard NFC Digital Card System","url":"","desc":"Interactive NFC digital business card and portal workflow on GitHub Pages."}],"phone":"+639761236057","email":"andrianallones.official@gmail.com","links":[{"label":"Call / Text Me","action":"phone-menu","platform":"phone"},{"label":"Send an Email","url":"mailto:andrianallones.official@gmail.com","platform":"email"},{"label":"Viber","url":"viber://chat?number=%2B639761236057","platform":"viber"},{"label":"Telegram","url":"https://t.me/AndyMownNyo","platform":"telegram"},{"label":"Website","url":"https://www.facebook.com/andrian.allones","platform":"website"},{"label":"Facebook","url":"https://www.facebook.com/andrian.allones","platform":"facebook"},{"label":"Instagram","url":"https://www.instagram.com/","platform":"instagram"},{"label":"LinkedIn","url":"https://www.linkedin.com/in/andrian-allones/","platform":"linkedin"},{"label":"Discord","url":"https://discord.com/users/1335681000923070476","platform":"discord"},{"label":"TikTok","url":"https://www.tiktok.com/","platform":"tiktok"}]};
+    const shell = document.getElementById("cardShell");
+    const surface = document.getElementById("cardSurface");
+    if (shell && surface) {
+      surface.addEventListener("pointermove", (e) => {
+        const rect = surface.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        surface.style.setProperty("--mx", x + "px");
+        surface.style.setProperty("--my", y + "px");
+        const rotateY = ((x / rect.width) - 0.5) * 7;
+        const rotateX = (0.5 - (y / rect.height)) * 7;
+        shell.style.transform = "rotateX(" + rotateX.toFixed(2) + "deg) rotateY(" + rotateY.toFixed(2) + "deg)";
       });
-    })();
+      surface.addEventListener("pointerleave", () => {
+        shell.style.transform = "rotateX(0deg) rotateY(0deg)";
+      });
+    }
+    function showToast(msg) {
+      const toast = document.getElementById("toastMsg");
+      if (!toast) return;
+      toast.textContent = msg;
+      setTimeout(() => { toast.textContent = ""; }, 3500);
+    }
+    function handleProjectClick(title, url) {
+      if (url) { window.open(url, "_blank", "noopener,noreferrer"); return; }
+      showToast(title + " — details ready to link");
+    }
+    const audioEl = document.getElementById("cardAudio");
+    if (audioEl) {
+      audioEl.play().catch(() => {
+        document.addEventListener("pointerdown", () => audioEl.play().catch(() => {}), { once: true });
+      });
+    }
+    document.getElementById("saveVcfBtn").addEventListener("click", () => {
+      const lines = [
+        "BEGIN:VCARD",
+        "VERSION:3.0",
+        "N:" + PROFILE.lastName + ";" + PROFILE.firstName + ";;;",
+        "FN:" + PROFILE.fullName,
+        PROFILE.organization ? "ORG:" + PROFILE.organization : "",
+        PROFILE.role ? "TITLE:" + PROFILE.role : "",
+        PROFILE.phone ? "TEL;TYPE=CELL:" + PROFILE.phone : "",
+        PROFILE.email ? "EMAIL:" + PROFILE.email : "",
+        "END:VCARD"
+      ].filter(Boolean).join("
+");
+      const blob = new Blob([lines], { type: "text/vcard;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = PROFILE.firstName + "_" + PROFILE.lastName + ".vcf";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Contact card downloaded — tap to open & save.");
+    });
+    const openCvModalBtn = document.getElementById("openCvModalBtn");
+    const cvPreviewModal = document.getElementById("cvPreviewModal");
+    const closeCvModalBtn = document.getElementById("closeCvModalBtn");
+    if (openCvModalBtn && cvPreviewModal) {
+      openCvModalBtn.addEventListener("click", () => { cvPreviewModal.style.display = "flex"; });
+    }
+    if (closeCvModalBtn && cvPreviewModal) {
+      closeCvModalBtn.addEventListener("click", () => { cvPreviewModal.style.display = "none"; });
+      cvPreviewModal.addEventListener("click", (e) => { if (e.target === cvPreviewModal) cvPreviewModal.style.display = "none"; });
+    }
   </script>
 </body>
 </html>
