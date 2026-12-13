@@ -1704,8 +1704,9 @@
         ${profile.cvPreviewUrl ? `<button type="button" class="btn-cv" id="openCvModalBtn">View CV</button>` : ""}
       </div>
       ${profile.projects && profile.projects.length ? `<div class="featured-cta-wrap" style="margin-bottom:14px;"><button type="button" class="btn-featured-proj" id="featuredProjectBtn" style="width:100%;padding:12px 14px;border-radius:14px;font-weight:700;font-size:0.88rem;cursor:pointer;border:1px solid rgba(56,189,248,0.42);background:linear-gradient(135deg,rgba(56,189,248,0.22),rgba(16,185,129,0.20));color:#f8fafc;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 8px 20px rgba(0,0,0,0.25);"><span>🚀 Featured Projects (${profile.projects.length})</span><span style="font-size:0.78rem;color:#7dd3fc;">View All</span></button></div>
-      <div style="margin-bottom:10px;">
-        <button type="button" id="openLeadModalBtn" style="width:100%;padding:11px 14px;border-radius:14px;font-weight:700;font-size:0.86rem;cursor:pointer;border:1px solid rgba(16,185,129,0.45);background:rgba(16,185,129,0.16);color:#ecfdf5;display:flex;align-items:center;justify-content:center;gap:8px;">🤝 Share Your Info Back</button>
+      <div style="display:grid;grid-template-columns:1.35fr 0.85fr;gap:8px;margin-bottom:10px;">
+        <button type="button" id="openLeadModalBtn" style="width:100%;padding:11px 12px;border-radius:14px;font-weight:700;font-size:0.84rem;cursor:pointer;border:1px solid rgba(16,185,129,0.45);background:rgba(16,185,129,0.16);color:#ecfdf5;display:flex;align-items:center;justify-content:center;gap:6px;">🤝 Share Info Back</button>
+        <button type="button" id="openQrModalBtn" style="width:100%;padding:11px 12px;border-radius:14px;font-weight:700;font-size:0.84rem;cursor:pointer;border:1px solid rgba(56,189,248,0.42);background:rgba(56,189,248,0.14);color:#e0f2fe;display:flex;align-items:center;justify-content:center;gap:6px;">📲 QR Code</button>
       </div>` : ""}
       <div class="links">${linksMarkup}</div>
       ${profile.musicSrc ? `<audio id="cardAudio" src="${escapeHtml(profile.musicSrc)}" loop preload="auto"></audio>` : ""}
@@ -1732,6 +1733,19 @@
       </div>
     </div>
   </div>` : ""}
+  <div id="qrShareModal" style="display:none;position:fixed;inset:0;background:rgba(4,7,15,0.82);backdrop-filter:blur(6px);z-index:89;align-items:center;justify-content:center;padding:16px;">
+    <div style="width:100%;max-width:360px;background:#0f172a;color:#f8fafc;border:1px solid rgba(255,255,255,0.18);border-radius:22px;padding:20px;display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:0 24px 60px rgba(0,0,0,0.75);text-align:center;">
+      <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:0.95rem;">📲 Scan to Open Card</strong>
+        <button type="button" id="closeQrModalBtn" style="background:none;border:none;color:#94a3b8;font-size:1.4rem;cursor:pointer;line-height:1;">&times;</button>
+      </div>
+      <div style="background:#ffffff;padding:12px;border-radius:16px;box-shadow:0 10px 26px rgba(0,0,0,0.35);">
+        <img id="qrCodeImg" alt="Card QR Code" style="width:210px;height:210px;display:block;" />
+      </div>
+      <div id="qrCardUrlText" style="font-size:0.75rem;color:#94a3b8;word-break:break-all;"></div>
+      <button type="button" id="copyQrLinkBtn" style="width:100%;padding:10px 14px;border-radius:12px;border:1px solid rgba(56,189,248,0.4);background:rgba(56,189,248,0.16);color:#e0f2fe;font-weight:700;font-size:0.84rem;cursor:pointer;">Copy Card Link</button>
+    </div>
+  </div>
   <div id="leadCaptureModal" style="display:none;position:fixed;inset:0;background:rgba(4,7,15,0.82);backdrop-filter:blur(6px);z-index:88;align-items:center;justify-content:center;padding:16px;">
     <div style="width:100%;max-width:420px;background:#0f172a;color:#f8fafc;border:1px solid rgba(255,255,255,0.18);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,0.75);text-align:left;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
@@ -1823,6 +1837,39 @@
       URL.revokeObjectURL(url);
       showToast("Contact card downloaded — tap to open & save.");
     });
+    const openQrModalBtn = document.getElementById("openQrModalBtn");
+    const qrShareModal = document.getElementById("qrShareModal");
+    const closeQrModalBtn = document.getElementById("closeQrModalBtn");
+    const qrCodeImg = document.getElementById("qrCodeImg");
+    const qrCardUrlText = document.getElementById("qrCardUrlText");
+    const copyQrLinkBtn = document.getElementById("copyQrLinkBtn");
+    if (openQrModalBtn && qrShareModal) {
+      openQrModalBtn.addEventListener("click", () => {
+        const currentCardUrl = window.location.href.split("#")[0];
+        if (qrCodeImg && !qrCodeImg.src) {
+          qrCodeImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=" + encodeURIComponent(currentCardUrl);
+        }
+        if (qrCardUrlText) qrCardUrlText.textContent = currentCardUrl;
+        qrShareModal.style.display = "flex";
+      });
+    }
+    if (closeQrModalBtn && qrShareModal) {
+      closeQrModalBtn.addEventListener("click", () => { qrShareModal.style.display = "none"; });
+      qrShareModal.addEventListener("click", (e) => {
+        if (e.target === qrShareModal) qrShareModal.style.display = "none";
+      });
+    }
+    if (copyQrLinkBtn) {
+      copyQrLinkBtn.addEventListener("click", async () => {
+        const currentCardUrl = window.location.href.split("#")[0];
+        try {
+          await navigator.clipboard.writeText(currentCardUrl);
+          showToast("Card link copied to clipboard!");
+        } catch (_) {
+          showToast(currentCardUrl);
+        }
+      });
+    }
     const openLeadModalBtn = document.getElementById("openLeadModalBtn");
     const leadCaptureModal = document.getElementById("leadCaptureModal");
     const closeLeadModalBtn = document.getElementById("closeLeadModalBtn");
