@@ -2001,6 +2001,31 @@
       .links .link-btn.brand-discord { background: rgba(88, 101, 242, 0.74) !important; }
       .links .link-btn.brand-tiktok { background: rgba(24, 24, 27, 0.74) !important; }
 /* === TAPCARD_SEMI_TRANSPARENT_BUTTONS_END === */
+    
+/* === TAPCARD_CURVED_SURFACE_AND_META_START === */
+      .card, #cardSurface {
+        border-radius: 26px !important;
+        overflow: hidden;
+      }
+      .card .meta, #cardSurface .meta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        margin: 6px auto 0;
+        padding: 7px 14px;
+        border-radius: 16px !important;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+      }
+      .card .skill-pill, #cardSurface .skill-pill {
+        border-radius: 999px !important;
+      }
+      #cardSurface [style*="border-radius:0"],
+      #cardSurface [style*="border-radius: 0"] {
+        border-radius: 14px !important;
+      }
+/* === TAPCARD_CURVED_SURFACE_AND_META_END === */
     </style>
 </head>
 <body>
