@@ -522,7 +522,7 @@
     <div class="section-title">4. Direct CV &amp; Featured Projects (Optional)</div>
     <div class="field">
       <label for="cvFileInput">Upload Resume / CV (PDF, DOC, DOCX — max 10MB)</label>
-      <input type="file" id="cvFileInput" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+      <input type="file" id="cvFileInput" accept=".pdf,application/pdf" />
       <div class="hint" id="cvStatusHint">Opens directly inside your card modal instead of redirecting to Google Drive.</div>
       <button type="button" class="btn-mini" id="clearCvBtn" style="display:none;margin-top:6px;">Remove CV</button>
     </div>
@@ -1846,7 +1846,34 @@
         '        });\n' +
         '      });\n' +
         '    })();\n' +
-        '  <\/script>\n</body>\n</html>';
+        '  <\/script>\n<script>
+    (function enforcePdfOnlyCv() {
+      function isPdfFile(file) {
+        if (!file) return true;
+        const nameOk = /\.pdf$/i.test(file.name || "");
+        const typeOk = (file.type || "").toLowerCase() === "application/pdf";
+        return nameOk || typeOk;
+      }
+      function isCvInput(el) {
+        const meta = ((el.id || "") + " " + (el.name || "") + " " + (el.getAttribute("aria-label") || "") + " " + (el.dataset.field || "")).toLowerCase();
+        if (/cv|resume/.test(meta)) return true;
+        const lbl = el.closest("label") || (el.id ? document.querySelector('label[for="' + el.id + '"]') : null);
+        return Boolean(lbl && /cv|resume/i.test(lbl.textContent || ""));
+      }
+      document.querySelectorAll('input[type="file"]').forEach((inp) => {
+        if (!isCvInput(inp)) return;
+        inp.setAttribute("accept", ".pdf,application/pdf");
+        inp.addEventListener("change", () => {
+          const f = inp.files && inp.files[0];
+          if (f && !isPdfFile(f)) {
+            inp.value = "";
+            alert("Only PDF (.pdf) files are allowed for CV / Resume upload.");
+          }
+        }, true);
+      });
+    })();
+  </script>
+</body>\n</html>';
     }')">
               <span class="proj-title">${escapeHtml(p.title)}</span>
               ${p.desc ? `<span class="proj-desc">${escapeHtml(p.desc)}</span>` : ""}
