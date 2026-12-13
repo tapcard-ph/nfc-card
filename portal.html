@@ -1703,6 +1703,7 @@
         <button type="button" class="btn-save" id="saveVcfBtn">Save to Contacts</button>
         ${profile.cvPreviewUrl ? `<button type="button" class="btn-cv" id="openCvModalBtn">View CV</button>` : ""}
       </div>
+      ${profile.projects && profile.projects.length ? `<div class="featured-cta-wrap" style="margin-bottom:14px;"><button type="button" class="btn-featured-proj" id="featuredProjectBtn" style="width:100%;padding:12px 14px;border-radius:14px;font-weight:700;font-size:0.88rem;cursor:pointer;border:1px solid rgba(56,189,248,0.42);background:linear-gradient(135deg,rgba(56,189,248,0.22),rgba(16,185,129,0.20));color:#f8fafc;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 8px 20px rgba(0,0,0,0.25);"><span>🚀 Featured: ${escapeHtml(profile.projects[0].title)}</span><span style="font-size:0.78rem;color:#7dd3fc;">${profile.projects[0].url ? "Open ↗" : "Details"}</span></button></div>` : ""}
       <div class="links">${linksMarkup}</div>
       ${projectsMarkup}
       ${profile.musicSrc ? `<audio id="cardAudio" src="${escapeHtml(profile.musicSrc)}" loop preload="auto"></audio>` : ""}
@@ -1735,6 +1736,17 @@
       if (!toast) return;
       toast.textContent = msg;
       setTimeout(() => { toast.textContent = ""; }, 3500);
+    }
+    const featuredProjectBtn = document.getElementById("featuredProjectBtn");
+    if (featuredProjectBtn && Array.isArray(PROFILE.projects) && PROFILE.projects.length) {
+      featuredProjectBtn.addEventListener("click", () => {
+        const fp = PROFILE.projects[0];
+        if (fp.url) {
+          window.open(fp.url, "_blank", "noopener,noreferrer");
+          return;
+        }
+        showToast(fp.title + (fp.desc ? " — " + fp.desc : " — details ready to link"));
+      });
     }
     function handleProjectClick(title, url) {
       if (url) { window.open(url, "_blank", "noopener,noreferrer"); return; }
