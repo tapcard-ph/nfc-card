@@ -344,6 +344,10 @@
 
     <form class="auth-form" id="loginForm">
       <div class="field">
+        <label for="loginSlug">Card Slug / ID</label>
+        <input type="text" id="loginSlug" autocomplete="username" placeholder="e.g. allonesandrian or friend-slug" required />
+      </div>
+      <div class="field">
         <label for="loginUser">Username</label>
         <input type="text" id="loginUser" autocomplete="username" required />
       </div>
@@ -358,6 +362,7 @@
 
       <button type="submit" class="btn-primary" id="loginBtn">Log In &amp; Edit Card</button>
       <div class="msg-error" id="loginError"></div>
+      <button type="button" class="btn-mini" id="openRegisterForSlugBtn" style="width:100%;margin-top:8px;padding:9px;font-size:0.8rem;">New friend? Set up card for this slug</button>
     </form>
 
     <div class="auth-footer-link">
@@ -1077,6 +1082,10 @@
         DEFAULT_SLUG
       ).trim().toLowerCase();
 
+      if (slugInput && !slugInput.value.trim()) {
+        slugInput.value = slug;
+      }
+
       const userInput = document.getElementById("loginUser") || document.querySelector("#loginForm [name='username']");
       const passInput = document.getElementById("loginPass") || document.querySelector("#loginForm [name='password']");
       const username = (userInput ? userInput.value : "").trim().toLowerCase();
@@ -1092,18 +1101,20 @@
 
       try {
         if (!slug) {
-          throw new Error("Enter a valid card slug.");
+          throw new Error("Please enter a Card Slug / ID.");
         }
         if (!username || !pass) {
-          throw new Error("Enter both username and password.");
+          throw new Error("Please enter both username and password.");
         }
 
-        if (state.authRecord && state.slug && state.slug !== slug) {
+        if (state.slug !== slug) {
           state.authRecord = null;
+          state.slug = slug;
         }
+
         const authObj = await loadExistingAuth(slug);
         if (!authObj) {
-          throw new Error(`Account setup not found for "${slug}". Register or publish this slug first.`);
+          throw new Error(`No account found yet for "${slug}". Click "New friend? Set up card for this slug" below if this slug is new.`);
         }
 
         const enteredUserHash = await sha256Hex(username);
@@ -1162,6 +1173,43 @@
         }
       }
     });
+
+    (function bindFriendSlugHelpers() {
+      const slugInput = document.getElementById("loginSlug");
+      const params = new URLSearchParams(window.location.search);
+      const initialSlug = (params.get("id") || params.get("slug") || state.slug || DEFAULT_SLUG).trim().toLowerCase();
+      if (slugInput && !slugInput.value) {
+        slugInput.value = initialSlug;
+      }
+      if (slugInput) {
+        slugInput.addEventListener("input", () => {
+          const nextSlug = slugInput.value.trim().toLowerCase();
+          if (nextSlug !== state.slug) {
+            state.authRecord = null;
+            state.slug = nextSlug;
+            syncChangePasswordLink(nextSlug || DEFAULT_SLUG);
+          }
+        });
+      }
+      const regBtn = document.getElementById("openRegisterForSlugBtn");
+      if (regBtn) {
+        regBtn.addEventListener("click", () => {
+          const targetSlug = ((slugInput && slugInput.value) || state.slug || "").trim().toLowerCase();
+          const errEl = document.getElementById("loginError");
+          if (!targetSlug || targetSlug === DEFAULT_SLUG) {
+            if (errEl) errEl.textContent = "Type your friend's unique Card Slug / ID first before setting up a new card.";
+            return;
+          }
+          state.slug = targetSlug;
+          const badge = document.getElementById("regCardBadge");
+          if (badge) {
+            badge.textContent = "Slug: " + targetSlug;
+            badge.style.display = "inline-block";
+          }
+          showScreen("registerScreen");
+        });
+      }
+    })();
 
     // STEP 3 HANDLERS: Card Editor & Publishing
     function updateBgPreview(slug, hasBg) {
