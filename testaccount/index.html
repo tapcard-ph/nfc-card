@@ -842,6 +842,32 @@
     .links .link-label, .link-label { flex: 1 1 auto !important; min-width: 0 !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; text-align: left !important; font-size: 0.8rem !important; line-height: 1.2 !important; }
     .links .link-chev, .link-chev { flex-shrink: 0 !important; }
 /* === TAPCARD_FINAL_CORNER_AND_LABEL_FIX_END === */
+  
+/* === TAPCARD_AVATAR_SIZE_FIX_START === */
+    #avatarBox, .avatar, #cardSurface .avatar, .card .avatar {
+      width: 112px !important;
+      height: 112px !important;
+      min-width: 112px !important;
+      min-height: 112px !important;
+      max-width: 112px !important;
+      max-height: 112px !important;
+      flex: 0 0 112px !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+      border-radius: 50% !important;
+      overflow: hidden !important;
+      background-size: cover !important;
+      background-position: center !important;
+      box-sizing: border-box !important;
+    }
+    #avatarBox img, .avatar img {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover !important;
+      border-radius: 50% !important;
+      display: block !important;
+    }
+/* === TAPCARD_AVATAR_SIZE_FIX_END === */
   </style>
 </head>
 <body>
