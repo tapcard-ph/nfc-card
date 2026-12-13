@@ -1535,7 +1535,7 @@
     function generateCardHtml({ rawForm, profile }) {
       const endScriptTag = "\x3c/script>";
       const safeRawJson = JSON.stringify(rawForm).replace(/</g, "\\u003c");
-      const profileJson = JSON.stringify(profile, null, 2).replace(/</g, "\\u003c");
+      const profileJson = JSON.stringify(profile).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
       const cardSurfaceCss = profile.bgUrl
         ? `linear-gradient(rgba(9, 13, 22, 0.56), rgba(9, 13, 22, 0.74)), url('${profile.bgUrl}') center / cover no-repeat`
         : `linear-gradient(165deg, ${profile.bgColor} 0%, color-mix(in srgb, ${profile.bgColor} 78%, #020617) 100%)`;
