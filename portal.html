@@ -1884,7 +1884,7 @@
                 subject: "New TapCard Lead for " + (PROFILE.fullName || PROFILE.slug),
                 from_name: name,
                 email: email || "noreply@tapcard.ph",
-                message: ["Name: " + name, "Email: " + email, "Phone: " + phone, "Note: " + note].join("\n")})
+                message: ["Name: " + name, "Email: " + email, "Phone: " + phone, "Note: " + note].join(String.fromCharCode(10))})
             }));
           }
           await Promise.allSettled(tasks);
