@@ -3,11 +3,589 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Arienzo Raphael Garcia — Digital Business Card</title>
-  <link rel="stylesheet" href="../shared/card.css?v=2" />
+  <title>Arienzo Raphael Garcia — Digital Card</title>
+  <style>
+    :root {
+      --accent: #38bdf8;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-subtle: rgba(255, 255, 255, 0.14);
+      --mx: 50%;
+      --my: 50%;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 20% 15%, rgba(56, 189, 248, 0.14), transparent 45%), radial-gradient(circle at 80% 85%, rgba(16, 185, 129, 0.16), transparent 50%), #070b14;
+      display: flex; justify-content: center; align-items: center; padding: 24px 14px; color: var(--text-main); perspective: 1100px;
+    }
+    .card-shell { width: 100%; max-width: 420px; transform-style: preserve-3d; transition: transform 0.18s ease-out; }
+    .card { position: relative; width: 100%; background: linear-gradient(rgba(9, 13, 22, 0.56), rgba(9, 13, 22, 0.74)), url('bg.jpg?v=1797206906722') center / cover no-repeat; border: 1px solid var(--border-subtle);  padding: 30px 22px 26px; text-align: center; box-shadow: 0 28px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18); overflow: hidden; }
+    .card::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle 240px at var(--mx) var(--my), rgba(255, 255, 255, 0.13), transparent 75%); pointer-events: none; opacity: 0; transition: opacity 0.25s ease; }
+    .card:hover::before { opacity: 1; }
+    .avatar-ring { width: 102px; height: 102px; border-radius: 50%; margin: 0 auto 14px; padding: 3px; background: linear-gradient(135deg, var(--accent), #34d399, var(--accent)); box-shadow: 0 0 24px rgba(56, 189, 248, 0.35); }
+    .avatar { width: 100%; height: 100%; border-radius: 50%; background: #0f172a; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; font-weight: 800; color: var(--accent); overflow: hidden; }
+    h1 { font-size: 1.48rem; font-weight: 800; letter-spacing: -0.01em; margin-bottom: 4px; }
+    .role { font-size: 0.92rem; color: #7dd3fc; font-weight: 600; margin-bottom: 6px; }
+    .meta { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 0.8rem; color: var(--text-muted); background: rgba(0, 0, 0, 0.22); border: 1px solid rgba(255, 255, 255, 0.1); padding: 5px 12px;  margin-bottom: 10px; }
+    .bio { font-size: 0.88rem; line-height: 1.52; margin: 6px 0 16px; }
+    .skills-row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 16px; }
+    .skill-pill { font-size: 0.74rem; padding: 4px 10px;  border: 1px solid var(--border-subtle); background: rgba(255, 255, 255, 0.08); }
+    .cta-row { display: flex; gap: 10px; margin-bottom: 18px; }
+    .btn-save, .btn-cv { flex: 1; padding: 12px 10px;  font-weight: 700; font-size: 0.88rem; cursor: pointer; text-decoration: none; border: none; transition: transform 0.16s ease, filter 0.16s ease; }
+    .btn-save { background: var(--accent); color: #090d16; box-shadow: 0 8px 20px rgba(56, 189, 248, 0.28); }
+    .btn-cv { background: rgba(255, 255, 255, 0.12); color: var(--text-main); border: 1px solid var(--border-subtle); }
+    .btn-save:hover, .btn-cv:hover { transform: translateY(-2px); filter: brightness(1.07); }
+    .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 18px; }
+    .link-btn { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 44px; padding: 6px 12px 6px 8px;  background: rgba(15, 23, 42, 0.56); color: #f8fafc; text-decoration: none; font-weight: 600; font-size: 0.88rem; text-align: left; border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22); transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease; }
+    .link-btn:hover { transform: translateY(-1px); background: rgba(30, 41, 59, 0.78); border-color: rgba(255, 255, 255, 0.28); }
+    .link-icon { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; background: transparent !important; color: #ffffff; }
+    .link-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .link-chev { font-size: 1.05rem; opacity: 0.65; line-height: 1; }
+    .brand-phone .link-icon { background: rgba(16, 185, 129, 0.24); color: #6ee7b7; }
+    .brand-email .link-icon { background: rgba(56, 189, 248, 0.24); color: #7dd3fc; }
+    .brand-viber .link-icon { background: rgba(115, 96, 242, 0.28); color: #c4b5fd; }
+    .brand-telegram .link-icon { background: rgba(38, 165, 228, 0.26); color: #7dd3fc; }
+    .brand-facebook .link-icon { background: rgba(24, 119, 242, 0.28); color: #93c5fd; }
+    .brand-instagram .link-icon { background: rgba(225, 48, 108, 0.26); color: #fda4af; }
+    .brand-linkedin .link-icon { background: rgba(10, 102, 194, 0.30); color: #93c5fd; }
+    .brand-discord .link-icon { background: rgba(88, 101, 242, 0.28); color: #a5b4fc; }
+    .brand-tiktok .link-icon { background: rgba(244, 63, 94, 0.24); color: #fda4af; }
+    .projects-wrap { margin-top: 6px; text-align: left; display: flex; flex-direction: column; gap: 9px; }
+    .proj-btn { display: flex; flex-direction: column; align-items: flex-start; width: 100%; padding: 12px 14px;  background: rgba(0, 0, 0, 0.28); color: var(--text-main); border: 1px solid rgba(255, 255, 255, 0.16); cursor: pointer; text-align: left; transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease; }
+    .proj-btn:hover { transform: translateY(-2px); border-color: var(--accent); background: rgba(56, 189, 248, 0.12); }
+    .proj-title { font-size: 0.86rem; font-weight: 700; color: #7dd3fc; }
+    .proj-desc { font-size: 0.78rem; color: var(--text-muted); margin-top: 3px; line-height: 1.4; }
+    .toast-pill { margin-top: 12px; font-size: 0.8rem; color: #7dd3fc; min-height: 18px; }
+  
+/* === TAPCARD_LINKS_2COL_START === */
+      .links {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 7px;
+      }
+      .links .link-btn {
+        min-width: 0;
+        padding: 9px 8px;
+        gap: 6px;
+        font-size: 0.74rem;
+      }
+      .links .link-label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .links .link-chev {
+        margin-left: auto;
+        flex-shrink: 0;
+        font-size: 0.78rem;
+      }
+      /* === TAPCARD_LINKS_2COL_END === */
+    
+/* === TAPCARD_CURVED_EDGES_START === */
+      .card-surface, .card-shell {
+        border-radius: 26px;
+      }
+      .btn-save, .btn-cv, #openLeadModalBtn, #openQrModalBtn, #featuredProjectBtn, .links .link-btn {
+        border-radius: 16px !important;
+      }
+      .links {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .links .link-btn {
+        min-width: 0;
+        padding: 10px 11px;
+        gap: 8px;
+        font-size: 0.82rem;
+      }
+      .links .link-label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .links .link-chev {
+        margin-left: auto;
+        flex-shrink: 0;
+      }
+      #featuredProjectsModal > div,
+      #qrShareModal > div,
+      #leadCaptureModal > div,
+      #cvPreviewModal > div {
+        border-radius: 22px;
+      }
+      #leadCaptureForm input,
+      #leadCaptureForm textarea,
+      #submitLeadBtn,
+      #copyQrLinkBtn {
+        border-radius: 14px;
+      }
+      .toast-pill {
+        border-radius: 999px;
+      }
+      /* === TAPCARD_CURVED_EDGES_END === */
+    
+/* === TAPCARD_BRAND_BUTTON_COLORS_START === */
+      .links .link-btn {
+        color: #ffffff;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.26);
+        transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.2s ease;
+      }
+      .links .link-btn:hover {
+        transform: translateY(-2px);
+        filter: brightness(1.08);
+        box-shadow: 0 10px 22px rgba(0, 0, 0, 0.34);
+      }
+      .links .link-btn:active {
+        transform: translateY(1px) scale(0.99);
+      }
+      .links .link-btn .link-icon,
+      .links .link-btn .link-chev {
+        color: #ffffff;
+        opacity: 0.95;
+      }
+      .links .link-btn.brand-phone {
+        background: linear-gradient(135deg, #16a34a, #15803d);
+      }
+      .links .link-btn.brand-email {
+        background: linear-gradient(135deg, #ea4335, #c5221f);
+      }
+      .links .link-btn.brand-viber {
+        background: linear-gradient(135deg, #7360f2, #5b46e8);
+      }
+      .links .link-btn.brand-telegram {
+        background: linear-gradient(135deg, #26a5e4, #0088cc);
+      }
+      .links .link-btn.brand-whatsapp {
+        background: linear-gradient(135deg, #25d366, #128c7e);
+      }
+      .links .link-btn.brand-messenger {
+        background: linear-gradient(135deg, #00b2ff, #006aff);
+      }
+      .links .link-btn.brand-facebook {
+        background: linear-gradient(135deg, #1877f2, #0d5dc7);
+      }
+      .links .link-btn.brand-instagram {
+        background: linear-gradient(135deg, #f58529, #dd2a7b 55%, #8134af);
+      }
+      .links .link-btn.brand-linkedin {
+        background: linear-gradient(135deg, #0a66c2, #004182);
+      }
+      .links .link-btn.brand-tiktok {
+        background: linear-gradient(135deg, #161823, #000000);
+        border-color: rgba(37, 244, 238, 0.45);
+      }
+      .links .link-btn.brand-youtube {
+        background: linear-gradient(135deg, #ff0000, #cc0000);
+      }
+      .links .link-btn.brand-x,
+      .links .link-btn.brand-twitter {
+        background: linear-gradient(135deg, #1e293b, #090d16);
+        border-color: rgba(255, 255, 255, 0.25);
+      }
+      .links .link-btn.brand-github {
+        background: linear-gradient(135deg, #24292f, #161b22);
+      }
+      .links .link-btn.brand-discord {
+        background: linear-gradient(135deg, #5865f2, #4752c4);
+      }
+      .links .link-btn.brand-website,
+      .links .link-btn.brand-portfolio {
+        background: linear-gradient(135deg, #0284c7, #0369a1);
+      }
+      /* === TAPCARD_BRAND_BUTTON_COLORS_END === */
+    
+/* === TAPCARD_BTN_SHAPE_CURVED_START === */
+      button, .btn-save, .btn-cv, .link-btn, #saveVcfBtn, #openCvModalBtn, #openLeadModalBtn, #openQrModalBtn, #featuredProjectBtn, #submitLeadBtn, #copyQrLinkBtn {
+        border-radius: 14px !important;
+      }
+      /* === TAPCARD_BTN_SHAPE_CURVED_END === */
+    
+/* === TAPCARD_EQUAL_BTN_SPACING_START === */
+      :root { --tapcard-btn-gap: 10px; }
+      .cta-row,
+      .secondary-cta-row,
+      .links {
+        gap: var(--tapcard-btn-gap) !important;
+      }
+      .cta-row,
+      .secondary-cta-row,
+      #featuredProjectBtn {
+        margin-bottom: var(--tapcard-btn-gap) !important;
+      }
+      .links {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        margin-top: 0 !important;
+      }
+      .links .link-btn {
+        margin: 0 !important;
+        min-width: 0;
+        padding: 9px 8px;
+        gap: 6px;
+        font-size: 0.74rem;
+      }
+      /* === TAPCARD_EQUAL_BTN_SPACING_END === */
+    
+/* === TAPCARD_CLEAN_ICON_BG_START === */
+      .links .link-btn .link-icon,
+      .link-btn .link-icon,
+      .link-icon {
+        background: transparent !important;
+        background-color: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        width: auto !important;
+        height: auto !important;
+        padding: 0 !important;
+        color: #ffffff !important;
+      }
+      .links .link-btn .link-icon svg,
+      .link-btn .link-icon svg {
+        color: #ffffff !important;
+        fill: currentColor;
+      }
+      .links .link-btn .link-icon svg [fill="#000"],
+      .links .link-btn .link-icon svg [fill="#000000"],
+      .links .link-btn .link-icon svg [fill="black"],
+      .links .link-btn .link-icon svg [fill="#090d16"],
+      .links .link-btn .link-icon svg [fill="#0f172a"],
+      .links .link-btn .link-icon svg [fill="#111827"] {
+        fill: #ffffff !important;
+      }
+      /* === TAPCARD_CLEAN_ICON_BG_END === */
+    
+/* === TAPCARD_SEMI_TRANSPARENT_BUTTONS_START === */
+      .links .link-btn,
+      .link-btn,
+      .action-btn {
+        opacity: 0.78;
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        transition: opacity 0.18s ease, transform 0.18s ease, filter 0.18s ease;
+      }
+      .links .link-btn:hover,
+      .link-btn:hover,
+      .action-btn:hover {
+        opacity: 0.94;
+      }
+      .links .link-btn.brand-phone { background: rgba(16, 185, 129, 0.72) !important; }
+      .links .link-btn.brand-email { background: rgba(56, 189, 248, 0.72) !important; }
+      .links .link-btn.brand-viber { background: rgba(115, 96, 242, 0.74) !important; }
+      .links .link-btn.brand-telegram { background: rgba(38, 165, 228, 0.74) !important; }
+      .links .link-btn.brand-facebook { background: rgba(24, 119, 242, 0.74) !important; }
+      .links .link-btn.brand-instagram { background: rgba(225, 48, 108, 0.72) !important; }
+      .links .link-btn.brand-linkedin { background: rgba(10, 102, 194, 0.74) !important; }
+      .links .link-btn.brand-discord { background: rgba(88, 101, 242, 0.74) !important; }
+      .links .link-btn.brand-tiktok { background: rgba(24, 24, 27, 0.74) !important; }
+/* === TAPCARD_SEMI_TRANSPARENT_BUTTONS_END === */
+    
+/* === TAPCARD_CURVED_SURFACE_AND_META_START === */
+      .card, #cardSurface {
+        border-radius: 26px !important;
+        overflow: hidden;
+      }
+      .card .meta, #cardSurface .meta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        margin: 6px auto 0;
+        padding: 7px 14px;
+        border-radius: 16px !important;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+      }
+      .card .skill-pill, #cardSurface .skill-pill {
+        border-radius: 999px !important;
+      }
+      #cardSurface [style*="border-radius:0"],
+      #cardSurface [style*="border-radius: 0"] {
+        border-radius: 14px !important;
+      }
+/* === TAPCARD_CURVED_SURFACE_AND_META_END === */
+    
+/* === TAPCARD_CENTER_VIEWPORT_START === */
+      html, body {
+        width: 100%;
+        min-height: 100vh;
+        min-height: 100dvh;
+        margin: 0 auto !important;
+        box-sizing: border-box;
+        overflow-x: hidden;
+      }
+      body {
+        display: flex !important;
+        flex-direction: column;
+        justify-content: center !important;
+        align-items: center !important;
+      }
+      .card-shell, #cardShell {
+        width: 100%;
+        max-width: 420px;
+        margin-left: auto !important;
+        margin-right: auto !important;
+      }
+      @media (max-width: 640px) {
+        body {
+          padding: 18px 12px !important;
+        }
+        .card-shell, #cardShell {
+          max-width: 100% !important;
+        }
+      }
+/* === TAPCARD_CENTER_VIEWPORT_END === */
+    </style>
 </head>
 <body>
-  <div id="cardRoot"></div>
-  <script src="../shared/card.js?v=2" data-profile-url="../data/garciaarienzoraphael.json?v=2"></script>
+  <div class="card-shell" id="cardShell">
+    <main class="card" id="cardSurface">
+      <div class="avatar-ring"><div class="avatar"><img src="profile.jpg?v=1797206906722" alt="Arienzo Raphael Garcia" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" /></div></div>
+      <h1>Arienzo Raphael Garcia</h1>
+      
+      
+      
+      
+      
+      
+      <div class="cta-row">
+        <button type="button" class="btn-save" id="saveVcfBtn">Save to Contacts</button>
+        
+      </div>
+      
+      <div class="links"></div>
+      
+      <div class="toast-pill" id="toastMsg"></div>
+    </main>
+  </div>
+  
+  <div id="qrShareModal" style="display:none;position:fixed;inset:0;background:rgba(4,7,15,0.82);backdrop-filter:blur(6px);z-index:89;align-items:center;justify-content:center;padding:16px;">
+    <div style="width:100%;max-width:360px;background:#0f172a;color:#f8fafc;border:1px solid rgba(255,255,255,0.18);border-radius:0;padding:20px;display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:0 24px 60px rgba(0,0,0,0.75);text-align:center;">
+      <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:0.95rem;">📲 Scan to Open Card</strong>
+        <button type="button" id="closeQrModalBtn" style="background:none;border:none;color:#94a3b8;font-size:1.4rem;cursor:pointer;line-height:1;">&times;</button>
+      </div>
+      <div style="background:#ffffff;padding:12px;border-radius:0;box-shadow:0 10px 26px rgba(0,0,0,0.35);">
+        <img id="qrCodeImg" alt="Card QR Code" style="width:210px;height:210px;display:block;" />
+      </div>
+      <div id="qrCardUrlText" style="font-size:0.75rem;color:#94a3b8;word-break:break-all;"></div>
+      <button type="button" id="copyQrLinkBtn" style="width:100%;padding:10px 14px;border-radius:0;border:1px solid rgba(56,189,248,0.4);background:rgba(56,189,248,0.16);color:#e0f2fe;font-weight:700;font-size:0.84rem;cursor:pointer;">Copy Card Link</button>
+    </div>
+  </div>
+  <div id="leadCaptureModal" style="display:none;position:fixed;inset:0;background:rgba(4,7,15,0.82);backdrop-filter:blur(6px);z-index:88;align-items:center;justify-content:center;padding:16px;">
+    <div style="width:100%;max-width:420px;background:#0f172a;color:#f8fafc;border:1px solid rgba(255,255,255,0.18);border-radius:0;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,0.75);text-align:left;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <strong style="font-size:0.96rem;">🤝 Share Your Contact With Arienzo Raphael</strong>
+        <button type="button" id="closeLeadModalBtn" style="background:none;border:none;color:#94a3b8;font-size:1.4rem;cursor:pointer;line-height:1;">&times;</button>
+      </div>
+      <form id="leadCaptureForm" style="display:flex;flex-direction:column;gap:10px;">
+        <input type="text" id="leadName" required placeholder="Your Full Name *" style="width:100%;padding:10px 12px;border-radius:0;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#f8fafc;font-size:0.86rem;" />
+        <input type="email" id="leadEmail" placeholder="Email Address" style="width:100%;padding:10px 12px;border-radius:0;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#f8fafc;font-size:0.86rem;" />
+        <input type="tel" id="leadPhone" placeholder="Phone / Viber / WhatsApp" style="width:100%;padding:10px 12px;border-radius:0;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#f8fafc;font-size:0.86rem;" />
+        <textarea id="leadNote" rows="2" placeholder="Company, social handle, or quick note..." style="width:100%;padding:10px 12px;border-radius:0;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#f8fafc;font-size:0.86rem;resize:vertical;"></textarea>
+        <button type="submit" id="submitLeadBtn" style="width:100%;padding:11px 14px;border-radius:0;border:none;background:linear-gradient(135deg,#38bdf8,#10b981);color:#06101d;font-weight:800;font-size:0.88rem;cursor:pointer;">Send My Contact Info</button>
+      </form>
+    </div>
+  </div>
+  
+  <script id="card-data" type="application/json">{"accentColor":"#38bdf8","buttonColor":"#1d4ed8","bgColor":"#064e3b","hasBgImage":true,"hasUploadedMusic":false,"hasUploadedCv":false,"cvExt":"","cvFileName":"","musicTitle":"Playing Music","musicUrl":"","firstName":"Arienzo Raphael","lastName":"Garcia","fullName":"Arienzo Raphael Garcia","initials":"ARG","role":"","organization":"","location":"","availability":"","education":"","skills":"","bio":"","cvPreviewUrl":"","projects":[],"phone":"","email":"","viber":"","telegram":"","websiteLabel":"Website","website":"","facebook":"","instagram":"","linkedin":"","discordLabel":"Discord","discordUrl":"","tiktok":"","hasPhoto":true}</script>
+  <script>
+    const PROFILE = {"slug":"garciaarienzoraphael","leadNotifyKey":"970751d8-e8d6-4c73-ba1d-310383c43ae6","leadsScriptUrl":"https://script.google.com/macros/s/AKfycbw1UB2GuWR7wBRZBwnXmJJUY8tcj-q2dAB-yNBMv4t4GPPLaWd62SOxlkhTlCyPGsAm/exec","firstName":"Arienzo Raphael","lastName":"Garcia","fullName":"Arienzo Raphael Garcia","avatarUrl":"profile.jpg?v=1797206906722","bgUrl":"bg.jpg?v=1797206906722","bgColor":"#064e3b","cardTextColor":"#f8fafc","cardMutedColor":"#94a3b8","cardBorderColor":"rgba(255, 255, 255, 0.14)","buttonColor":"#1d4ed8","buttonTextColor":"#f8fafc","musicSrc":"","musicTitle":"Playing Music","initials":"ARG","role":"","organization":"","location":"","availability":"","education":"","skillList":[],"bio":"","cvPreviewUrl":"","cvFileName":"","cvExt":"","projects":[],"phone":"","email":"","links":[]};
+    const shell = document.getElementById("cardShell");
+    const surface = document.getElementById("cardSurface");
+    if (shell && surface) {
+      surface.addEventListener("pointermove", (e) => {
+        const rect = surface.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        surface.style.setProperty("--mx", x + "px");
+        surface.style.setProperty("--my", y + "px");
+        const rotateY = ((x / rect.width) - 0.5) * 7;
+        const rotateX = (0.5 - (y / rect.height)) * 7;
+        shell.style.transform = "rotateX(" + rotateX.toFixed(2) + "deg) rotateY(" + rotateY.toFixed(2) + "deg)";
+      });
+      surface.addEventListener("pointerleave", () => {
+        shell.style.transform = "rotateX(0deg) rotateY(0deg)";
+      });
+    }
+    function showToast(msg) {
+      const toast = document.getElementById("toastMsg");
+      if (!toast) return;
+      toast.textContent = msg;
+      setTimeout(() => { toast.textContent = ""; }, 3500);
+    }
+    const featuredProjectBtn = document.getElementById("featuredProjectBtn");
+    const featuredProjectsModal = document.getElementById("featuredProjectsModal");
+    const closeFeaturedProjectsBtn = document.getElementById("closeFeaturedProjectsBtn");
+    if (featuredProjectBtn && featuredProjectsModal) {
+      featuredProjectBtn.addEventListener("click", () => {
+        featuredProjectsModal.style.display = "flex";
+      });
+    }
+    if (closeFeaturedProjectsBtn && featuredProjectsModal) {
+      closeFeaturedProjectsBtn.addEventListener("click", () => {
+        featuredProjectsModal.style.display = "none";
+      });
+      featuredProjectsModal.addEventListener("click", (e) => {
+        if (e.target === featuredProjectsModal) featuredProjectsModal.style.display = "none";
+      });
+    }
+    function handleProjectClick(title, url) {
+      if (url) { window.open(url, "_blank", "noopener,noreferrer"); return; }
+      showToast(title + " — details ready to link");
+    }
+    const audioEl = document.getElementById("cardAudio");
+    if (audioEl) {
+      audioEl.play().catch(() => {
+        document.addEventListener("pointerdown", () => audioEl.play().catch(() => {}), { once: true });
+      });
+    }
+    document.getElementById("saveVcfBtn").addEventListener("click", () => {
+      const lines = [
+        "BEGIN:VCARD",
+        "VERSION:3.0",
+        "N:" + PROFILE.lastName + ";" + PROFILE.firstName + ";;;",
+        "FN:" + PROFILE.fullName,
+        PROFILE.organization ? "ORG:" + PROFILE.organization : "",
+        PROFILE.role ? "TITLE:" + PROFILE.role : "",
+        PROFILE.phone ? "TEL;TYPE=CELL:" + PROFILE.phone : "",
+        PROFILE.email ? "EMAIL:" + PROFILE.email : "",
+        "END:VCARD"
+      ].filter(Boolean).join(String.fromCharCode(13,10));
+      const blob = new Blob([lines], { type: "text/vcard;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = PROFILE.firstName + "_" + PROFILE.lastName + ".vcf";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Contact card downloaded — tap to open & save.");
+    });
+    const openQrModalBtn = document.getElementById("openQrModalBtn");
+    const qrShareModal = document.getElementById("qrShareModal");
+    const closeQrModalBtn = document.getElementById("closeQrModalBtn");
+    const qrCodeImg = document.getElementById("qrCodeImg");
+    const qrCardUrlText = document.getElementById("qrCardUrlText");
+    const copyQrLinkBtn = document.getElementById("copyQrLinkBtn");
+    if (openQrModalBtn && qrShareModal) {
+      openQrModalBtn.addEventListener("click", () => {
+        const currentCardUrl = window.location.href.split("#")[0];
+        if (qrCodeImg && !qrCodeImg.src) {
+          qrCodeImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=" + encodeURIComponent(currentCardUrl);
+        }
+        if (qrCardUrlText) qrCardUrlText.textContent = currentCardUrl;
+        qrShareModal.style.display = "flex";
+      });
+    }
+    if (closeQrModalBtn && qrShareModal) {
+      closeQrModalBtn.addEventListener("click", () => { qrShareModal.style.display = "none"; });
+      qrShareModal.addEventListener("click", (e) => {
+        if (e.target === qrShareModal) qrShareModal.style.display = "none";
+      });
+    }
+    if (copyQrLinkBtn) {
+      copyQrLinkBtn.addEventListener("click", async () => {
+        const currentCardUrl = window.location.href.split("#")[0];
+        try {
+          await navigator.clipboard.writeText(currentCardUrl);
+          showToast("Card link copied to clipboard!");
+        } catch (_) {
+          showToast(currentCardUrl);
+        }
+      });
+    }
+    const openLeadModalBtn = document.getElementById("openLeadModalBtn");
+    const leadCaptureModal = document.getElementById("leadCaptureModal");
+    const closeLeadModalBtn = document.getElementById("closeLeadModalBtn");
+    const leadCaptureForm = document.getElementById("leadCaptureForm");
+    if (openLeadModalBtn && leadCaptureModal) {
+      openLeadModalBtn.addEventListener("click", () => {
+        leadCaptureModal.style.display = "flex";
+      });
+    }
+    if (closeLeadModalBtn && leadCaptureModal) {
+      closeLeadModalBtn.addEventListener("click", () => {
+        leadCaptureModal.style.display = "none";
+      });
+      leadCaptureModal.addEventListener("click", (e) => {
+        if (e.target === leadCaptureModal) leadCaptureModal.style.display = "none";
+      });
+    }
+    if (leadCaptureForm) {
+      leadCaptureForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const submitBtn = document.getElementById("submitLeadBtn");
+        const name = (document.getElementById("leadName")?.value || "").trim();
+        const email = (document.getElementById("leadEmail")?.value || "").trim();
+        const phone = (document.getElementById("leadPhone")?.value || "").trim();
+        const note = (document.getElementById("leadNote")?.value || "").trim();
+        if (!name) return;
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Sending...";
+        }
+
+        const payload = {
+          cardSlug: PROFILE.slug || "",
+          cardOwner: PROFILE.fullName || "",
+          name,
+          email,
+          phone,
+          note,
+          submittedAt: new Date().toISOString()
+        };
+
+        try {
+          const tasks = [];
+          if (PROFILE.leadsScriptUrl) {
+            tasks.push(fetch(PROFILE.leadsScriptUrl, {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify(payload)
+            }));
+          }
+          if (PROFILE.leadNotifyKey) {
+            tasks.push(fetch("https://api.web3forms.com/submit", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Accept: "application/json" },
+              body: JSON.stringify({
+                access_key: PROFILE.leadNotifyKey,
+                subject: "New TapCard Lead for " + (PROFILE.fullName || PROFILE.slug),
+                from_name: name,
+                email: email || "noreply@tapcard.ph",
+                message: ["Name: " + name, "Email: " + email, "Phone: " + phone, "Note: " + note].join(String.fromCharCode(10))})
+            }));
+          }
+          await Promise.allSettled(tasks);
+          leadCaptureForm.reset();
+          leadCaptureModal.style.display = "none";
+          showToast("Thanks! Your contact info was shared.");
+        } catch (_) {
+          showToast("Could not send right now. Please try again.");
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Send My Contact Info";
+          }
+        }
+      });
+    }
+    const openCvModalBtn = document.getElementById("openCvModalBtn");
+    const cvPreviewModal = document.getElementById("cvPreviewModal");
+    const closeCvModalBtn = document.getElementById("closeCvModalBtn");
+    if (openCvModalBtn && cvPreviewModal) {
+      openCvModalBtn.addEventListener("click", () => { cvPreviewModal.style.display = "flex"; });
+    }
+    if (closeCvModalBtn && cvPreviewModal) {
+      closeCvModalBtn.addEventListener("click", () => { cvPreviewModal.style.display = "none"; });
+      cvPreviewModal.addEventListener("click", (e) => { if (e.target === cvPreviewModal) cvPreviewModal.style.display = "none"; });
+    }
+  </script>
 </body>
 </html>
