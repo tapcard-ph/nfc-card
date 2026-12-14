@@ -1,0 +1,52 @@
+{
+  "name": "Test Account",
+  "role": "Customer Service Representative",
+  "bio": "Customer care by shift, marketing brain by major—worth a spot in your circle.",
+  "avatar": "",
+  "links": [
+    {
+      "label": "Call / Text Me›",
+      "url": "tel:"
+    },
+    {
+      "label": "Send an Email›",
+      "url": "mailto:"
+    },
+    {
+      "label": "Viber›",
+      "url": "viber://chat?number=%2B639761236057"
+    },
+    {
+      "label": "Telegram›",
+      "url": "https://t.me/AndyMownNyo"
+    },
+    {
+      "label": "Website›",
+      "url": "https://tapcard-ph.github.io/nfc-card/"
+    },
+    {
+      "label": "Facebook›",
+      "url": "https://www.facebook.com/Your Name."
+    },
+    {
+      "label": "Instagram›",
+      "url": "https://www.instagram.com/"
+    },
+    {
+      "label": "LinkedIn›",
+      "url": "https://www.linkedin.com/in/Your Name-/"
+    },
+    {
+      "label": "Discord›",
+      "url": "https://discord.com/users/133568100"
+    },
+    {
+      "label": "TikTok›",
+      "url": "https://www.tiktok.com/"
+    },
+    {
+      "label": "Open ↗",
+      "url": "https://drive.google.com/file/d/14OohHnMhCk-55J6ZEkjfiDNHwEwMg7RF/view?usp=sharing"
+    }
+  ]
+}
