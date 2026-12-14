@@ -340,7 +340,6 @@
     </style>
 
 
-
 <style id="nfcSplashStyle">
   #nfcSplashOverlay {
     position: fixed;
@@ -353,11 +352,11 @@
     min-height: 100dvh;
     overflow: hidden;
     background:
-      radial-gradient(circle at 50% 44%, rgba(186, 230, 253, 0.55), transparent 58%),
-      radial-gradient(circle at 20% 82%, rgba(56, 189, 248, 0.24), transparent 52%),
-      linear-gradient(165deg, #ffffff 0%, #f0f9ff 55%, #e0f2fe 100%);
+      radial-gradient(circle at 50% 42%, rgba(251, 191, 36, 0.16), transparent 55%),
+      radial-gradient(circle at 20% 80%, rgba(220, 38, 38, 0.14), transparent 50%),
+      linear-gradient(160deg, #071914 0%, #0b221b 55%, #190b12 100%);
     opacity: 1;
-    transition: opacity 0.36s ease, visibility 0.36s ease;
+    transition: opacity 0.38s ease, visibility 0.38s ease;
     cursor: pointer;
     user-select: none;
   }
@@ -374,19 +373,11 @@
   }
   .nfc-xmas-flake {
     position: absolute;
-    top: -14px;
+    top: -12px;
     border-radius: 50%;
-    animation: nfcWhiteBlueSnowFall linear infinite;
-  }
-  .nfc-xmas-flake.is-white {
-    background: #ffffff;
-    border: 1px solid rgba(125, 211, 252, 0.55);
-    box-shadow: 0 2px 8px rgba(2, 132, 199, 0.14);
-  }
-  .nfc-xmas-flake.is-blue {
-    background: #7dd3fc;
-    border: 1px solid rgba(255, 255, 255, 0.8);
-    box-shadow: 0 2px 8px rgba(14, 165, 233, 0.2);
+    background: rgba(255, 250, 235, 0.85);
+    box-shadow: 0 0 8px rgba(253, 224, 71, 0.55);
+    animation: nfcSnowFall linear infinite;
   }
   .nfc-splash-wrap {
     position: relative;
@@ -405,13 +396,12 @@
     pointer-events: none;
   }
   .nfc-splash-ring {
-    border: 2px solid #ffffff;
-    box-shadow: 0 0 0 1.5px rgba(56, 189, 248, 0.45);
-    animation: nfcWhiteBlueBeepA 1.15s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    border: 2px solid rgba(251, 191, 36, 0.85);
+    animation: nfcXmasBeepGold 1.15s cubic-bezier(0.16, 1, 0.3, 1) infinite;
   }
   .nfc-splash-ring-alt {
-    border: 2px solid rgba(2, 132, 199, 0.65);
-    animation: nfcWhiteBlueBeepB 1.15s cubic-bezier(0.16, 1, 0.3, 1) 0.42s infinite;
+    border: 2px solid rgba(248, 113, 113, 0.7);
+    animation: nfcXmasBeepRed 1.15s cubic-bezier(0.16, 1, 0.3, 1) 0.45s infinite;
   }
   .nfc-splash-avatar {
     position: relative;
@@ -423,16 +413,16 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(145deg, #ffffff, #bae6fd);
-    color: #0c4a6e;
+    background: linear-gradient(145deg, #14532d, #7f1d1d);
+    color: #fffbeb;
     font-family: system-ui, -apple-system, sans-serif;
     font-size: 2rem;
     font-weight: 700;
     box-shadow:
-      0 0 0 3px #ffffff,
-      0 0 0 5.5px rgba(56, 189, 248, 0.6),
-      0 14px 32px rgba(2, 132, 199, 0.2);
-    animation: nfcWhiteBluePulse 1.15s ease-in-out infinite;
+      0 0 0 3px rgba(251, 191, 36, 0.85),
+      0 0 24px rgba(251, 191, 36, 0.35),
+      0 14px 36px rgba(0, 0, 0, 0.55);
+    animation: nfcXmasPulse 1.15s ease-in-out infinite;
   }
   .nfc-splash-avatar img {
     width: 100%;
@@ -448,15 +438,14 @@
     border-radius: 999px;
     font-family: system-ui, -apple-system, sans-serif;
     font-size: 0.72rem;
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: #0369a1;
-    background: rgba(255, 255, 255, 0.9);
-    border: 1px solid rgba(56, 189, 248, 0.55);
-    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.1);
+    color: #fde68a;
+    background: rgba(20, 83, 45, 0.55);
+    border: 1px solid rgba(251, 191, 36, 0.35);
   }
-  @keyframes nfcWhiteBlueBeepA {
+  @keyframes nfcXmasBeepGold {
     0% {
       transform: scale(0.96);
       opacity: 0.95;
@@ -466,17 +455,17 @@
       opacity: 0;
     }
   }
-  @keyframes nfcWhiteBlueBeepB {
+  @keyframes nfcXmasBeepRed {
     0% {
       transform: scale(0.96);
-      opacity: 0.85;
+      opacity: 0.8;
     }
     100% {
-      transform: scale(1.38);
+      transform: scale(1.42);
       opacity: 0;
     }
   }
-  @keyframes nfcWhiteBluePulse {
+  @keyframes nfcXmasPulse {
     0%, 100% {
       transform: scale(1);
     }
@@ -484,16 +473,16 @@
       transform: scale(1.05);
     }
   }
-  @keyframes nfcWhiteBlueSnowFall {
+  @keyframes nfcSnowFall {
     0% {
       transform: translateY(-10px) translateX(0);
       opacity: 0;
     }
     15% {
-      opacity: 0.95;
+      opacity: 0.9;
     }
     85% {
-      opacity: 0.9;
+      opacity: 0.85;
     }
     100% {
       transform: translateY(105dvh) translateX(18px);
@@ -522,7 +511,7 @@
     <span class="nfc-splash-ring-alt"></span>
     <div class="nfc-splash-avatar" id="nfcSplashAvatar"></div>
   </div>
-  <span class="nfc-xmas-tag">White &amp; Blue Christmas</span>
+  <span class="nfc-xmas-tag">Season's Greetings</span>
 </div>
 <script id="nfcSplashScript">
 (() => {
@@ -534,8 +523,8 @@
   if (snowBox && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     for (let i = 0; i < 16; i++) {
       const flake = document.createElement("span");
-      flake.className = "nfc-xmas-flake " + (i % 2 === 0 ? "is-white" : "is-blue");
-      const size = 4 + (i % 4) * 1.5;
+      flake.className = "nfc-xmas-flake";
+      const size = 3 + (i % 4) * 1.4;
       flake.style.width = size + "px";
       flake.style.height = size + "px";
       flake.style.left = ((i * 6.3 + 4) % 96) + "%";
@@ -549,7 +538,7 @@
     if (overlay.dataset.dismissed) return;
     overlay.dataset.dismissed = "1";
     overlay.classList.add("is-done");
-    window.setTimeout(() => overlay.remove(), 400);
+    window.setTimeout(() => overlay.remove(), 420);
   };
 
   overlay.addEventListener("click", dismiss, { once: true });
@@ -583,13 +572,6 @@
 })();
 </script>
 
-<div class="nfc-splash-wrap">
-    <span class="nfc-splash-ring"></span>
-    <span class="nfc-splash-ring-alt"></span>
-    <div class="nfc-splash-avatar" id="nfcSplashAvatar"></div>
-  </div>
-  <span class="nfc-xmas-tag">Season's Greetings</span>
-</div>
 </div>
 </div>
 <div class="card-shell" id="cardShell">
