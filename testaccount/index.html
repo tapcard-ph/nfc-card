@@ -339,6 +339,7 @@
 /* === TAPCARD_CENTER_VIEWPORT_END === */
     </style>
 
+
 <style id="nfcSplashStyle">
   #nfcSplashOverlay {
     position: fixed;
@@ -349,9 +350,13 @@
     align-items: center;
     justify-content: center;
     min-height: 100dvh;
-    background: #0b0f17;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 50% 42%, rgba(251, 191, 36, 0.16), transparent 55%),
+      radial-gradient(circle at 20% 80%, rgba(220, 38, 38, 0.14), transparent 50%),
+      linear-gradient(160deg, #071914 0%, #0b221b 55%, #190b12 100%);
     opacity: 1;
-    transition: opacity 0.35s ease, visibility 0.35s ease;
+    transition: opacity 0.38s ease, visibility 0.38s ease;
     cursor: pointer;
     user-select: none;
   }
@@ -360,25 +365,47 @@
     visibility: hidden;
     pointer-events: none;
   }
+  .nfc-xmas-snow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .nfc-xmas-flake {
+    position: absolute;
+    top: -12px;
+    border-radius: 50%;
+    background: rgba(255, 250, 235, 0.85);
+    box-shadow: 0 0 8px rgba(253, 224, 71, 0.55);
+    animation: nfcSnowFall linear infinite;
+  }
   .nfc-splash-wrap {
     position: relative;
-    width: 116px;
-    height: 116px;
+    z-index: 2;
+    width: 120px;
+    height: 120px;
     display: flex;
     align-items: center;
     justify-content: center;
   }
-  .nfc-splash-ring {
+  .nfc-splash-ring,
+  .nfc-splash-ring-alt {
     position: absolute;
     inset: -8px;
     border-radius: 50%;
-    border: 2px solid rgba(56, 189, 248, 0.75);
-    animation: nfcBeepRing 1.15s cubic-bezier(0.16, 1, 0.3, 1) infinite;
     pointer-events: none;
+  }
+  .nfc-splash-ring {
+    border: 2px solid rgba(251, 191, 36, 0.85);
+    animation: nfcXmasBeepGold 1.15s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  }
+  .nfc-splash-ring-alt {
+    border: 2px solid rgba(248, 113, 113, 0.7);
+    animation: nfcXmasBeepRed 1.15s cubic-bezier(0.16, 1, 0.3, 1) 0.45s infinite;
   }
   .nfc-splash-avatar {
     position: relative;
-    z-index: 2;
+    z-index: 3;
     width: 112px;
     height: 112px;
     border-radius: 50%;
@@ -386,13 +413,16 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #162033;
-    color: #f8fafc;
+    background: linear-gradient(145deg, #14532d, #7f1d1d);
+    color: #fffbeb;
     font-family: system-ui, -apple-system, sans-serif;
     font-size: 2rem;
     font-weight: 700;
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.22), 0 14px 36px rgba(0, 0, 0, 0.5);
-    animation: nfcAvatarPulse 1.15s ease-in-out infinite;
+    box-shadow:
+      0 0 0 3px rgba(251, 191, 36, 0.85),
+      0 0 24px rgba(251, 191, 36, 0.35),
+      0 14px 36px rgba(0, 0, 0, 0.55);
+    animation: nfcXmasPulse 1.15s ease-in-out infinite;
   }
   .nfc-splash-avatar img {
     width: 100%;
@@ -400,17 +430,42 @@
     object-fit: cover;
     display: block;
   }
-  @keyframes nfcBeepRing {
+  .nfc-xmas-tag {
+    position: relative;
+    z-index: 2;
+    margin-top: 18px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #fde68a;
+    background: rgba(20, 83, 45, 0.55);
+    border: 1px solid rgba(251, 191, 36, 0.35);
+  }
+  @keyframes nfcXmasBeepGold {
     0% {
-      transform: scale(0.95);
-      opacity: 0.9;
+      transform: scale(0.96);
+      opacity: 0.95;
     }
     100% {
-      transform: scale(1.48);
+      transform: scale(1.52);
       opacity: 0;
     }
   }
-  @keyframes nfcAvatarPulse {
+  @keyframes nfcXmasBeepRed {
+    0% {
+      transform: scale(0.96);
+      opacity: 0.8;
+    }
+    100% {
+      transform: scale(1.42);
+      opacity: 0;
+    }
+  }
+  @keyframes nfcXmasPulse {
     0%, 100% {
       transform: scale(1);
     }
@@ -418,8 +473,27 @@
       transform: scale(1.05);
     }
   }
+  @keyframes nfcSnowFall {
+    0% {
+      transform: translateY(-10px) translateX(0);
+      opacity: 0;
+    }
+    15% {
+      opacity: 0.9;
+    }
+    85% {
+      opacity: 0.85;
+    }
+    100% {
+      transform: translateY(105dvh) translateX(18px);
+      opacity: 0;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
-    .nfc-splash-ring, .nfc-splash-avatar {
+    .nfc-splash-ring,
+    .nfc-splash-ring-alt,
+    .nfc-splash-avatar,
+    .nfc-xmas-flake {
       animation: none;
     }
     #nfcSplashOverlay {
@@ -431,16 +505,34 @@
 <body>
 
 <div id="nfcSplashOverlay" aria-hidden="true">
+  <div class="nfc-xmas-snow" id="nfcXmasSnow"></div>
   <div class="nfc-splash-wrap">
     <span class="nfc-splash-ring"></span>
+    <span class="nfc-splash-ring-alt"></span>
     <div class="nfc-splash-avatar" id="nfcSplashAvatar"></div>
   </div>
+  <span class="nfc-xmas-tag">Season's Greetings</span>
 </div>
 <script id="nfcSplashScript">
 (() => {
   const overlay = document.getElementById("nfcSplashOverlay");
   const avatarBox = document.getElementById("nfcSplashAvatar");
+  const snowBox = document.getElementById("nfcXmasSnow");
   if (!overlay || !avatarBox) return;
+
+  if (snowBox && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    for (let i = 0; i < 16; i++) {
+      const flake = document.createElement("span");
+      flake.className = "nfc-xmas-flake";
+      const size = 3 + (i % 4) * 1.4;
+      flake.style.width = size + "px";
+      flake.style.height = size + "px";
+      flake.style.left = ((i * 6.3 + 4) % 96) + "%";
+      flake.style.animationDuration = (2.2 + (i % 5) * 0.45) + "s";
+      flake.style.animationDelay = ((i % 6) * -0.45) + "s";
+      snowBox.appendChild(flake);
+    }
+  }
 
   const dismiss = () => {
     if (overlay.dataset.dismissed) return;
@@ -473,13 +565,16 @@
       avatarBox.textContent = initials;
     }
 
-    window.setTimeout(dismiss, 1200);
+    window.setTimeout(dismiss, 1250);
   }, { once: true });
 
-  window.setTimeout(dismiss, 2200);
+  window.setTimeout(dismiss, 2300);
 })();
 </script>
-  <div class="card-shell" id="cardShell">
+
+</div>
+</div>
+<div class="card-shell" id="cardShell">
     <main class="card" id="cardSurface">
       <div class="avatar-ring"><div class="avatar"><img src="profile.jpg?v=1797255867716" alt="Rabbit Matter" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" /></div></div>
       <h1>Rabbit Matter</h1>
