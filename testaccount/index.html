@@ -20,7 +20,7 @@
       display: flex; justify-content: center; align-items: center; padding: 24px 14px; color: var(--text-main); perspective: 1100px;
     }
     .card-shell { width: 100%; max-width: 420px; transform-style: preserve-3d; transition: transform 0.18s ease-out; }
-    .card { position: relative; width: 100%; background: linear-gradient(rgba(9, 13, 22, 0.56), rgba(9, 13, 22, 0.74)), url('bg.jpg?v=1797255716605') center / cover no-repeat; border: 1px solid var(--border-subtle);  padding: 30px 22px 26px; text-align: center; box-shadow: 0 28px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18); overflow: hidden; }
+    .card { position: relative; width: 100%; background: linear-gradient(rgba(9, 13, 22, 0.56), rgba(9, 13, 22, 0.74)), url('bg.jpg?v=1797255867716') center / cover no-repeat; border: 1px solid var(--border-subtle);  padding: 30px 22px 26px; text-align: center; box-shadow: 0 28px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18); overflow: hidden; }
     .card::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle 240px at var(--mx) var(--my), rgba(255, 255, 255, 0.13), transparent 75%); pointer-events: none; opacity: 0; transition: opacity 0.25s ease; }
     .card:hover::before { opacity: 1; }
     .avatar-ring { width: 102px; height: 102px; border-radius: 50%; margin: 0 auto 14px; padding: 3px; background: linear-gradient(135deg, var(--accent), #34d399, var(--accent)); box-shadow: 0 0 24px rgba(56, 189, 248, 0.35); }
@@ -342,7 +342,7 @@
 <body>
   <div class="card-shell" id="cardShell">
     <main class="card" id="cardSurface">
-      <div class="avatar-ring"><div class="avatar"><img src="profile.jpg?v=1797255716605" alt="Rabbit Matter" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" /></div></div>
+      <div class="avatar-ring"><div class="avatar"><img src="profile.jpg?v=1797255867716" alt="Rabbit Matter" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" /></div></div>
       <h1>Rabbit Matter</h1>
       
       
@@ -352,7 +352,7 @@
       
       <div class="cta-row">
         <button type="button" class="btn-save" id="saveVcfBtn">Save to Contacts</button>
-        <button type="button" class="btn-cv" id="openCvModalBtn">View CV</button>
+        
       </div>
       
       <div class="links"></div>
@@ -390,18 +390,9 @@
     </div>
   </div>
   
-  <div id="cvPreviewModal" style="display:none;position:fixed;inset:0;background:rgba(4,7,15,0.82);backdrop-filter:blur(6px);z-index:80;align-items:center;justify-content:center;padding:16px;">
-    <div style="width:100%;max-width:540px;max-height:88vh;background:#0f172a;color:#f8fafc;border:1px solid rgba(255,255,255,0.18);padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,0.75);">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-        <strong style="font-size:0.95rem;">Resume.pdf</strong>
-        <button type="button" id="closeCvModalBtn" style="background:none;border:none;color:#94a3b8;font-size:1.4rem;cursor:pointer;line-height:1;">&times;</button>
-      </div>
-      <iframe src="cv.pdf?v=1797255716605" title="CV Preview" style="width:100%;height:65vh;border:none;background:#fff;"></iframe>
-    </div>
-  </div>
-  <script id="card-data" type="application/json">{"accentColor":"#38bdf8","buttonColor":"#1d4ed8","bgColor":"#064e3b","hasBgImage":true,"hasUploadedMusic":false,"hasUploadedCv":true,"cvExt":"pdf","cvFileName":"Resume.pdf","musicTitle":"Playing Music","musicUrl":"","firstName":"Rabbit","lastName":"Matter","fullName":"Rabbit Matter","initials":"RM","role":"","organization":"","location":"","availability":"","education":"","skills":"","bio":"","cvPreviewUrl":"cv.pdf?v=1797255716605","projects":[],"phone":"","email":"","viber":"","telegram":"","websiteLabel":"Website","website":"","facebook":"","instagram":"","linkedin":"","discordLabel":"Discord","discordUrl":"","tiktok":"","hasPhoto":true}</script>
+  <script id="card-data" type="application/json">{"accentColor":"#38bdf8","buttonColor":"#1d4ed8","bgColor":"#064e3b","hasBgImage":true,"hasUploadedMusic":false,"hasUploadedCv":false,"cvExt":"","cvFileName":"","musicTitle":"Playing Music","musicUrl":"","firstName":"Rabbit","lastName":"Matter","fullName":"Rabbit Matter","initials":"RM","role":"","organization":"","location":"","availability":"","education":"","skills":"","bio":"","cvPreviewUrl":"","projects":[],"phone":"","email":"","viber":"","telegram":"","websiteLabel":"Website","website":"","facebook":"","instagram":"","linkedin":"","discordLabel":"Discord","discordUrl":"","tiktok":"","hasPhoto":true}</script>
   <script>
-    const PROFILE = {"slug":"testaccount","leadNotifyKey":"970751d8-e8d6-4c73-ba1d-310383c43ae6","leadsScriptUrl":"https://script.google.com/macros/s/AKfycbw1UB2GuWR7wBRZBwnXmJJUY8tcj-q2dAB-yNBMv4t4GPPLaWd62SOxlkhTlCyPGsAm/exec","firstName":"Rabbit","lastName":"Matter","fullName":"Rabbit Matter","avatarUrl":"profile.jpg?v=1797255716605","bgUrl":"bg.jpg?v=1797255716605","bgColor":"#064e3b","cardTextColor":"#f8fafc","cardMutedColor":"#94a3b8","cardBorderColor":"rgba(255, 255, 255, 0.14)","buttonColor":"#1d4ed8","buttonTextColor":"#f8fafc","musicSrc":"","musicTitle":"Playing Music","initials":"RM","role":"","organization":"","location":"","availability":"","education":"","skillList":[],"bio":"","cvPreviewUrl":"cv.pdf?v=1797255716605","cvFileName":"Resume.pdf","cvExt":"pdf","projects":[],"phone":"","email":"","links":[]};
+    const PROFILE = {"slug":"testaccount","leadNotifyKey":"970751d8-e8d6-4c73-ba1d-310383c43ae6","leadsScriptUrl":"https://script.google.com/macros/s/AKfycbw1UB2GuWR7wBRZBwnXmJJUY8tcj-q2dAB-yNBMv4t4GPPLaWd62SOxlkhTlCyPGsAm/exec","firstName":"Rabbit","lastName":"Matter","fullName":"Rabbit Matter","avatarUrl":"profile.jpg?v=1797255867716","bgUrl":"bg.jpg?v=1797255867716","bgColor":"#064e3b","cardTextColor":"#f8fafc","cardMutedColor":"#94a3b8","cardBorderColor":"rgba(255, 255, 255, 0.14)","buttonColor":"#1d4ed8","buttonTextColor":"#f8fafc","musicSrc":"","musicTitle":"Playing Music","initials":"RM","role":"","organization":"","location":"","availability":"","education":"","skillList":[],"bio":"","cvPreviewUrl":"","cvFileName":"","cvExt":"","projects":[],"phone":"","email":"","links":[]};
     const shell = document.getElementById("cardShell");
     const surface = document.getElementById("cardSurface");
     if (shell && surface) {
