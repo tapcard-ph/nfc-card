@@ -358,8 +358,51 @@
       .hero-grid { grid-template-columns: 1fr; }
     }
   </style>
+
+<style id="tapcardLogoStyle">
+  #tapcardLogoMount {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px 16px 8px;
+  }
+  .tapcard-logo-plate {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: min(92vw, 340px);
+    padding: 10px 14px;
+    border-radius: 20px;
+    background: #ffffff;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+  }
+  .tapcard-logo-plate img {
+    display: block;
+    width: 100%;
+    max-width: 290px;
+    height: auto;
+    border-radius: 12px;
+  }
+</style>
 </head>
 <body>
+
+<div id="tapcardLogoMount">
+  <div class="tapcard-logo-plate">
+    <img id="tapcardLogoImg" src="./tapcard-ph-logo.png" alt="TapCard PH — ONE TAP. ENDLESS CONNECTIONS." />
+  </div>
+</div>
+<script id="tapcardLogoScript">
+(() => {
+  const img = document.getElementById("tapcardLogoImg");
+  const mount = document.getElementById("tapcardLogoMount");
+  if (!img || !mount) return;
+  img.addEventListener("error", () => {
+    mount.style.display = "none";
+  }, { once: true });
+})();
+</script>
   <div class="container">
     <header class="topbar">
       <a class="brand" href="./">
