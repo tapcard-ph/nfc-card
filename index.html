@@ -359,33 +359,6 @@
     }
   </style>
 
-<style id="tapcardLogoStyle">
-  #tapcardLogoMount {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 20px 16px 8px;
-  }
-  .tapcard-logo-plate {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    max-width: min(92vw, 340px);
-    padding: 10px 14px;
-    border-radius: 20px;
-    background: #ffffff;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
-    border: 1px solid rgba(15, 23, 42, 0.08);
-  }
-  .tapcard-logo-plate img {
-    display: block;
-    width: 100%;
-    max-width: 290px;
-    height: auto;
-    border-radius: 12px;
-  }
-</style>
-
 <style id="tapcardTaglineStyle">
   #tapcardTaglineText {
     margin: 4px auto 14px;
@@ -398,26 +371,28 @@
     text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
   }
 </style>
+
+<style id="tapcardPreviewLogoStyle">
+  .tapcard-preview-logo-only {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+    margin: auto;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 12px;
+    box-sizing: border-box;
+  }
+</style>
 </head>
 <body>
 
-<div id="tapcardLogoMount">
-  <div class="tapcard-logo-plate">
-    <img id="tapcardLogoImg" src="./tapcard-ph-logo.png" alt="TapCard PH — One Tap. Endless Connections." />
-  </div>
-</div>
 <p id="tapcardTaglineText">One Tap. Endless Connections.</p>
-<script id="tapcardLogoScript">
-(() => {
-  const img = document.getElementById("tapcardLogoImg");
-  const mount = document.getElementById("tapcardLogoMount");
-  if (!img || !mount) return;
-  img.addEventListener("error", () => {
-    mount.style.display = "none";
-  }, { once: true });
-})();
-</script>
-  <div class="container">
+<div class="container">
     <header class="topbar">
       <a class="brand" href="./">
         <span class="pulse-ring" aria-hidden="true"></span>
@@ -591,5 +566,50 @@
       }
     })();
   </script>
+
+<script id="tapcardPreviewLogoScript">
+(() => {
+  const replacePreviewContent = () => {
+    const candidates = Array.from(
+      document.querySelectorAll(
+        "#tapPreview, .tap-preview, .preview-card, .nfc-preview, [data-preview]"
+      )
+    );
+
+    let target = candidates[0] || null;
+
+    // Fallback: locate the container near the "Interactive Tap Preview" heading/label
+    if (!target) {
+      const label = Array.from(document.querySelectorAll("h1,h2,h3,h4,p,span,div")).find(
+        (el) => /interactives+taps+preview/i.test((el.textContent || "").trim()) && el.children.length === 0
+      );
+      if (label) {
+        target =
+          label.nextElementSibling ||
+          (label.parentElement && label.parentElement.querySelector(".card, .preview, [class*='preview']"));
+      }
+    }
+
+    if (!target) return;
+
+    target.innerHTML = "";
+    target.style.display = "flex";
+    target.style.alignItems = "center";
+    target.style.justifyContent = "center";
+
+    const img = document.createElement("img");
+    img.src = "./tapcard-ph-logo.png?v=" + Date.now();
+    img.alt = "TapCard PH — One Tap. Endless Connections.";
+    img.className = "tapcard-preview-logo-only";
+    target.appendChild(img);
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", replacePreviewContent, { once: true });
+  } else {
+    replacePreviewContent();
+  }
+})();
+</script>
 </body>
 </html>
