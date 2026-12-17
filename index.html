@@ -3,19 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TapCard PH — ONE TAP. ENDLESS CONNECTIONS.</title>
+  <title>TapCard PH</title>
   <style>
     :root {
       --bg: #070d19;
       --surface: rgba(15, 25, 45, 0.92);
-      --surface-soft: rgba(255, 255, 255, 0.05);
       --border: rgba(255, 255, 255, 0.12);
       --text: #f8fafc;
       --muted: #cbd5e1;
-      --royal: #1d4ed8;
-      --cyan: #22d3ee;
-      --crimson: #dc2626;
-      --gold: #facc15;
+      --accent: #38bdf8;
     }
 
     * {
@@ -29,243 +25,129 @@
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: var(--text);
       background:
-        radial-gradient(circle at 50% 0%, rgba(29, 78, 216, 0.24), transparent 55%),
-        radial-gradient(circle at 85% 20%, rgba(220, 38, 38, 0.14), transparent 45%),
+        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.18), transparent 55%),
         var(--bg);
     }
 
-    .page-wrap {
-      max-width: 780px;
+    .wrap {
+      max-width: 560px;
       margin: 0 auto;
-      padding: 36px 18px 56px;
+      padding: 44px 18px 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
     }
 
-    .hero-card {
+    .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 26px;
-      padding: 28px 22px;
-      text-align: center;
-      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.45);
-    }
-
-    .logo-frame {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: min(100%, 360px);
-      padding: 16px 20px;
-      border-radius: 22px;
-      background: #ffffff;
-      border: 3px solid transparent;
-      background-image:
-        linear-gradient(#ffffff, #ffffff),
-        linear-gradient(135deg, var(--cyan), var(--royal));
-      background-origin: border-box;
-      background-clip: padding-box, border-box;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
-    }
-
-    .logo-wordmark {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      line-height: 1;
-    }
-
-    .logo-top {
-      display: inline-flex;
-      align-items: baseline;
-      gap: 6px;
-      font-weight: 900;
-      letter-spacing: -0.02em;
-    }
-
-    .logo-tapcard {
-      position: relative;
-      font-size: 2rem;
-      color: var(--royal);
-      -webkit-text-stroke: 1px #0f172a;
-    }
-
-    .nfc-waves {
-      position: absolute;
-      top: -11px;
-      right: 14px;
-      width: 18px;
-      height: 14px;
-      color: var(--royal);
-    }
-
-    .logo-ph {
-      font-size: 1.55rem;
-      color: var(--crimson);
-      -webkit-text-stroke: 1px #0f172a;
-    }
-
-    .logo-tagline {
-      font-size: 0.68rem;
-      font-weight: 800;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: #0f172a;
-      background: var(--gold);
-      padding: 3px 8px;
-      border-radius: 999px;
+      padding: 26px 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.42);
     }
 
     h1 {
-      margin: 18px 0 8px;
-      font-size: clamp(1.5rem, 4vw, 2.05rem);
+      margin: 0 0 12px;
+      font-size: 1.45rem;
       font-weight: 800;
       letter-spacing: -0.02em;
     }
 
-    .lead {
-      margin: 0 auto;
-      max-width: 580px;
-      font-size: 0.96rem;
-      line-height: 1.6;
+    p {
+      margin: 0;
+      font-size: 0.95rem;
+      line-height: 1.65;
       color: var(--muted);
     }
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 16px;
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
       margin-top: 20px;
     }
 
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 20px;
-    }
-
-    .panel h2 {
-      margin: 0 0 10px;
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--cyan);
-    }
-
-    .panel p {
-      margin: 0 0 10px;
-      font-size: 0.9rem;
-      line-height: 1.55;
-      color: var(--muted);
-    }
-
-    .panel p:last-child {
-      margin-bottom: 0;
-    }
-
-    ul {
-      margin: 0;
-      padding-left: 18px;
-      color: var(--muted);
-      font-size: 0.9rem;
-      line-height: 1.6;
-    }
-
-    li + li {
-      margin-top: 6px;
-    }
-
-    .swatches {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    .swatch {
+    .btn {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      font-size: 0.78rem;
-      color: var(--text);
+      justify-content: center;
+      padding: 11px 16px;
+      border-radius: 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
     }
 
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
+    .btn-primary {
+      background: var(--accent);
+      color: #071324;
+      border: 1px solid var(--accent);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.24);
+      transform: translateY(-1px);
+    }
+
+    .creator-box {
+      display: none;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .creator-box.is-open {
+      display: block;
     }
   </style>
 </head>
 <body>
-  <main class="page-wrap">
-    <section class="hero-card">
-      <div class="logo-frame" aria-label="TapCard PH">
-        <div class="logo-wordmark">
-          <div class="logo-top">
-            <span class="logo-tapcard">
-              <svg class="nfc-waves" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
-                <path d="M5 18a9 9 0 0 1 14 0" />
-                <path d="M8.5 20.5a5 5 0 0 1 7 0" />
-              </svg>
-              TapCard
-            </span>
-            <span class="logo-ph">PH</span>
-          </div>
-          <span class="logo-tagline">ONE TAP. ENDLESS CONNECTIONS.</span>
-        </div>
+  <main class="wrap">
+    <section class="card">
+      <h1>Why I Made These NFC Cards</h1>
+      <p>
+        I made these NFC cards to replace single-use paper cards with a faster, cleaner way to share contact links and profiles with a single tap—without paying recurring monthly subscription fees or reprinting cards every time details change.
+      </p>
+
+      <div class="actions">
+        <a class="btn btn-primary" href="./edit.html">Friends Edit Portal</a>
+        <button class="btn btn-ghost" type="button" id="creatorToggle" aria-expanded="false" aria-controls="creatorInfo">
+          Created by
+        </button>
       </div>
 
-      <h1>TapCard PH</h1>
-      <p class="lead">
-        Built as a modern NFC business card concept to replace disposable paper cards—making networking instant, seamless, and always up-to-date.
-      </p>
+      <div class="creator-box" id="creatorInfo">
+        Created by <strong>Andy</strong> (Andrian Pineda Allones) — TapCard PH.
+      </div>
     </section>
-
-    <div class="grid">
-      <section class="panel">
-        <h2>Brand Name &amp; Identity</h2>
-        <p>
-          <strong>Slogan:</strong> ONE TAP. ENDLESS CONNECTIONS.
-        </p>
-        <p>
-          <strong>Logo &amp; Colors:</strong> Rounded-rectangle card emblem with a cyan-to-blue gradient border on white, royal blue outlined <em>TapCard</em> with NFC waves above the <em>C</em>, crimson-red outlined <em>PH</em>, and golden-yellow tagline inspired by the Philippine flag colors.
-        </p>
-        <div class="swatches">
-          <span class="swatch"><span class="dot" style="background:#1d4ed8"></span>Royal Blue</span>
-          <span class="swatch"><span class="dot" style="background:#dc2626"></span>Crimson Red</span>
-          <span class="swatch"><span class="dot" style="background:#facc15"></span>Golden Yellow</span>
-          <span class="swatch"><span class="dot" style="background:#22d3ee"></span>Cyan Accent</span>
-        </div>
-      </section>
-
-      <section class="panel">
-        <h2>Target Market</h2>
-        <ul>
-          <li><strong>Corporate Professionals:</strong> Share contact details quickly and cleanly during meetings and events.</li>
-          <li><strong>Freelancers:</strong> Consolidate portfolios, links, and contact channels in one tap.</li>
-          <li><strong>Students:</strong> Network easily for orgs, internships, and projects without recurring subscription fees.</li>
-        </ul>
-      </section>
-
-      <section class="panel">
-        <h2>Brand Positioning</h2>
-        <p>
-          Positioned around <strong>durability</strong>, <strong>dual-format flexibility</strong>, and <strong>local accessibility</strong> in the Philippines—replacing single-use paper cards and avoiding monthly subscription lock-in while keeping shared details current.
-        </p>
-      </section>
-
-      <section class="panel">
-        <h2>Loyalty &amp; Brand Strategy</h2>
-        <ul>
-          <li><strong>Building Loyalty:</strong> Bulk team packages, accessory upgrades, and referral rewards.</li>
-          <li><strong>Ongoing Strategy:</strong> Continuous digital profile updates paired with hardware that adapts as mobile NFC technology evolves.</li>
-        </ul>
-      </section>
-    </div>
   </main>
+
+  <script>
+    (() => {
+      const btn = document.getElementById("creatorToggle");
+      const box = document.getElementById("creatorInfo");
+      if (!btn || !box) return;
+      btn.addEventListener("click", () => {
+        const open = box.classList.toggle("is-open");
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+    })();
+  </script>
 </body>
 </html>
