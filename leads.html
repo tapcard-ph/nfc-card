@@ -200,12 +200,13 @@
 
     const params = new URLSearchParams(window.location.search);
     const initialSlug = (params.get("id") || "").trim().toLowerCase().replace(/[^a-z0-9-_]/g, "");
+    const cardBadgeEl = document.getElementById("cardBadge");
     if (initialSlug) {
       currentSlug = initialSlug;
-      document.getElementById("cardBadge").textContent = "Card: " + initialSlug;
+      if (cardBadgeEl) cardBadgeEl.textContent = "Card: " + initialSlug;
       syncChangePasswordLink(initialSlug);
     } else {
-      document.getElementById("cardBadge").style.display = "none";
+      if (cardBadgeEl) cardBadgeEl.style.display = "none";
       document.getElementById("cardIdWrap").style.display = "block";
     }
 
