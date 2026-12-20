@@ -182,9 +182,9 @@
     </div>
 
     <div class="field">
-      <label for="ghToken">GitHub Fine-Grained Token (Saved in this browser) *</label>
+      <label for="ghToken">GitHub Fine-Grained Token (Not saved) *</label>
       <input type="password" id="ghToken" placeholder="github_pat_..." />
-      <div class="hint">Encrypted inside the invite link so your raw token is never exposed.</div>
+      <div class="hint">Anyone with this invite link can decrypt it — send it privately and never share it publicly.</div>
     </div>
 
     <div class="field">
@@ -206,7 +206,8 @@
   </main>
 
   <script>
-    ["ghOwner", "ghRepo", "ghToken", "notifyKey"].forEach(id => {
+    localStorage.removeItem("nfc_builder_ghToken");
+    ["ghOwner", "ghRepo", "notifyKey"].forEach(id => {
       const saved = localStorage.getItem("nfc_builder_" + id);
       if (saved) document.getElementById(id).value = saved;
     });
@@ -238,7 +239,6 @@
 
       localStorage.setItem("nfc_builder_ghOwner", owner);
       localStorage.setItem("nfc_builder_ghRepo", repo);
-      localStorage.setItem("nfc_builder_ghToken", token);
       localStorage.setItem("nfc_builder_notifyKey", notifyKey);
 
       const rawKeyBytes = crypto.getRandomValues(new Uint8Array(32));
