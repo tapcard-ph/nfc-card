@@ -675,6 +675,8 @@
       newPhotoBase64: "",
       hasExistingBg: false,
       newBgBase64: "",
+      newBgExt: "",
+      bgExt: "jpg",
       hasUploadedMusic: false,
       newMusicBase64: "",
       hasUploadedCv: false,
@@ -1234,7 +1236,7 @@
 
       if (hasBg && slug) {
         bgPreview.style.background = colorVal;
-        bgPreview.innerHTML = `<img src="./${slug}/bg.jpg?t=${Date.now()}" alt="BG" onerror="this.parentElement.textContent='Color'" />`;
+        bgPreview.innerHTML = `<img src="./${slug}/bg.${state.bgExt || "jpg"}?t=${Date.now()}" alt="BG" onerror="this.parentElement.textContent='Color'" />`;
         clearBgBtn.style.display = "inline-block";
       } else {
         bgPreview.style.background = colorVal;
@@ -1295,6 +1297,7 @@
       }
 
       state.hasExistingBg = Boolean(saved.hasBgImage);
+      state.bgExt = saved.bgExt || "jpg";
       updateBgPreview(slug, state.hasExistingBg);
 
       state.hasUploadedMusic = Boolean(saved.hasUploadedMusic);
@@ -1395,6 +1398,18 @@
     document.getElementById("bgInput").addEventListener("change", (e) => {
       const file = e.target.files[0];
       if (!file) return;
+      if (file.type === "image/gif" || /\.gif$/i.test(file.name)) {
+        if (file.size > 5 * 1024 * 1024) { alert("Please choose a GIF smaller than 5 MB so your card loads fast."); e.target.value = ""; return; }
+        const gifReader = new FileReader();
+        gifReader.onload = (ev) => {
+          state.newBgBase64 = String(ev.target.result).split(",")[1];
+          state.newBgExt = "gif";
+          document.getElementById("bgPreview").innerHTML = '<img src="' + ev.target.result + '" alt="BG Preview" />';
+          document.getElementById("clearBgBtn").style.display = "inline-block";
+        };
+        gifReader.readAsDataURL(file);
+        return;
+      }
       const reader = new FileReader();
       reader.onload = (ev) => {
         const img = new Image();
@@ -1408,6 +1423,7 @@
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
           const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
           state.newBgBase64 = dataUrl.split(",")[1];
+          state.newBgExt = "jpg";
           document.getElementById("bgPreview").innerHTML = `<img src="${dataUrl}" alt="BG Preview" />`;
           document.getElementById("clearBgBtn").style.display = "inline-block";
         };
@@ -1418,6 +1434,7 @@
 
     document.getElementById("clearBgBtn").addEventListener("click", () => {
       state.newBgBase64 = "";
+      state.newBgExt = "";
       state.hasExistingBg = false;
       document.getElementById("bgInput").value = "";
       updateBgPreview(state.slug, false);
@@ -1546,11 +1563,13 @@
       const bgColor = document.getElementById("bgColor").value;
       const cardLight = !hasBgImage && isLightColor(bgColor);
 
+      const bgExt = state.newBgExt || state.bgExt || "jpg";
       const rawForm = {
         accentColor,
         buttonColor,
         bgColor,
         hasBgImage,
+        bgExt,
         hasUploadedMusic,
         hasUploadedCv,
         cvExt,
@@ -1587,7 +1606,7 @@
         lastName: rawForm.lastName,
         fullName: rawForm.fullName,
         avatarUrl: hasPhoto ? `profile.jpg?v=${Date.now()}` : "",
-        bgUrl: hasBgImage ? `bg.jpg?v=${Date.now()}` : "",
+        bgUrl: hasBgImage ? `bg.${bgExt}?v=${Date.now()}` : "",
         bgColor,
         cardTextColor: cardLight ? "#0f172a" : "#f8fafc",
         cardMutedColor: cardLight ? "#475569" : "#94a3b8",
@@ -2707,12 +2726,14 @@
             owner: state.owner,
             repo: state.repo,
             token: state.token,
-            path: `${state.slug}/bg.jpg`,
+            path: `${state.slug}/bg.${state.newBgExt || "jpg"}`,
             base64Content: state.newBgBase64,
             message: `Update background image for ${state.slug}`
           });
           state.hasExistingBg = true;
+          state.bgExt = state.newBgExt || "jpg";
           state.newBgBase64 = "";
+          state.newBgExt = "";
         }
 
         if (state.newMusicBase64) {
