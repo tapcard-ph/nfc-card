@@ -536,6 +536,63 @@
   }
   @media (prefers-reduced-motion: reduce) { .chip { animation:none; } }
 </style>
+<style id="tapcardTrends2026">
+  /* Aurora mesh background, slowly drifting */
+  body::before {
+    content: ""; position: fixed; inset: -20%; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(40% 32% at 18% 22%, rgba(56,189,248,.20), transparent 70%),
+      radial-gradient(36% 30% at 82% 18%, rgba(236,72,153,.16), transparent 70%),
+      radial-gradient(42% 34% at 78% 82%, rgba(139,92,246,.18), transparent 70%),
+      radial-gradient(34% 28% at 14% 84%, rgba(16,185,129,.15), transparent 70%);
+    animation: tcAurora 22s ease-in-out infinite alternate;
+  }
+  @keyframes tcAurora { from { transform: translate3d(-2%,-1%,0) scale(1); } to { transform: translate3d(2%,2%,0) scale(1.08); } }
+  /* Glassmorphism 2.0 panels */
+  .hero, .sim-box, .purpose-card, .step-card {
+    background: rgba(15,23,42,.55) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%);
+    border: 1px solid rgba(255,255,255,.14) !important;
+  }
+  /* Sticky glass nav */
+  .topbar {
+    position: sticky; top: 12px; z-index: 50; border-radius: 999px; padding: 10px 18px;
+    background: rgba(7,11,20,.55); -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
+    border: 1px solid rgba(255,255,255,.12);
+  }
+  /* Kinetic gradient headline */
+  h1 .grad { background-size: 220% auto !important; animation: tcKinetic 6s linear infinite; }
+  @keyframes tcKinetic { to { background-position: 220% center; } }
+  /* Feature marquee */
+  .tc-marquee { overflow: hidden; margin: 26px 0 6px; -webkit-mask-image: linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent); mask-image: linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent); }
+  .tc-marquee-track { display: flex; gap: 34px; width: max-content; animation: tcMarquee 26s linear infinite; font-weight: 700; letter-spacing: .04em; color: #cbd5e1; white-space: nowrap; }
+  @keyframes tcMarquee { to { transform: translateX(-50%); } }
+  /* Bento grid */
+  .tc-bento { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-top: 18px; }
+  .tc-tile {
+    border-radius: 22px; padding: 20px; color: #e2e8f0; text-align: left;
+    background: rgba(15,23,42,.55); -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%);
+    border: 1px solid rgba(255,255,255,.14); transition: transform .25s ease, border-color .25s ease;
+  }
+  .tc-tile:hover { transform: translateY(-4px); border-color: rgba(255,255,255,.35); }
+  .tc-tile h3 { margin: 8px 0 6px; font-size: 1.05rem; color: #f8fafc; }
+  .tc-tile p { margin: 0; font-size: .9rem; line-height: 1.5; color: #cbd5e1; }
+  .tc-tile .tc-ico { font-size: 1.6rem; }
+  .tc-wide { grid-column: span 2; } .tc-tall { grid-row: span 2; }
+  .tc-g1 { background: linear-gradient(140deg, rgba(56,189,248,.28), rgba(15,23,42,.55) 65%); }
+  .tc-g2 { background: linear-gradient(140deg, rgba(236,72,153,.26), rgba(15,23,42,.55) 65%); }
+  .tc-g3 { background: linear-gradient(140deg, rgba(16,185,129,.26), rgba(15,23,42,.55) 65%); }
+  .tc-g4 { background: linear-gradient(140deg, rgba(245,158,11,.26), rgba(15,23,42,.55) 65%); }
+  .tc-g5 { background: linear-gradient(140deg, rgba(139,92,246,.28), rgba(15,23,42,.55) 65%); }
+  @media (max-width: 760px) { .tc-bento { grid-template-columns: repeat(2,1fr); } .tc-wide { grid-column: span 2; } .tc-tall { grid-row: auto; } }
+  /* Scroll reveal */
+  .tc-reveal { opacity: 0; transform: translateY(22px); transition: opacity .6s ease, transform .6s ease; }
+  .tc-reveal.tc-in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    body::before, h1 .grad, .tc-marquee-track { animation: none !important; }
+    .tc-reveal { opacity: 1; transform: none; transition: none; }
+  }
+</style>
 </head>
 <body>
 
@@ -645,6 +702,23 @@
       </div>
     </section>
 
+
+        <div class="tc-marquee" aria-hidden="true"><div class="tc-marquee-track">
+      <span>📇 Tap</span><span>📲 Scan</span><span>💾 Save Contact</span><span>🤝 Share Back</span><span>🎁 Made for Friends</span><span>🔐 Email-Code Privacy</span><span>✏️ Edit Anytime</span><span>🎄 Seasonal Splash</span>
+      <span>📇 Tap</span><span>📲 Scan</span><span>💾 Save Contact</span><span>🤝 Share Back</span><span>🎁 Made for Friends</span><span>🔐 Email-Code Privacy</span><span>✏️ Edit Anytime</span><span>🎄 Seasonal Splash</span>
+    </div></div>
+
+    <section aria-labelledby="bentoHeading">
+      <div class="section-title" id="bentoHeading">Everything in One Tap</div>
+      <div class="tc-bento">
+        <div class="tc-tile tc-wide tc-g1"><div class="tc-ico">📇</div><h3>Save contact in one tap</h3><p>Name, number, email and socials land straight in their phone — no typing, no lost paper cards.</p></div>
+        <div class="tc-tile tc-g2"><div class="tc-ico">🤝</div><h3>Share info back</h3><p>They can send their details to you in return.</p></div>
+        <div class="tc-tile tc-g3"><div class="tc-ico">📲</div><h3>QR fallback</h3><p>No NFC? Scan the QR or open the link instead.</p></div>
+        <div class="tc-tile tc-g4"><div class="tc-ico">🎄</div><h3>Seasonal splash</h3><p>The loading screen re-themes itself per season — Christmas, New Year, Valentine's and more.</p></div>
+        <div class="tc-tile tc-g5"><div class="tc-ico">🔐</div><h3>Private by design</h3><p>Captured contacts open only with a code emailed to the card owner.</p></div>
+        <div class="tc-tile tc-wide tc-g3"><div class="tc-ico">✏️</div><h3>Edit anytime</h3><p>New number or new job? Update it in the portal and the same physical card shows the new info.</p></div>
+      </div>
+    </section>
 
     <section aria-labelledby="gotYourCardHeading" id="got-your-card">
       <div class="section-title" id="gotYourCardHeading">Got Your Card? Start Here</div>
@@ -820,6 +894,16 @@
   } else {
     replacePreviewContent();
   }
+})();
+</script>
+<script id="tapcardTrendsScript">
+(() => {
+  const els = document.querySelectorAll(".purpose-card, .step-card, .tc-tile, .sim-box");
+  if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("tc-in"); io.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  els.forEach((el, i) => { el.classList.add("tc-reveal"); el.style.transitionDelay = (i % 4) * 70 + "ms"; io.observe(el); });
 })();
 </script>
 </body>
