@@ -603,7 +603,6 @@
         <span>TapCard</span>
       </a>
       <nav class="nav-links" aria-label="Primary Navigation">
-        <a class="nav-link" href="#what-is-this-for">What It's For</a>
         <a class="nav-link" href="#got-your-card">Got Your Card?</a>
         <a class="nav-link" href="./allonesandrian/">Live Card</a>
         <a class="nav-link" href="./portal.html">Editor Portal</a>
@@ -633,80 +632,26 @@
         <div>
           <div class="sim-header">
             <span class="sim-title">Interactive Tap Preview</span>
-            <span class="gif-pill">LIVE ANIMATION</span>
           </div>
         </div>
 
         <div class="tap-stage" id="tapStage">
           <div class="wave-anim" id="waveLabel">
             <span class="bars" aria-hidden="true"><span></span><span></span><span></span></span>
-            <span id="tapModeBadge">NTAG215 Smart Card Ready</span>
+            <span id="tapModeBadge">Tap to open my card</span>
           </div>
           <div>
             <img class="sim-avatar" src="./allonesandrian/profile.jpg" alt="Andrian P. Allones" />
             <div class="sim-output-title" id="simTitle">Andrian P. Allones</div>
-            <div class="sim-output-desc" id="simDesc">Tapping opens /allonesandrian/ with one-tap Save to Contacts (.vcf), View CV modal, and Featured Projects (2).</div>
+            <div class="sim-output-desc" id="simDesc">One tap opens my card — save my contact, view my CV and projects, and share your info back.</div>
           </div>
-        </div>
-
-        <div class="mode-pills" role="tablist" aria-label="Tap Scenarios">
-          <button type="button" class="mode-btn active" data-mode="ntag">NTAG215 Tap</button>
-          <button type="button" class="mode-btn" data-mode="hce">Android NFC</button>
-          <button type="button" class="mode-btn" data-mode="gift">Friend Gift</button>
         </div>
 
         <div class="sim-actions">
           <button type="button" class="btn btn-secondary" id="simulateTapBtn" style="padding:9px 14px;font-size:0.8rem;">Simulate Tap</button>
-          <button type="button" class="btn btn-secondary" id="copyCardUrlBtn" style="padding:9px 14px;font-size:0.8rem;">Copy Card Link</button>
         </div>
-        <div class="copy-feedback" id="copyFeedback" role="status" aria-live="polite"></div>
       </aside>
     </section>
-
-    <section class="purpose-panel" id="what-is-this-for" aria-labelledby="purposeHeading">
-      <div class="section-title" id="purposeHeading">What Is This Project For?</div>
-      <div class="purpose-grid">
-        <article class="purpose-card">
-          <h3>Personal NFC Identity</h3>
-          <p>Turns an NTAG215 smart card or Android NFC tap into a complete digital card with one-tap .vcf saving, CV viewing, and featured projects.</p>
-        </article>
-        <article class="purpose-card">
-          <h3>Personalized Gifts for Friends</h3>
-          <p>Creates custom, tailored digital cards for friends who want something personal and practical—complete with their own links, bio, and style.</p>
-        </article>
-        <article class="purpose-card">
-          <h3>Live Updates Without Re-Tapping</h3>
-          <p>Lets you edit details in the portal and publish to GitHub Pages anytime so your card stays up to date without re-programming your tag.</p>
-        </article>
-      </div>
-    </section>
-
-    <section aria-labelledby="howItWorksHeading">
-      <div class="section-title" id="howItWorksHeading">How It Works</div>
-      <div class="steps-grid">
-        <article class="step-card">
-          <div class="step-num">1</div>
-          <h2>Tap or Scan</h2>
-          <p>Tap a matte-black NTAG215 card, use Android NFC emulation, or open a personalized profile link straight in the browser.</p>
-        </article>
-        <article class="step-card">
-          <div class="step-num">2</div>
-          <h2>Save &amp; Explore</h2>
-          <p>Save .vcf contact info in one tap, preview Resume.pdf inside the CV modal, and browse all featured projects.</p>
-        </article>
-        <article class="step-card">
-          <div class="step-num">3</div>
-          <h2>Customize &amp; Gift</h2>
-          <p>Edit details in the portal and publish to GitHub Pages—great for keeping your card fresh or gifting custom cards to friends.</p>
-        </article>
-      </div>
-    </section>
-
-
-        <div class="tc-marquee" aria-hidden="true"><div class="tc-marquee-track">
-      <span>📇 Tap</span><span>📲 Scan</span><span>💾 Save Contact</span><span>🤝 Share Back</span><span>🎁 Made for Friends</span><span>🔐 Email-Code Privacy</span><span>✏️ Edit Anytime</span><span>🎄 Seasonal Splash</span>
-      <span>📇 Tap</span><span>📲 Scan</span><span>💾 Save Contact</span><span>🤝 Share Back</span><span>🎁 Made for Friends</span><span>🔐 Email-Code Privacy</span><span>✏️ Edit Anytime</span><span>🎄 Seasonal Splash</span>
-    </div></div>
 
     <section aria-labelledby="bentoHeading">
       <div class="section-title" id="bentoHeading">Everything in One Tap</div>
@@ -783,71 +728,14 @@
 
   <script>
     (() => {
-      const modes = {
-        ntag: {
-          badge: "NTAG215 Smart Card Ready",
-          title: "Andrian P. Allones",
-          desc: "Tapping opens /allonesandrian/ with one-tap Save to Contacts (.vcf), View CV modal, and Featured Projects (2)."
-        },
-        hce: {
-          badge: "Android NFC HCE Stream",
-          title: "Instant Phone-to-Phone Share",
-          desc: "Broadcasts your live card URL directly to nearby phones so anyone can save your contact and view your profile immediately."
-        },
-        gift: {
-          badge: "Personalized Friend Card Idea",
-          title: "Custom Card Slug via Portal",
-          desc: "Set up a tailored theme, bio, links, and projects for a friend—publishable to its own GitHub Pages folder."
-        }
-      };
-
       const tapStage = document.getElementById("tapStage");
-      const tapModeBadge = document.getElementById("tapModeBadge");
-      const simTitle = document.getElementById("simTitle");
-      const simDesc = document.getElementById("simDesc");
-      const modeButtons = [...document.querySelectorAll(".mode-btn")];
       const simulateTapBtn = document.getElementById("simulateTapBtn");
-      const copyCardUrlBtn = document.getElementById("copyCardUrlBtn");
-      const copyFeedback = document.getElementById("copyFeedback");
-
-      let activeMode = "ntag";
-
-      function applyMode(modeKey, pulse = true) {
-        const m = modes[modeKey] || modes.ntag;
-        activeMode = modeKey;
-        tapModeBadge.textContent = m.badge;
-        simTitle.textContent = m.title;
-        simDesc.textContent = m.desc;
-        modeButtons.forEach((b) => b.classList.toggle("active", b.dataset.mode === modeKey));
-        if (pulse && tapStage) {
+      if (simulateTapBtn && tapStage) {
+        simulateTapBtn.addEventListener("click", () => {
           tapStage.classList.remove("tapped");
           void tapStage.offsetWidth;
           tapStage.classList.add("tapped");
           setTimeout(() => tapStage.classList.remove("tapped"), 360);
-        }
-      }
-
-      modeButtons.forEach((btn) => {
-        btn.addEventListener("click", () => applyMode(btn.dataset.mode, true));
-      });
-
-      if (simulateTapBtn) {
-        simulateTapBtn.addEventListener("click", () => {
-          const order = ["ntag", "hce", "gift"];
-          const next = order[(order.indexOf(activeMode) + 1) % order.length];
-          applyMode(next, true);
-        });
-      }
-
-      if (copyCardUrlBtn) {
-        copyCardUrlBtn.addEventListener("click", async () => {
-          const targetUrl = new URL("./allonesandrian/", window.location.href).href;
-          try {
-            await navigator.clipboard.writeText(targetUrl);
-            copyFeedback.textContent = "Copied: " + targetUrl;
-          } catch (_) {
-            copyFeedback.textContent = targetUrl;
-          }
         });
       }
     })();
