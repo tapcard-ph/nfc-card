@@ -7,9 +7,9 @@
   <style>
     :root {
       --accent: #38bdf8;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --border-subtle: rgba(255, 255, 255, 0.14);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-subtle: rgba(15, 23, 42, 0.14);
       --mx: 50%;
       --my: 50%;
     }
@@ -20,7 +20,7 @@
       display: flex; justify-content: center; align-items: center; padding: 24px 14px; color: var(--text-main); perspective: 1100px;
     }
     .card-shell { width: 100%; max-width: 420px; transform-style: preserve-3d; transition: transform 0.18s ease-out; }
-    .card { position: relative; width: 100%; background: linear-gradient(rgba(9, 13, 22, 0.56), rgba(9, 13, 22, 0.74)), url('bg.jpg?v=1797292251964') center / cover no-repeat; border: 1px solid var(--border-subtle);  padding: 30px 22px 26px; text-align: center; box-shadow: 0 28px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18); overflow: hidden; }
+    .card { position: relative; width: 100%; background: linear-gradient(165deg, #f8fafc 0%, color-mix(in srgb, #f8fafc 78%, #020617) 100%); border: 1px solid var(--border-subtle);  padding: 30px 22px 26px; text-align: center; box-shadow: 0 28px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18); overflow: hidden; }
     .card::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle 240px at var(--mx) var(--my), rgba(255, 255, 255, 0.13), transparent 75%); pointer-events: none; opacity: 0; transition: opacity 0.25s ease; }
     .card:hover::before { opacity: 1; }
     .avatar-ring { width: 102px; height: 102px; border-radius: 50%; margin: 0 auto 14px; padding: 3px; background: linear-gradient(135deg, var(--accent), #34d399, var(--accent)); box-shadow: 0 0 24px rgba(56, 189, 248, 0.35); }
@@ -338,240 +338,11 @@
       }
 /* === TAPCARD_CENTER_VIEWPORT_END === */
     </style>
-<style id="nfcSplashStyle">
-  #nfcSplashOverlay {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-height: 100dvh;
-    overflow: hidden;
-    background:
-      radial-gradient(circle at 50% 42%, rgba(251, 191, 36, 0.16), transparent 55%),
-      radial-gradient(circle at 20% 80%, rgba(220, 38, 38, 0.14), transparent 50%),
-      linear-gradient(160deg, #071914 0%, #0b221b 55%, #190b12 100%);
-    opacity: 1;
-    transition: opacity 0.38s ease, visibility 0.38s ease;
-    cursor: pointer;
-    user-select: none;
-  }
-  #nfcSplashOverlay.is-done {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
-  .nfc-xmas-snow {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    overflow: hidden;
-  }
-  .nfc-xmas-flake {
-    position: absolute;
-    top: -12px;
-    border-radius: 50%;
-    background: rgba(255, 250, 235, 0.85);
-    box-shadow: 0 0 8px rgba(253, 224, 71, 0.55);
-    animation: nfcSnowFall linear infinite;
-  }
-  .nfc-splash-wrap {
-    position: relative;
-    z-index: 2;
-    width: 120px;
-    height: 120px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .nfc-splash-ring,
-  .nfc-splash-ring-alt {
-    position: absolute;
-    inset: -8px;
-    border-radius: 50%;
-    pointer-events: none;
-  }
-  .nfc-splash-ring {
-    border: 2px solid rgba(251, 191, 36, 0.85);
-    animation: nfcXmasBeepGold 1.15s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-  }
-  .nfc-splash-ring-alt {
-    border: 2px solid rgba(248, 113, 113, 0.7);
-    animation: nfcXmasBeepRed 1.15s cubic-bezier(0.16, 1, 0.3, 1) 0.45s infinite;
-  }
-  .nfc-splash-avatar {
-    position: relative;
-    z-index: 3;
-    width: 112px;
-    height: 112px;
-    border-radius: 50%;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(145deg, #14532d, #7f1d1d);
-    color: #fffbeb;
-    font-family: system-ui, -apple-system, sans-serif;
-    font-size: 2rem;
-    font-weight: 700;
-    box-shadow:
-      0 0 0 3px rgba(251, 191, 36, 0.85),
-      0 0 24px rgba(251, 191, 36, 0.35),
-      0 14px 36px rgba(0, 0, 0, 0.55);
-    animation: nfcXmasPulse 1.15s ease-in-out infinite;
-  }
-  .nfc-splash-avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-  .nfc-xmas-tag {
-    position: relative;
-    z-index: 2;
-    margin-top: 18px;
-    padding: 4px 12px;
-    border-radius: 999px;
-    font-family: system-ui, -apple-system, sans-serif;
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: #fde68a;
-    background: rgba(20, 83, 45, 0.55);
-    border: 1px solid rgba(251, 191, 36, 0.35);
-  }
-  @keyframes nfcXmasBeepGold {
-    0% {
-      transform: scale(0.96);
-      opacity: 0.95;
-    }
-    100% {
-      transform: scale(1.52);
-      opacity: 0;
-    }
-  }
-  @keyframes nfcXmasBeepRed {
-    0% {
-      transform: scale(0.96);
-      opacity: 0.8;
-    }
-    100% {
-      transform: scale(1.42);
-      opacity: 0;
-    }
-  }
-  @keyframes nfcXmasPulse {
-    0%, 100% {
-      transform: scale(1);
-    }
-    50% {
-      transform: scale(1.05);
-    }
-  }
-  @keyframes nfcSnowFall {
-    0% {
-      transform: translateY(-10px) translateX(0);
-      opacity: 0;
-    }
-    15% {
-      opacity: 0.9;
-    }
-    85% {
-      opacity: 0.85;
-    }
-    100% {
-      transform: translateY(105dvh) translateX(18px);
-      opacity: 0;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .nfc-splash-ring,
-    .nfc-splash-ring-alt,
-    .nfc-splash-avatar,
-    .nfc-xmas-flake {
-      animation: none;
-    }
-    #nfcSplashOverlay {
-      transition-duration: 0.15s;
-    }
-  }
-</style>
 </head>
 <body>
-<div id="nfcSplashOverlay" aria-hidden="true">
-  <div class="nfc-xmas-snow" id="nfcXmasSnow"></div>
-  <div class="nfc-splash-wrap">
-    <span class="nfc-splash-ring"></span>
-    <span class="nfc-splash-ring-alt"></span>
-    <div class="nfc-splash-avatar" id="nfcSplashAvatar"></div>
-  </div>
-  <span class="nfc-xmas-tag">Season's Greetings</span>
-</div>
-<script id="nfcSplashScript">
-(() => {
-  const overlay = document.getElementById("nfcSplashOverlay");
-  const avatarBox = document.getElementById("nfcSplashAvatar");
-  const snowBox = document.getElementById("nfcXmasSnow");
-  if (!overlay || !avatarBox) return;
-
-  if (snowBox && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    for (let i = 0; i < 16; i++) {
-      const flake = document.createElement("span");
-      flake.className = "nfc-xmas-flake";
-      const size = 3 + (i % 4) * 1.4;
-      flake.style.width = size + "px";
-      flake.style.height = size + "px";
-      flake.style.left = ((i * 6.3 + 4) % 96) + "%";
-      flake.style.animationDuration = (2.2 + (i % 5) * 0.45) + "s";
-      flake.style.animationDelay = ((i % 6) * -0.45) + "s";
-      snowBox.appendChild(flake);
-    }
-  }
-
-  const dismiss = () => {
-    if (overlay.dataset.dismissed) return;
-    overlay.dataset.dismissed = "1";
-    overlay.classList.add("is-done");
-    window.setTimeout(() => overlay.remove(), 420);
-  };
-
-  overlay.addEventListener("click", dismiss, { once: true });
-
-  window.addEventListener("DOMContentLoaded", () => {
-    const existingImg = document.querySelector("#avatarBox img, .avatar img, img.avatar");
-    const bgTarget = document.querySelector("#avatarBox, .avatar");
-    let imgSrc = existingImg ? existingImg.getAttribute("src") : "";
-
-    if (!imgSrc && bgTarget) {
-      const bg = getComputedStyle(bgTarget).backgroundImage;
-      const m = bg && bg.match(/url\(["']?([^"')]+)["']?\)/);
-      if (m && m[1] && m[1] !== "none") imgSrc = m[1];
-    }
-
-    if (imgSrc) {
-      const img = document.createElement("img");
-      img.src = imgSrc;
-      img.alt = "";
-      avatarBox.appendChild(img);
-    } else {
-      const titleText = (document.title || "ID").split("—")[0].trim();
-      const initials = titleText.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "ID";
-      avatarBox.textContent = initials;
-    }
-
-    window.setTimeout(dismiss, 1250);
-  }, { once: true });
-
-  window.setTimeout(dismiss, 2300);
-})();
-</script>
-
   <div class="card-shell" id="cardShell">
     <main class="card" id="cardSurface">
-      <div class="avatar-ring"><div class="avatar"><img src="profile.jpg?v=1797292251964" alt="Andrian P. Allones" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" /></div></div>
+      <div class="avatar-ring"><div class="avatar"><img src="profile.jpg?v=1797753183129" alt="Andrian P. Allones" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" /></div></div>
       <h1>Andrian P. Allones</h1>
       
       
@@ -661,12 +432,12 @@
         <strong style="font-size:0.95rem;">Resume.pdf</strong>
         <button type="button" id="closeCvModalBtn" style="background:none;border:none;color:#94a3b8;font-size:1.4rem;cursor:pointer;line-height:1;">&times;</button>
       </div>
-      <iframe src="cv.pdf?v=1797292251960" title="CV Preview" style="width:100%;height:65vh;border:none;background:#fff;"></iframe>
+      <iframe src="cv.pdf?v=1797753183129" title="CV Preview" style="width:100%;height:65vh;border:none;background:#fff;"></iframe>
     </div>
   </div>
-  <script id="card-data" type="application/json">{"accentColor":"#38bdf8","buttonColor":"#1d4ed8","bgColor":"#064e3b","hasBgImage":true,"hasUploadedMusic":false,"hasUploadedCv":true,"cvExt":"pdf","cvFileName":"Resume.pdf","musicTitle":"Playing Music","musicUrl":"","firstName":"Andrian","lastName":"Allones","fullName":"Andrian P. Allones","initials":"AA","role":"","organization":"","location":"","availability":"","education":"BSBA Marketing Management - PUP Open University System","skills":"","bio":"Customer care by shift, marketing brain by major—worth a spot in your circle.","cvPreviewUrl":"cv.pdf?v=1797292251960","projects":[{"title":"TapCard NFC Digital Card System","url":"","desc":"Interactive NFC digital business card and portal workflow on GitHub Pages."},{"title":"The Influence of TikTok User-Generated Product Reviews on Brand Trust Among Filipino Gen Z Consumers","url":"https://drive.google.com/file/d/14OohHnMhCk-55J6ZEkjfiDNHwEwMg7RF/view?usp=sharing","desc":"A Marketista's study on the UGC effect of Gen-Z purchase behaviour"}],"phone":"","email":"andrianallones.official@gmail.com","viber":"","telegram":"@AndyMownNyo","websiteLabel":"Website","website":"","facebook":"https://www.facebook.com/Your Name.","instagram":"https://www.instagram.com/","linkedin":"https://www.linkedin.com/in/Your Name-/","discordLabel":"Discord","discordUrl":"https://discord.com/users/133568100","tiktok":"","hasPhoto":true}</script>
+  <script id="card-data" type="application/json">{"accentColor":"#38bdf8","buttonColor":"#1d4ed8","bgColor":"#f8fafc","hasBgImage":false,"hasUploadedMusic":false,"hasUploadedCv":true,"cvExt":"pdf","cvFileName":"Resume.pdf","musicTitle":"Playing Music","musicUrl":"","firstName":"Andrian","lastName":"Allones","fullName":"Andrian P. Allones","initials":"AA","role":"","organization":"","location":"","availability":"","education":"BSBA Marketing Management - PUP Open University System","skills":"","bio":"Customer care by shift, marketing brain by major—worth a spot in your circle.","cvPreviewUrl":"cv.pdf?v=1797753183129","projects":[{"title":"TapCard NFC Digital Card System","url":"","desc":"Interactive NFC digital business card and portal workflow on GitHub Pages."},{"title":"The Influence of TikTok User-Generated Product Reviews on Brand Trust Among Filipino Gen Z Consumers","url":"https://drive.google.com/file/d/14OohHnMhCk-55J6ZEkjfiDNHwEwMg7RF/view?usp=sharing","desc":"A Marketista's study on the UGC effect of Gen-Z purchase behaviour"}],"phone":"","email":"andrianallones.official@gmail.com","viber":"","telegram":"@AndyMownNyo","websiteLabel":"Website","website":"","facebook":"https://www.facebook.com/Your Name.","instagram":"https://www.instagram.com/","linkedin":"https://www.linkedin.com/in/Your Name-/","discordLabel":"Discord","discordUrl":"https://discord.com/users/133568100","tiktok":"","hasPhoto":true}</script>
   <script>
-    const PROFILE = {"slug":"allonesandrian","leadNotifyKey":"970751d8-e8d6-4c73-ba1d-310383c43ae6","leadsScriptUrl":"https://script.google.com/macros/s/AKfycbw1UB2GuWR7wBRZBwnXmJJUY8tcj-q2dAB-yNBMv4t4GPPLaWd62SOxlkhTlCyPGsAm/exec","firstName":"Andrian","lastName":"Allones","fullName":"Andrian P. Allones","avatarUrl":"profile.jpg?v=1797292251964","bgUrl":"bg.jpg?v=1797292251964","bgColor":"#064e3b","cardTextColor":"#f8fafc","cardMutedColor":"#94a3b8","cardBorderColor":"rgba(255, 255, 255, 0.14)","buttonColor":"#1d4ed8","buttonTextColor":"#f8fafc","musicSrc":"","musicTitle":"Playing Music","initials":"AA","role":"","organization":"","location":"","availability":"","education":"BSBA Marketing Management - PUP Open University System","skillList":[],"bio":"Customer care by shift, marketing brain by major—worth a spot in your circle.","cvPreviewUrl":"cv.pdf?v=1797292251960","cvFileName":"Resume.pdf","cvExt":"pdf","projects":[{"title":"TapCard NFC Digital Card System","url":"","desc":"Interactive NFC digital business card and portal workflow on GitHub Pages."},{"title":"The Influence of TikTok User-Generated Product Reviews on Brand Trust Among Filipino Gen Z Consumers","url":"https://drive.google.com/file/d/14OohHnMhCk-55J6ZEkjfiDNHwEwMg7RF/view?usp=sharing","desc":"A Marketista's study on the UGC effect of Gen-Z purchase behaviour"}],"phone":"","email":"andrianallones.official@gmail.com","links":[{"label":"Send an Email","url":"mailto:andrianallones.official@gmail.com","platform":"email"},{"label":"Telegram","url":"https://t.me/AndyMownNyo","platform":"telegram"},{"label":"Facebook","url":"https://www.facebook.com/Your Name.","platform":"facebook"},{"label":"Instagram","url":"https://www.instagram.com/","platform":"instagram"},{"label":"LinkedIn","url":"https://www.linkedin.com/in/Your Name-/","platform":"linkedin"},{"label":"Discord","url":"https://discord.com/users/133568100","platform":"discord"}]};
+    const PROFILE = {"slug":"allonesandrian","leadNotifyKey":"970751d8-e8d6-4c73-ba1d-310383c43ae6","leadsScriptUrl":"https://script.google.com/macros/s/AKfycbw1UB2GuWR7wBRZBwnXmJJUY8tcj-q2dAB-yNBMv4t4GPPLaWd62SOxlkhTlCyPGsAm/exec","firstName":"Andrian","lastName":"Allones","fullName":"Andrian P. Allones","avatarUrl":"profile.jpg?v=1797753183129","bgUrl":"","bgColor":"#f8fafc","cardTextColor":"#0f172a","cardMutedColor":"#475569","cardBorderColor":"rgba(15, 23, 42, 0.14)","buttonColor":"#1d4ed8","buttonTextColor":"#f8fafc","musicSrc":"","musicTitle":"Playing Music","initials":"AA","role":"","organization":"","location":"","availability":"","education":"BSBA Marketing Management - PUP Open University System","skillList":[],"bio":"Customer care by shift, marketing brain by major—worth a spot in your circle.","cvPreviewUrl":"cv.pdf?v=1797753183129","cvFileName":"Resume.pdf","cvExt":"pdf","projects":[{"title":"TapCard NFC Digital Card System","url":"","desc":"Interactive NFC digital business card and portal workflow on GitHub Pages."},{"title":"The Influence of TikTok User-Generated Product Reviews on Brand Trust Among Filipino Gen Z Consumers","url":"https://drive.google.com/file/d/14OohHnMhCk-55J6ZEkjfiDNHwEwMg7RF/view?usp=sharing","desc":"A Marketista's study on the UGC effect of Gen-Z purchase behaviour"}],"phone":"","email":"andrianallones.official@gmail.com","links":[{"label":"Send an Email","url":"mailto:andrianallones.official@gmail.com","platform":"email"},{"label":"Telegram","url":"https://t.me/AndyMownNyo","platform":"telegram"},{"label":"Facebook","url":"https://www.facebook.com/Your Name.","platform":"facebook"},{"label":"Instagram","url":"https://www.instagram.com/","platform":"instagram"},{"label":"LinkedIn","url":"https://www.linkedin.com/in/Your Name-/","platform":"linkedin"},{"label":"Discord","url":"https://discord.com/users/133568100","platform":"discord"}]};
     const shell = document.getElementById("cardShell");
     const surface = document.getElementById("cardSurface");
     if (shell && surface) {
