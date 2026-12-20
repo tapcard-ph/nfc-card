@@ -1531,7 +1531,7 @@
 
       const links = [];
       if (phone) links.push({ label: "Call / Text Me", action: "phone-menu", platform: "phone" });
-      if (email) links.push({ label: "Send an Email", url: `mailto:${email}`, platform: "email" });
+      if (email) links.push({ label: "Email", url: `mailto:${email}`, platform: "email" });
       if (viberRaw) links.push({ label: "Viber", url: normalizeViberUrl(viberRaw), platform: "viber" });
       if (telegramRaw) links.push({ label: "Telegram", url: normalizeTelegramUrl(telegramRaw), platform: "telegram" });
       if (website) links.push({ label: websiteLabel, url: website, platform: "website" });
