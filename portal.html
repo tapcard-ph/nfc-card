@@ -1399,7 +1399,7 @@
       const file = e.target.files[0];
       if (!file) return;
       if (file.type === "image/gif" || /\.gif$/i.test(file.name)) {
-        if (file.size > 5 * 1024 * 1024) { alert("Please choose a GIF smaller than 5 MB so your card loads fast."); e.target.value = ""; return; }
+        if (file.size > 6 * 1024 * 1024) { alert("Please choose a GIF smaller than 6 MB so your card loads fast."); e.target.value = ""; return; }
         const gifReader = new FileReader();
         gifReader.onload = (ev) => {
           state.newBgBase64 = String(ev.target.result).split(",")[1];
