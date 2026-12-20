@@ -640,6 +640,37 @@
   window.setTimeout(dismiss, 2300);
 })();
 </script>
+<script id="nfcSplashSeason">
+(() => {
+  const overlay = document.getElementById("nfcSplashOverlay");
+  if (!overlay) return;
+  const now = new Date();
+  const m = now.getMonth() + 1, d = now.getDate();
+  let theme = null;
+  if ((m === 12 && d >= 26) || (m === 1 && d <= 7))
+    theme = { tag: "Happy New Year 🎆", bg: "radial-gradient(circle at 50% 42%, rgba(251,191,36,0.20), transparent 55%), radial-gradient(circle at 20% 80%, rgba(139,92,246,0.18), transparent 50%), linear-gradient(160deg, #0b1026 0%, #1e1b4b 55%, #111827 100%)", ring: "rgba(251,191,36,0.85)", ringAlt: "rgba(167,139,250,0.75)", tagColor: "#fde68a", tagBg: "rgba(76,29,149,0.55)", flake: "rgba(253,224,71,0.9)" };
+  else if (m === 2 && d <= 14)
+    theme = { tag: "Happy Valentine's 💗", bg: "radial-gradient(circle at 50% 42%, rgba(244,114,182,0.20), transparent 55%), radial-gradient(circle at 20% 80%, rgba(220,38,38,0.16), transparent 50%), linear-gradient(160deg, #1f0a14 0%, #3b0a1e 55%, #190b12 100%)", ring: "rgba(244,114,182,0.85)", ringAlt: "rgba(248,113,113,0.75)", tagColor: "#fbcfe8", tagBg: "rgba(131,24,67,0.55)", flake: "rgba(249,168,212,0.9)" };
+  else if (m === 6 && d <= 12)
+    theme = { tag: "Happy Independence Day 🇵🇭", bg: "radial-gradient(circle at 50% 42%, rgba(251,191,36,0.18), transparent 55%), radial-gradient(circle at 20% 80%, rgba(37,99,235,0.18), transparent 50%), linear-gradient(160deg, #0a1128 0%, #172554 55%, #1e0a12 100%)", ring: "rgba(251,191,36,0.85)", ringAlt: "rgba(96,165,250,0.75)", tagColor: "#fde68a", tagBg: "rgba(30,58,138,0.55)", flake: "rgba(191,219,254,0.9)" };
+  else if (m === 10 && d >= 25)
+    theme = { tag: "Happy Halloween 🎃", bg: "radial-gradient(circle at 50% 42%, rgba(249,115,22,0.20), transparent 55%), radial-gradient(circle at 20% 80%, rgba(124,58,237,0.18), transparent 50%), linear-gradient(160deg, #140a1f 0%, #2a0a12 55%, #0b0714 100%)", ring: "rgba(249,115,22,0.85)", ringAlt: "rgba(167,139,250,0.75)", tagColor: "#fed7aa", tagBg: "rgba(124,45,18,0.55)", flake: "rgba(253,186,116,0.9)" };
+  else if (m === 12)
+    theme = null; // Christmas theme is the built-in default
+  else
+    theme = { tag: "Welcome 👋", bg: "radial-gradient(circle at 50% 42%, rgba(56,189,248,0.18), transparent 55%), radial-gradient(circle at 20% 80%, rgba(16,185,129,0.14), transparent 50%), linear-gradient(160deg, #070b14 0%, #0b1b2b 55%, #071914 100%)", ring: "rgba(56,189,248,0.85)", ringAlt: "rgba(52,211,153,0.75)", tagColor: "#bae6fd", tagBg: "rgba(12,74,110,0.55)", flake: "rgba(186,230,253,0.85)" };
+  if (!theme) return;
+  overlay.style.background = theme.bg;
+  const ring = overlay.querySelector(".nfc-splash-ring");
+  const ringAlt = overlay.querySelector(".nfc-splash-ring-alt");
+  const tag = overlay.querySelector(".nfc-xmas-tag");
+  if (ring) ring.style.borderColor = theme.ring;
+  if (ringAlt) ringAlt.style.borderColor = theme.ringAlt;
+  if (tag) { tag.textContent = theme.tag; tag.style.color = theme.tagColor; tag.style.background = theme.tagBg; }
+  overlay.querySelectorAll(".nfc-xmas-flake").forEach((f) => { f.style.background = theme.flake; });
+})();
+</script>
+
   <div class="card-shell" id="cardShell">
     <main class="card" id="cardSurface">
       <div class="avatar-ring"><div class="avatar"><img src="profile.jpg?v=1797206576083" alt="Jerry Salilican" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" /></div></div>
