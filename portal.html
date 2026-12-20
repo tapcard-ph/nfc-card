@@ -2440,6 +2440,7 @@
   </script>
 
   <!-- TapCard Email Recovery & OTP Reset UI -->
+  <script src="./shared/leads-auth.js"></script>
   <script>
   (function() {
     const GAS_URL = "https://script.google.com/macros/s/AKfycbw1UB2GuWR7wBRZBwnXmJJUY8tcj-q2dAB-yNBMv4t4GPPLaWd62SOxlkhTlCyPGsAm/exec";
@@ -2629,8 +2630,8 @@
             r.email || "",
             r.phone || "",
             r.company || "",
-            r.notes || r.message || "",
-            r.timestamp || r.date || ""
+            r.note || r.notes || r.message || "",
+            r.submittedAt || r.timestamp || r.date || ""
           ].map(v => '"' + String(v).replace(/"/g, '""') + '"').join(","));
           const csv = [headers.join(","), ...rows].join("\n");
           const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
@@ -2655,6 +2656,53 @@
         return String(str || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
       }
 
+
+      function showPortalLeadsOtpForm(slug, message) {
+        const listEl = document.getElementById("portalLeadsList");
+        const countEl = document.getElementById("portalLeadsCount");
+        if (countEl) countEl.textContent = "Login required";
+        if (!listEl) return;
+        listEl.innerHTML = [
+          '<div style="background:rgba(30,41,59,0.75);border:1px solid rgba(148,163,184,0.18);border-radius:12px;padding:16px;">',
+          '  <div style="font-size:0.9rem;color:#e2e8f0;margin-bottom:10px;">Enter your registered recovery email and we will send a 6-digit login code for <b>' + esc(slug) + '</b>.</div>',
+          '  <input id="portalLeadsEmail" type="email" placeholder="you@example.com" style="width:100%;box-sizing:border-box;padding:10px 12px;margin-bottom:8px;border-radius:9px;border:1px solid rgba(148,163,184,0.28);background:#0f172a;color:#f8fafc;" />',
+          '  <div id="portalLeadsOtpWrap" style="display:none;">',
+          '    <input id="portalLeadsOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" style="width:100%;box-sizing:border-box;padding:10px 12px;margin-bottom:8px;border-radius:9px;border:1px solid rgba(148,163,184,0.28);background:#0f172a;color:#f8fafc;" />',
+          '  </div>',
+          '  <button type="button" id="portalLeadsOtpBtn" style="width:100%;padding:10px;border:none;border-radius:9px;background:#0284c7;color:#fff;font-weight:700;cursor:pointer;">Email Me a Login Code</button>',
+          '  <div id="portalLeadsOtpMsg" style="margin-top:8px;font-size:0.84rem;color:#fbbf24;">' + esc(message || "") + '</div>',
+          '</div>'
+        ].join("");
+        let requestedFor = "";
+        document.getElementById("portalLeadsOtpBtn").addEventListener("click", async () => {
+          const email = document.getElementById("portalLeadsEmail").value.trim().toLowerCase();
+          const otp = document.getElementById("portalLeadsOtp").value.trim();
+          const msg = document.getElementById("portalLeadsOtpMsg");
+          const btn = document.getElementById("portalLeadsOtpBtn");
+          if (!email) { msg.textContent = "Enter your recovery email."; return; }
+          btn.disabled = true;
+          try {
+            if (requestedFor !== slug + "|" + email) {
+              const data = await window.TapCardLeadsAuth.requestOtp(INLINE_LEADS_URL, slug, email);
+              requestedFor = slug + "|" + email;
+              document.getElementById("portalLeadsOtpWrap").style.display = "block";
+              document.getElementById("portalLeadsOtp").focus();
+              msg.textContent = (data && data.message) || "If that card and email match our records, a login code has been sent.";
+              btn.textContent = "Verify Code & View Contacts";
+              return;
+            }
+            if (!otp) { msg.textContent = "Enter the 6-digit code from your email."; return; }
+            const data = await window.TapCardLeadsAuth.verifyOtp(INLINE_LEADS_URL, slug, otp);
+            if (!data || !data.ok) throw new Error((data && data.error) || "Invalid or expired login code.");
+            loadPortalLeads();
+          } catch (err) {
+            msg.textContent = err.message;
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      }
+
       async function loadPortalLeads() {
         const slug = getActiveSlug();
         const modal = ensureLeadsModal();
@@ -2668,10 +2716,15 @@
         if (listEl) listEl.innerHTML = '<div style="padding:18px;text-align:center;color:#94a3b8;background:rgba(30,41,59,0.5);border-radius:12px;">Loading captured contacts...</div>';
 
         try {
-          const ownerName = (typeof state !== "undefined" && state && state.data && state.data.fullName) ? state.data.fullName.trim() : "";
-          const qs = "action=getLeads&cardSlug=" + encodeURIComponent(slug) + "&cardId=" + encodeURIComponent(slug) + (ownerName ? "&cardOwner=" + encodeURIComponent(ownerName) : "") + "&t=" + Date.now();
-          const r = await fetch(INLINE_LEADS_URL + "?" + qs, { cache: "no-store" });
-          const data = await r.json();
+          if (!window.TapCardLeadsAuth.getSession(slug)) {
+            showPortalLeadsOtpForm(slug);
+            return;
+          }
+          const data = await window.TapCardLeadsAuth.fetchLeads(INLINE_LEADS_URL, slug);
+          if (!data || !data.ok) {
+            showPortalLeadsOtpForm(slug, (data && data.error) || "Please log in again.");
+            return;
+          }
           portalLeadsCache = Array.isArray(data.leads) ? data.leads : [];
           if (countEl) {
             countEl.textContent = portalLeadsCache.length + (portalLeadsCache.length === 1 ? " contact collected" : " contacts collected");
