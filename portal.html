@@ -2287,6 +2287,14 @@
   .links .link-chev{display:none}
 }
 </style>
+<style id="tapcardAvatarThump">
+  .avatar-ring{position:relative;animation:tcThump 1.6s ease-in-out infinite;}
+  .avatar-ring::before,.avatar-ring::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid rgba(56,189,248,.75);animation:tcRing 1.6s ease-out infinite;pointer-events:none;}
+  .avatar-ring::after{border-color:rgba(244,114,182,.7);animation-delay:.8s;}
+  @keyframes tcThump{0%,100%{transform:scale(1)}18%{transform:scale(1.07)}32%{transform:scale(1.015)}48%{transform:scale(1.055)}}
+  @keyframes tcRing{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.55);opacity:0}}
+  @media (prefers-reduced-motion: reduce){.avatar-ring,.avatar-ring::before,.avatar-ring::after{animation:none;}}
+</style>
 </head>
 <body>
 <div id="nfcSplashOverlay" aria-hidden="true">
