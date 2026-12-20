@@ -525,6 +525,20 @@
     border-radius: 12px !important;
   }
 </style>
+<style id="tapcardColorCard">
+  body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(38% 32% at 18% 18%,rgba(56,189,248,.30),transparent 70%),radial-gradient(34% 30% at 84% 22%,rgba(236,72,153,.24),transparent 70%),radial-gradient(40% 34% at 78% 86%,rgba(16,185,129,.24),transparent 70%),radial-gradient(36% 30% at 14% 88%,rgba(139,92,246,.26),transparent 70%),#070b14;animation:tcCardAurora 20s ease-in-out infinite alternate}
+  @keyframes tcCardAurora{from{transform:translate3d(-1.5%,-1%,0) scale(1)}to{transform:translate3d(1.5%,1.5%,0) scale(1.06)}}
+  .card{border:1px solid rgba(255,255,255,.20)!important;box-shadow:0 28px 60px rgba(0,0,0,.65),0 0 0 1px rgba(56,189,248,.12),0 18px 50px rgba(139,92,246,.22),inset 0 1px 0 rgba(255,255,255,.20)!important}
+  .avatar-ring{background:conic-gradient(from 210deg,#38bdf8,#a78bfa,#f472b6,#fbbf24,#34d399,#38bdf8)!important;box-shadow:0 0 34px rgba(167,139,250,.48),0 0 18px rgba(56,189,248,.35)!important}
+  .btn-save{background:linear-gradient(135deg,#38bdf8,#818cf8 55%,#e879f9)!important;color:#fff!important;box-shadow:0 10px 26px rgba(129,140,248,.42)!important}
+  #openLeadModalBtn{background:linear-gradient(135deg,rgba(16,185,129,.34),rgba(56,189,248,.26))!important;border-color:rgba(52,211,153,.65)!important}
+  .tc-sticky-bar{position:fixed;left:50%;bottom:14px;transform:translate(-50%,90px);z-index:80;display:flex;gap:8px;width:min(420px,calc(100vw - 24px));padding:8px;border-radius:20px;background:rgba(9,13,22,.78);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(16px) saturate(150%);box-shadow:0 18px 44px rgba(0,0,0,.55);transition:transform .28s ease;opacity:0;pointer-events:none}
+  .tc-sticky-bar.tc-show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+  .tc-sticky-bar button{flex:1;padding:12px 10px;border-radius:14px;border:none;font-weight:800;font-size:.88rem;cursor:pointer}
+  .tc-sticky-save{background:linear-gradient(135deg,#38bdf8,#818cf8 55%,#e879f9);color:#fff}
+  .tc-sticky-share{background:linear-gradient(135deg,rgba(16,185,129,.42),rgba(56,189,248,.32));color:#ecfdf5;border:1px solid rgba(52,211,153,.55)!important}
+  @media (prefers-reduced-motion:reduce){body::before{animation:none}.tc-sticky-bar{transition:none}}
+</style>
 </head>
 <body>
 
@@ -876,5 +890,32 @@
       cvPreviewModal.addEventListener("click", (e) => { if (e.target === cvPreviewModal) cvPreviewModal.style.display = "none"; });
     }
   </script>
+<script id="tapcardStickyBar">
+(() => {
+  const saveBtn = document.getElementById("saveVcfBtn");
+  const shareBtn = document.getElementById("openLeadModalBtn");
+  if (!saveBtn || !shareBtn || document.querySelector(".tc-sticky-bar")) return;
+  const bar = document.createElement("div");
+  bar.className = "tc-sticky-bar";
+  bar.setAttribute("aria-label", "Quick actions");
+  const save = document.createElement("button");
+  save.type = "button"; save.className = "tc-sticky-save"; save.textContent = "💾 Save Contact";
+  save.addEventListener("click", () => saveBtn.click());
+  const share = document.createElement("button");
+  share.type = "button"; share.className = "tc-sticky-share"; share.textContent = "🤝 Share Back";
+  share.addEventListener("click", () => shareBtn.click());
+  bar.append(save, share);
+  document.body.appendChild(bar);
+  const cta = document.querySelector(".cta-row");
+  if (cta && "IntersectionObserver" in window) {
+    new IntersectionObserver((entries) => {
+      bar.classList.toggle("tc-show", !entries[0].isIntersecting);
+    }, { threshold: 0 }).observe(cta);
+  } else {
+    const onScroll = () => bar.classList.toggle("tc-show", window.scrollY > 320);
+    window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  }
+})();
+</script>
 </body>
 </html>
