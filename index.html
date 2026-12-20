@@ -3,6 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TapCard — A Little NFC Card, Made for Friends</title>
+  <meta name="description" content="TapCard is a personal NFC gift project: tap once to share a profile, CV, and projects, save contacts in one tap, and let friends share their info back." />
+  <meta name="theme-color" content="#070b14" />
+  <link rel="icon" type="image/png" href="./tapcard-ph-logo.png" />
+  <link rel="canonical" href="https://tapcard-ph.github.io/nfc-card/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="TapCard" />
+  <meta property="og:title" content="TapCard — A Little NFC Card, Made for Friends" />
+  <meta property="og:description" content="Tap once. Share your profile, CV, and projects instantly. A personal gift project for friends — not for sale." />
+  <meta property="og:url" content="https://tapcard-ph.github.io/nfc-card/" />
+  <meta property="og:image" content="https://tapcard-ph.github.io/nfc-card/tapcard-ph-logo.png" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="TapCard — A Little NFC Card, Made for Friends" />
+  <meta name="twitter:description" content="Tap once. Share your profile, CV, and projects instantly." />
+  <meta name="twitter:image" content="https://tapcard-ph.github.io/nfc-card/tapcard-ph-logo.png" />
   <style>
     :root {
       --bg-base: #070b14;
@@ -353,6 +368,35 @@
     }
     .footer a { color: #7dd3fc; text-decoration: none; }
     .footer a:hover { text-decoration: underline; }
+    .step-card a, .faq-item a { color: #7dd3fc; }
+    .faq-list { display: flex; flex-direction: column; gap: 10px; }
+    .faq-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 18px;
+    }
+    .faq-item summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text-main);
+      min-height: 24px;
+    }
+    .faq-item p {
+      margin-top: 8px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+    a:focus-visible, button:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pulse-ring::after, .bars span { animation: none; }
+      .btn, .purpose-card, .step-card { transition: none; }
+    }
     @media (max-width: 780px) {
       .hero-grid { grid-template-columns: 1fr; }
     }
@@ -398,6 +442,7 @@
       </a>
       <nav class="nav-links" aria-label="Primary Navigation">
         <a class="nav-link" href="#what-is-this-for">What It's For</a>
+        <a class="nav-link" href="#got-your-card">Got Your Card?</a>
         <a class="nav-link" href="./allonesandrian/">Live Card</a>
         <a class="nav-link" href="./portal.html">Editor Portal</a>
       </nav>
@@ -405,14 +450,14 @@
 
     <section class="hero-grid">
       <main class="hero">
-        <div class="badge">TapCard • Interactive NFC Cards &amp; Gifts</div>
+        <div class="badge">TapCard • A Little NFC Card, Made for Friends</div>
         <h1>Tap once. Share your profile, CV, and projects instantly.</h1>
         <p class="subtitle">
-          Built for matte-black NTAG215 cards, Android NFC sharing, and personalized digital gifts for friends—complete with instant .vcf contact saves, CV previews, and featured project modals.
+          A personal gift project: tap the card and your profile opens — save the contact in one tap, view a CV and projects, and share your info back. No app needed, and you can update your details anytime.
         </p>
         <div class="cta-group">
           <a class="btn btn-primary" href="./allonesandrian/">Open Andrian's Card</a>
-          <a class="btn btn-secondary" href="./portal.html">Open Editor Portal</a>
+          <a class="btn btn-secondary" href="#got-your-card">Got Your Card?</a>
         </div>
       </main>
 
@@ -488,8 +533,65 @@
       </div>
     </section>
 
+
+    <section aria-labelledby="gotYourCardHeading" id="got-your-card">
+      <div class="section-title" id="gotYourCardHeading">Got Your Card? Start Here</div>
+      <div class="steps-grid">
+        <article class="step-card">
+          <div class="step-num">1</div>
+          <h2>Tap or Scan</h2>
+          <p>Tap your card on a phone, or scan/open your card link. Your personal page should open — that's what people will see.</p>
+        </article>
+        <article class="step-card">
+          <div class="step-num">2</div>
+          <h2>Make It Yours</h2>
+          <p>Open the <a href="./portal.html">Editor Portal</a>, log in, and input your own photo, bio, links, and projects. Save, then tap again to check.</p>
+        </article>
+        <article class="step-card">
+          <div class="step-num">3</div>
+          <h2>Register Your Email</h2>
+          <p>Register your own recovery email soon — use an email only you can access. Once registered, nobody else can change it, and it's how you log in to your leads.</p>
+        </article>
+        <article class="step-card">
+          <div class="step-num">4</div>
+          <h2>See Who Shared Back</h2>
+          <p>When someone leaves their info on your card, open <a href="./leads.html">My Captured Contacts</a> (or My Leads in the portal), enter your card ID and email, and type the 6-digit code we email you.</p>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="faqHeading">
+      <div class="section-title" id="faqHeading">Questions</div>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>Does it work on iPhone and Android?</summary>
+          <p>Most modern iPhones and Android phones can read NFC cards by tapping. If NFC doesn't work on a phone, the QR code or card link opens the same page.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Does the other person need an app?</summary>
+          <p>No. Tapping opens your page in their browser. They can save your contact, view your CV and projects, or leave their info back — no app or account needed.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Can I update my info after getting the card?</summary>
+          <p>Yes. Edit your details anytime in the <a href="./portal.html">Editor Portal</a>. The card always opens your latest page, so you never need a new card when your info changes.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Who can see the contacts people leave on my card?</summary>
+          <p>Only you. Your captured contacts are protected by a login code sent to your registered recovery email — never share that code with anyone.</p>
+        </details>
+        <details class="faq-item">
+          <summary>I forgot my portal password. What do I do?</summary>
+          <p>Use “Forgot Password? Reset via Email” on the portal or leads page. A reset code goes to your registered recovery email — one more reason to register it early.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Can I buy a TapCard?</summary>
+          <p>TapCard is a personal gift project made for friends, so cards aren't for sale. If you received one, welcome — the steps above are for you.</p>
+        </details>
+      </div>
+    </section>
+
     <footer class="footer">
-      TapCard Ecosystem • Hosted on GitHub Pages • <a href="./allonesandrian/">allonesandrian</a>
+      TapCard • Made with care for friends, not for sale • Hosted on GitHub Pages • <a href="./allonesandrian/">allonesandrian</a>
     </footer>
   </div>
 
