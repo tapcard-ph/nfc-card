@@ -1725,6 +1725,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${escapeHtml(profile.fullName)} — Digital Card</title>
+  <meta name="description" content="Tap or scan to view ${escapeHtml(profile.fullName)}'s digital card — save the contact, see links, and share your info back." />
+  <meta name="theme-color" content="#070b14" />
+  <link rel="icon" href="profile.jpg" />
+  <meta property="og:type" content="profile" />
+  <meta property="og:title" content="${escapeHtml(profile.fullName)} — Digital Card" />
+  <meta property="og:description" content="Tap or scan to view ${escapeHtml(profile.fullName)}'s digital card — save the contact, see links, and share your info back." />
+  <meta property="og:url" content="https://tapcard-ph.github.io/nfc-card/${escapeHtml(profile.slug)}/" />
+  <meta property="og:image" content="https://tapcard-ph.github.io/nfc-card/${escapeHtml(profile.slug)}/profile.jpg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="${escapeHtml(profile.fullName)} — Digital Card" />
+  <meta name="twitter:description" content="Tap or scan to view ${escapeHtml(profile.fullName)}'s digital card — save the contact, see links, and share your info back." />
+  <meta name="twitter:image" content="https://tapcard-ph.github.io/nfc-card/${escapeHtml(profile.slug)}/profile.jpg" />
   <style>
     :root {
       --accent: ${rawForm.accentColor};
