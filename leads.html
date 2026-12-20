@@ -316,8 +316,14 @@
           copyBtn.className = "btn-mini";
           copyBtn.textContent = "📋 Copy Info";
           copyBtn.addEventListener("click", async () => {
-            await navigator.clipboard.writeText(`${item.visitorName} — ${item.visitorContact}`);
-            showToast(`Copied ${item.visitorName}'s info!`);
+            try {
+              await navigator.clipboard.writeText(
+                [item.visitorName, item.visitorContact, item.visitorNote].filter(Boolean).join("\n")
+              );
+              showToast(`Copied ${item.visitorName}'s info!`);
+            } catch (_) {
+              showToast("Copy failed — long-press to copy manually.");
+            }
           });
           actions.appendChild(copyBtn);
 
@@ -346,7 +352,11 @@
           listEl.appendChild(card);
         });
       } catch (err) {
-        listEl.innerHTML = `<div class="empty-box">Could not load contacts: ${err.message}</div>`;
+        listEl.innerHTML = "";
+        const errBox = document.createElement("div");
+        errBox.className = "empty-box";
+        errBox.textContent = `Could not load contacts: ${err.message}`;
+        listEl.appendChild(errBox);
       }
     }
 
@@ -508,7 +518,11 @@
       const csvRows = [
         ["Timestamp", "Name", "Contact", "Note"],
         ...loadedLeads.map(l => [l.time, l.visitorName, l.visitorContact, l.visitorNote])
-      ].map(r => r.map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(",")).join("\n");
+      ].map(r => r.map(v => {
+        let s = String(v || "");
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        return `"${s.replace(/"/g, '""')}"`;
+      }).join(",")).join("\n");
 
       const blob = new Blob([csvRows], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
@@ -557,7 +571,12 @@
     const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64ToBytes(raw.iv) }, rawKey, b64ToBytes(raw.ct));
     const payload = JSON.parse(new TextDecoder().decode(plainBuf));
     const encryptedToken = await encrypt100k(payload.token, newPass);
-    const authObj = { v: 1, owner: payload.owner || OWNER, repo: payload.repo || REPO, notifyKey: payload.notifyKey || "", usernameHash: await sha256Hex(slug.toLowerCase()), salt: encryptedToken.salt, iv: encryptedToken.iv, ct: encryptedToken.ct };
+    let preservedUsernameHash = "";
+    try {
+      const cur = await fetch(`./${slug}/auth.json?t=${Date.now()}`, { cache: "no-store" });
+      if (cur.ok) preservedUsernameHash = (await cur.json()).usernameHash || "";
+    } catch (_) {}
+    const authObj = { v: 1, owner: payload.owner || OWNER, repo: payload.repo || REPO, notifyKey: payload.notifyKey || "", usernameHash: preservedUsernameHash || await sha256Hex(slug.toLowerCase()), salt: encryptedToken.salt, iv: encryptedToken.iv, ct: encryptedToken.ct };
     const apiUrl = `https://api.github.com/repos/${authObj.owner}/${authObj.repo}/contents/${slug}/auth.json`;
     const existing = await fetch(apiUrl, { headers: { Authorization: `Bearer ${payload.token}` } });
     const sha = existing.ok ? (await existing.json()).sha : undefined;
@@ -575,7 +594,7 @@
     if (!passInput) return;
     mounted = true;
 
-    const slugFromUrl = new URLSearchParams(location.search).get("id") || "";
+    const slugFromUrl = (new URLSearchParams(location.search).get("id") || "").trim().toLowerCase().replace(/[^a-z0-9-_]/g, "");
     const userInput = document.querySelector('input[type="text"]');
     const loginBtn = [...document.querySelectorAll("button")].find(b => /log in/i.test(b.textContent));
 
