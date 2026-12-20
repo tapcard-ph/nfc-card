@@ -593,6 +593,15 @@
     .tc-reveal { opacity: 1; transform: none; transition: none; }
   }
 </style>
+<style id="tapcardAvatarThump">
+  .sim-avatar-wrap{position:relative;display:inline-block;margin-bottom:8px;}
+  .sim-avatar-wrap .sim-avatar{margin-bottom:0;position:relative;z-index:1;animation:tcThump 1.6s ease-in-out infinite;}
+  .sim-avatar-wrap::before,.sim-avatar-wrap::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid rgba(56,189,248,.75);animation:tcRing 1.6s ease-out infinite;pointer-events:none;}
+  .sim-avatar-wrap::after{border-color:rgba(244,114,182,.7);animation-delay:.8s;}
+  @keyframes tcThump{0%,100%{transform:scale(1)}18%{transform:scale(1.09)}32%{transform:scale(1.02)}48%{transform:scale(1.07)}}
+  @keyframes tcRing{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.85);opacity:0}}
+  @media (prefers-reduced-motion: reduce){.sim-avatar-wrap .sim-avatar,.sim-avatar-wrap::before,.sim-avatar-wrap::after{animation:none;}}
+</style>
 </head>
 <body>
 
@@ -641,7 +650,7 @@
             <span id="tapModeBadge">Tap to open my card</span>
           </div>
           <div>
-            <img class="sim-avatar" src="./allonesandrian/profile.jpg" alt="Andrian P. Allones" />
+            <span class="sim-avatar-wrap"><img class="sim-avatar" src="./allonesandrian/profile.jpg" alt="Andrian P. Allones" /></span>
             <div class="sim-output-title" id="simTitle">Andrian P. Allones</div>
             <div class="sim-output-desc" id="simDesc">One tap opens my card — save my contact, view my CV and projects, and share your info back.</div>
           </div>
