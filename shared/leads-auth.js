@@ -78,6 +78,17 @@
     return data;
   }
 
+  async function deleteLead(scriptUrl, slug, lead) {
+    const sess = getSession(slug);
+    if (!sess) return { ok: false, error: "Please log in again." };
+    return post(scriptUrl, {
+      action: "deleteLead",
+      slug: String(slug).trim().toLowerCase(),
+      sessionToken: sess.sessionToken,
+      lead: lead
+    });
+  }
+
   async function logout(scriptUrl, slug) {
     const sess = getSession(slug);
     clearSession(slug);
@@ -98,6 +109,7 @@
     requestOtp: requestOtp,
     verifyOtp: verifyOtp,
     fetchLeads: fetchLeads,
+    deleteLead: deleteLead,
     logout: logout,
     post: post
   };

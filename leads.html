@@ -242,6 +242,8 @@
           return;
         }
         loadedLeads = (data.leads || []).map(item => ({
+          rowIndex: item.rowIndex,
+          submittedAtRaw: item.submittedAtRaw,
           visitorName: item.name || item.visitorName || "",
           visitorContact: item.contact || item.visitorContact || item.email || item.phone || "",
           visitorNote: item.note || item.visitorNote || "",
@@ -302,6 +304,33 @@
             }
           });
           actions.appendChild(copyBtn);
+
+          const deleteBtn = document.createElement("button");
+          deleteBtn.type = "button";
+          deleteBtn.className = "btn-mini";
+          deleteBtn.style.color = "#fda4af";
+          deleteBtn.textContent = "🗑 Delete";
+          deleteBtn.addEventListener("click", async () => {
+            if (!confirm("Delete " + (item.visitorName || "this lead") + "? This cannot be undone.")) return;
+            deleteBtn.disabled = true;
+            deleteBtn.textContent = "Deleting...";
+            try {
+              const res = await window.TapCardLeadsAuth.deleteLead(LEADS_SCRIPT_URL, currentSlug, {
+                rowIndex: item.rowIndex,
+                submittedAtRaw: item.submittedAtRaw,
+                name: item.visitorName,
+                contact: item.visitorContact
+              });
+              if (!res || !res.ok) throw new Error((res && res.error) || "Delete failed.");
+              showToast("Lead deleted.");
+              await fetchAndRenderLeads();
+            } catch (err) {
+              showToast(err.message);
+              deleteBtn.disabled = false;
+              deleteBtn.textContent = "🗑 Delete";
+            }
+          });
+          actions.appendChild(deleteBtn);
 
           const digits = (item.visitorContact || "").replace(/[^0-9+]/g, "");
           if (digits.length >= 7 && !item.visitorContact.includes("@")) {
